@@ -1,0 +1,71 @@
+/* HATTI BUL design tokens. Single source for colour, type, space and motion.
+   design/build.mjs reads the colours below and fails if a contrast rule breaks.
+   Rationale: docs/VISUAL_DESIGN_SYSTEM.md */
+:root {
+  /* Base */
+  --gulf: #35173d;          /* the gulf; also the darkest UI surface */
+  --gulf-shelf: #47264f;    /* shoreline band, raised surface on gulf */
+  --gulf-rule: #6b4a72;     /* hairlines and disabled on gulf */
+  --land: #cdd6bb;          /* olive-leaf silver: all land */
+  --land-fabric: #a3b08a;   /* real bus stops as city texture */
+  --lime: #f2f6e9;          /* limewash: panels, station fill */
+  --ink: #220c29;           /* text and casings */
+  --ink-soft: #5d4a62;      /* secondary text on lime */
+
+  /* The player. Never used for the network, decoration or status. */
+  --player: #ffc629;        /* nergis, Karaburun daffodil */
+
+  /* Transport modes. Always paired with a line pattern and a letter. */
+  --mode-metro: #243c8f;
+  --mode-izban: #c1152c;
+  --mode-tram: #09716e;
+  --mode-bus: #38281a;
+  --mode-ferry: #a9e3dc;    /* only ever on gulf; its tag carries its own gulf */
+
+  /* Status. Always paired with an icon and a sentence. */
+  --status-ok: #09716e;
+  --status-fail: #c1152c;
+
+  /* Type */
+  --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-md: 17px;
+  --text-lg: 22px;
+  --text-xl: 30px;
+  --text-2xl: 44px;
+  --weight-text: 400;
+  --weight-label: 600;
+  --weight-title: 800;
+
+  /* Space: 4px base */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Shape: corners are 45-degree route bends, not soft cards */
+  --bend: 14px;
+  --radius-tag: 4px;
+  --target: 44px;
+
+  /* Line weights at 1x map zoom */
+  --line-player: 14px;
+  --line-metro: 8px;
+  --line-izban: 8px;
+  --line-tram: 5px;
+  --line-bus: 3px;
+  --line-ferry: 4px;
+
+  /* Motion */
+  --move-step: 180ms;       /* one stop added to the route */
+  --move-panel: 240ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --move-step: 0ms; --move-panel: 0ms; }
+}

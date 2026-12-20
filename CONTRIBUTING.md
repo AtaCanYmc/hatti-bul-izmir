@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for considering a contribution to İzmir Transit Puzzle.
+Thanks for considering a contribution to HATTI BUL: İzmir.
 
 ## Before starting
 

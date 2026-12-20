@@ -1,10 +1,10 @@
-# Project Brief — İzmir Transit Puzzle
+# Project Brief — HATTI BUL: İzmir
 
 > Bu belge projenin ana ürün tanımıdır. Çelişki halinde ürün vizyonu ve kapsam için bu belge; teknik uygulama için ilgili `docs/` belgesi esas alınır.
 
 - **Durum:** Concept / pre-development
 - **Tarih:** 20 Aralık 2026
-- **Çalışma adı:** İzmir Transit Puzzle
+- **Ad:** HATTI BUL: İzmir (önceki çalışma adı: İzmir Transit Puzzle)
 - **Repo slug önerisi:** `izmir-transit-puzzle`
 - **İlk pazar / şehir:** İzmir
 - **İlk platform:** Masaüstü öncelikli web
@@ -12,7 +12,7 @@
 
 ## 1. Özet
 
-İzmir Transit Puzzle, İzmir'in gerçek toplu taşıma ağını bir oyun dünyasına dönüştürür. Oyuncuya bir başlangıç ve hedef noktası verilir. Oyuncu harita üzerinde durakları ve ulaşım bağlantılarını kullanarak bir rota oluşturur. Oyun, rotanın ağ üzerinde gerçekten mümkün olup olmadığını denetler; görev kurallarına göre süreyi, aktarma sayısını, kullanılan ulaşım türlerini ve rotanın verimliliğini değerlendirir.
+HATTI BUL: İzmir, İzmir'in gerçek toplu taşıma ağını bir oyun dünyasına dönüştürür. Oyuncuya bir başlangıç ve hedef noktası verilir. Oyuncu harita üzerinde durakları ve ulaşım bağlantılarını kullanarak bir rota oluşturur. Oyun, rotanın ağ üzerinde gerçekten mümkün olup olmadığını denetler; görev kurallarına göre süreyi, aktarma sayısını, kullanılan ulaşım türlerini ve rotanın verimliliğini değerlendirir.
 
 Oyun bir toplu taşıma navigasyon uygulaması değildir. Gerçek veriyi kullanır ancak oyuncuya günlük hayatta yol tarifi vermek yerine çözülmesi gereken görevler sunar. İlk sürümde amaç, gerçek ve doğrulanmış İzmir ulaşım ağı üzerinde eğlenceli, anlaşılır ve tekrar oynanabilir bir bulmaca döngüsü oluşturmaktır.
 

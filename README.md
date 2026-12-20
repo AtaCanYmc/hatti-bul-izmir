@@ -1,4 +1,4 @@
-# İzmir Transit Puzzle
+# HATTI BUL: İzmir
 
 > Gerçek İzmir toplu taşıma ağını oynanabilir rota bulmacalarına dönüştüren, şehir keşfi ve hafif simülasyon unsurları taşıyan bağımsız oyun.
 
@@ -6,7 +6,7 @@
 **İlk şehir:** İzmir, Türkiye  
 **İlk hedef platform:** Masaüstü öncelikli web oyunu  
 **Olası sonraki platformlar:** Steam ve mobil  
-**Çalışma adı:** İzmir Transit Puzzle (geçici)
+**Önceki çalışma adı:** İzmir Transit Puzzle
 
 ## Oyunun tek cümlelik tanımı
 
@@ -26,6 +26,9 @@ Oyuncu, İzmir'in gerçek toplu taşıma ağındaki başlangıç ve hedef noktal
 - [Routing engine](docs/ROUTING_ENGINE.md) — ulaşım grafı ve rota hesaplama.
 - [Challenges and scoring](docs/CHALLENGES_AND_SCORING.md) — görev üretimi, zorluk ve puanlama.
 - [UX and visual design](docs/UX_UI_DESIGN.md) — ekranlar, etkileşim ve görsel yön.
+- [Brand identity](docs/BRAND_IDENTITY.md) — marka yönü, logo, ses tonu ve Steam kapsülü.
+- [Visual design system](docs/VISUAL_DESIGN_SYSTEM.md) — renk, tipografi, harita çizimi ve token'lar.
+- [UI design guidelines](docs/UI_DESIGN_GUIDELINES.md) — ana ekran referansı, durumlar ve bileşenler.
 - [Testing strategy](docs/TESTING_STRATEGY.md) — test piramidi ve kalite kapıları.
 - [Privacy, legal and attribution](docs/PRIVACY_LEGAL_AND_ATTRIBUTION.md) — gizlilik, veri lisansı ve kaynak gösterimi.
 - [Roadmap](docs/ROADMAP.md) — aşamalı geliştirme planı.

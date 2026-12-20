@@ -2,6 +2,8 @@
 
 ## 1. Visual direction
 
+The identity and its rules are specified in [BRAND_IDENTITY.md](BRAND_IDENTITY.md), [VISUAL_DESIGN_SYSTEM.md](VISUAL_DESIGN_SYSTEM.md) and [UI_DESIGN_GUIDELINES.md](UI_DESIGN_GUIDELINES.md).
+
 Recommended direction: **real İzmir geography with a clean schematic transit overlay**.
 
 The base map preserves the coastline, districts and geographic shape that make İzmir recognizable. Transit lines are simplified and emphasized so the player can read the network as a puzzle. The design should not attempt to reproduce a full navigation product UI.

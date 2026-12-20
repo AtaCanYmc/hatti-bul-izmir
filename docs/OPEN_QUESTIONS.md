@@ -4,7 +4,8 @@ This document prevents unresolved assumptions from becoming accidental implement
 
 ## Product and game design
 
-- [ ] What is the final public name and visual identity?
+- [ ] Does dark water with light land read correctly to first-time players?
+- [ ] Is "HATTI BUL" free to use as a trademark and store name?
 - [ ] Should Daily Challenge be the default home action or should players choose a mode first?
 - [ ] How long should a typical first task take?
 - [ ] Should a player be allowed to use the same route line multiple times in one journey?

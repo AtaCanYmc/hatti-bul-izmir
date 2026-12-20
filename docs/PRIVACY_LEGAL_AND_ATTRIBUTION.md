@@ -8,7 +8,7 @@ The project is an independent game and is not an official product of İzmir Metr
 
 Suggested public disclaimer:
 
-> İzmir Transit Puzzle bağımsız bir projedir. İzmir Büyükşehir Belediyesi veya toplu taşıma işletmecilerinin resmî uygulaması değildir. Kullanılan açık veriler ilgili kaynak kurumlara aittir; veriler eksik, gecikmeli veya değişmiş olabilir.
+> HATTI BUL: İzmir bağımsız bir projedir. İzmir Büyükşehir Belediyesi veya toplu taşıma işletmecilerinin resmî uygulaması değildir. Kullanılan açık veriler ilgili kaynak kurumlara aittir; veriler eksik, gecikmeli veya değişmiş olabilir.
 
 ## 2. Data license review
 

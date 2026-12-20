@@ -79,6 +79,24 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Reason:** The interaction maps directly to graph validity and prevents visually drawn but impossible paths.
 - **Consequences:** UI must show valid next stops and preserve an undo path.
 
+## D-011 — Public name is HATTI BUL: İzmir
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** "İzmir Transit Puzzle" was a temporary working name.
+- **Decision:** The public name is `HATTI BUL: İzmir`, with `IZMIR` as city identifier.
+- **Alternatives:** Keep the working name.
+- **Consequences:** Product text uses the new name. Trademark and store-name checks are still to be done.
+
+## D-012 — Körfez visual direction
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** The game needs one identity that covers logo, map, interface and store art.
+- **Decision:** Use the Körfez direction: real coastline, dark gulf, schematic 45-degree lines, and yellow reserved for the player. Specified in `BRAND_IDENTITY.md`, `VISUAL_DESIGN_SYSTEM.md` and `UI_DESIGN_GUIDELINES.md`.
+- **Alternatives:** Nokta (typographic) and Makas (signal-box panel), compared in `BRAND_IDENTITY.md`.
+- **Consequences:** `design/tokens.css` becomes the source for UI tokens. Capsule artwork does not bring Steam release into MVP scope.
+
 ## How to add a decision
 
 Use this format:
