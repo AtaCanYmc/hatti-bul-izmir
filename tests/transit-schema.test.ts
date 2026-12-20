@@ -256,6 +256,20 @@ describe("TransitSnapshot schema validator", () => {
     expect(quarantine[1]!.rawRecord).toEqual(raw[2]);
   });
 
+  it("validates northern Bergama/Kınık coordinates and rejects out-of-province coordinates in all directions", () => {
+    // Valid northern Bergama/Kınık İzmir Province stops
+    expect(validateCoordinate(39.344003, 27.140249)).toBe(true);
+    expect(validateCoordinate(39.317827, 27.140249)).toBe(true);
+    // Out-of-province rejections (North, East, South, West, Origin, NaN)
+    expect(validateCoordinate(39.55, 26.7)).toBe(false); // North (Balıkesir/Ayvalık)
+    expect(validateCoordinate(41.0082, 28.9784)).toBe(false); // North-East (Istanbul)
+    expect(validateCoordinate(38.68, 28.6)).toBe(false); // East (Manisa-east/Uşak)
+    expect(validateCoordinate(37.5, 27.27)).toBe(false); // South (Aydın/Didim)
+    expect(validateCoordinate(38.42, 25.9)).toBe(false); // West (Aegean Sea)
+    expect(validateCoordinate(0, 0)).toBe(false);
+    expect(validateCoordinate(Number.NaN, 27.13)).toBe(false);
+  });
+
   it("strictly parses ISO service dates including leap years and rejects invalid dates", () => {
     expect(parseServiceDate("2024-02-29")).toEqual({ yyyymmdd: "20240229", dayOfWeek: 4 }); // leap year Thu
     expect(parseServiceDate("2000-02-29")).toEqual({ yyyymmdd: "20000229", dayOfWeek: 2 }); // century leap year Tue

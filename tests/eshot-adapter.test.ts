@@ -86,10 +86,28 @@ describe("ESHOT GTFS + OpenAPI adapter", () => {
     // Shapes attached with geometryOrigin: "official"
     expect(res.patterns.every((p) => p.geometryOrigin === "official" && (p.geometry?.length ?? 0) >= 2)).toBe(true);
 
-    // Date-aware calendar evaluation works on ESHOT patterns
+    // Date-aware calendar evaluation works on ESHOT patterns (3455: 20261207..20270207)
     const calMap = new Map<string, ServiceCalendar>(res.calendars.map((c) => [c.id, c]));
-    expect(getPatternDayStatus(res.patterns[0]!, "2026-12-07", calMap)).toBe("available"); // Mon in 20261207..20270207
-    expect(getPatternDayStatus(res.patterns[0]!, "2026-12-12", calMap)).toBe("no_service"); // Sat (service 3455 is weekday)
+    expect(getPatternDayStatus(res.patterns[0]!, "2026-12-04", calMap)).toBe("no_service"); // Fri before start
+    expect(getPatternDayStatus(res.patterns[0]!, "2026-12-07", calMap)).toBe("available"); // Mon exact start
+    expect(getPatternDayStatus(res.patterns[0]!, "2027-02-05", calMap)).toBe("available"); // Fri inside range
+    expect(getPatternDayStatus(res.patterns[0]!, "2026-12-12", calMap)).toBe("no_service"); // Sat (weekday-only service)
+    expect(getPatternDayStatus(res.patterns[0]!, "2027-02-08", calMap)).toBe("no_service"); // Mon 1 day after 2027-02-07
+    expect(getPatternDayStatus(res.patterns[0]!, "2027-02-15", calMap)).toBe("no_service"); // Mon after end
+    expect(res.report.missingSources).toContain("calendar_dates.txt");
+
+    // Memory-lean mode (includeTrips: false) skips TransitTrip materialization without altering patterns/travel times
+    const lean = buildEshotSnapshotSlice({
+      gtfs: loadEshotFixture(),
+      gtfsProvenance: ESHOT_PROV,
+      includeTrips: false,
+    });
+    expect(lean.trips).toEqual([]);
+    expect(lean.report.counts.trips.valid).toBe(6);
+    expect(JSON.stringify(lean.patterns)).toBe(JSON.stringify(res.patterns));
+    expect(JSON.stringify(lean.stops)).toBe(JSON.stringify(res.stops));
+    expect(JSON.stringify(lean.routes)).toBe(JSON.stringify(res.routes));
+    expect(JSON.stringify(lean.calendars)).toBe(JSON.stringify(res.calendars));
 
     const snap: TransitSnapshot = {
       schemaVersion: "1.0.0",
