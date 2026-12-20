@@ -156,6 +156,52 @@ describe("Vapur (İZDENİZ) OpenAPI adapter", () => {
     expect(codes).toContain("INVALID_SAILING_TIME");
   });
 
+  it("handles weekday-only routes with empty Saturday/Sunday responses without error or inferring weekend service", () => {
+    const { piers, operatingDays } = loadVapurFixtures();
+    const weekdayOnlySchedules: VapurPairDaySchedule[] = [
+      {
+        fromPierId: "2",
+        toPierId: "1019",
+        dayId: 1, // Monday: active
+        routes: [
+          {
+            hatAdi: "Tüm hatların ve güzergahlarının birleştirilmiş hali",
+            iskeleler: ["2", "1019"],
+            seferSatirlari: [
+              {
+                seferSaatleri: [
+                  { KalkisSaati: "07:45:00", VarisSaati: null },
+                  { KalkisSaati: null, VarisSaati: "08:05:00" },
+                ],
+                IptalMi: false,
+                IptalAciklama: "",
+                Aciklama: "",
+              },
+            ],
+          },
+        ],
+      },
+      { fromPierId: "2", toPierId: "1019", dayId: 6, routes: [] }, // Saturday: HTTP 200 empty
+      { fromPierId: "2", toPierId: "1019", dayId: 7, routes: [] }, // Sunday: HTTP 200 empty
+    ];
+
+    const res = buildVapurSnapshotSlice({
+      piers,
+      operatingDays,
+      schedules: weekdayOnlySchedules,
+      piersProvenance: VAPUR_PROV,
+    });
+
+    expect(res.patterns).toHaveLength(1);
+    expect(res.patterns[0]!.routeId).toBe("vapur:2-1019");
+    expect(res.patterns[0]!.stops[1]!.travelTimeFromPrevSec).toBe(1200);
+    expect(res.quarantine).toEqual([]);
+    // Observed operating days must include only [1], NOT [6, 7]
+    expect(
+      res.report.assumptions.some((a) => a.includes("Observed operating days in supplied Vapur schedules: [1]")),
+    ).toBe(true);
+  });
+
   it("integrates cleanly with Metro, Tramvay, and İZBAN via combineSnapshotSlices", () => {
     const izbanDir = resolve(process.cwd(), "tests/fixtures/izban");
     const metro = buildMetroSnapshotSlice({
