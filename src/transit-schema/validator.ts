@@ -10,9 +10,9 @@ import type {
 
 export const IZMIR_BBOX = {
   minLon: 26.2,
-  maxLon: 28.3,
+  maxLon: 28.45,
   minLat: 37.8,
-  maxLat: 39.2,
+  maxLat: 39.45,
 } as const;
 
 const GTFS_TIME_RE = /^\d{2,3}:[0-5]\d:[0-5]\d$/;
