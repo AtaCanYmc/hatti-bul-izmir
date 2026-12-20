@@ -1,0 +1,9 @@
+[
+  {"GunId":1,"Gun":"Pazartesi"},
+  {"GunId":2,"Gun":"Salı"},
+  {"GunId":3,"Gun":"Çarşamba"},
+  {"GunId":4,"Gun":"Perşembe"},
+  {"GunId":5,"Gun":"Cuma"},
+  {"GunId":6,"Gun":"Cumartesi"},
+  {"GunId":7,"Gun":"Pazar"}
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "fromPierId": "1",
+    "toPierId": "2",
+    "dayId": 1,
+    "routes": [
+      {
+        "hatAdi": "Tüm hatların ve güzergahlarının birleştirilmiş hali",
+        "iskeleler": ["1", "2"],
+        "seferSatirlari": [
+          {"seferSaatleri":[{"VarisSaati":null,"KalkisSaati":"07:30:00"},{"VarisSaati":"07:45:00","KalkisSaati":null}],"IptalMi":false,"IptalAciklama":" ","Aciklama":""},
+          {"seferSaatleri":[{"VarisSaati":null,"KalkisSaati":"07:50:00"},{"VarisSaati":"08:05:00","KalkisSaati":null}],"IptalMi":false,"IptalAciklama":" ","Aciklama":""}
+        ]
+      }
+    ]
+  },
+  {
+    "fromPierId": "2",
+    "toPierId": "1",
+    "dayId": 1,
+    "routes": [
+      {
+        "hatAdi": "Tüm hatların ve güzergahlarının birleştirilmiş hali",
+        "iskeleler": ["2", "1"],
+        "seferSatirlari": [
+          {"seferSaatleri":[{"VarisSaati":null,"KalkisSaati":"07:30:00"},{"VarisSaati":"07:47:00","KalkisSaati":null}],"IptalMi":false,"IptalAciklama":" ","Aciklama":""}
+        ]
+      }
+    ]
+  },
+  {
+    "fromPierId": "3",
+    "toPierId": "7",
+    "dayId": 6,
+    "routes": [
+      {
+        "hatAdi": "Tüm hatların ve güzergahlarının birleştirilmiş hali",
+        "iskeleler": ["3", "7"],
+        "seferSatirlari": [
+          {"seferSaatleri":[{"VarisSaati":null,"KalkisSaati":"08:00:00"},{"VarisSaati":"08:25:00","KalkisSaati":null}],"IptalMi":false,"IptalAciklama":" ","Aciklama":""}
+        ]
+      }
+    ]
+  }
+]
