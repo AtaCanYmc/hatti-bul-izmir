@@ -1,0 +1,6 @@
+route_id,agency_id,route_short_name,route_long_name,route_type,route_color,route_text_color
+KONAK,TRAM,,Konak Tramvayı,0,AD1457,FFFFFF
+KARSIYAKA,TRAM,,Karşıyaka Tramvayı,0,2E7D32,FFFFFF
+CIGLI_IC,TRAM,,Çiğli Tramvayı İç Hat (Mavi),0,1D4E9C,FFFFFF
+CIGLI_DIS,TRAM,,Çiğli Tramvayı Dış Hat (Kırmızı),0,E30613,FFFFFF
+TURUNCU,TRAM,,Karşıyaka Tramvayı Ring Hat (Turuncu),0,F39200,000000

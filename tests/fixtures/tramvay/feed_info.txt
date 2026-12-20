@@ -1,0 +1,2 @@
+feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version,feed_contact_email,feed_contact_url
+İzmir Tramvay,https://www.tramizmir.com/,tr,20260716,20270716,2026-07-16,info@izmirmetro.com.tr,https://www.tramizmir.com/
