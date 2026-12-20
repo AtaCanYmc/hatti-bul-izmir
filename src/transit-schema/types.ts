@@ -89,6 +89,22 @@ export interface PatternStop {
   travelTimeOrigin: DataOrigin | "none";
 }
 
+export type IsoDayOfWeek = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type DayAvailabilityStatus = "available" | "no_service" | "fetch_error" | "unknown";
+/** Timezone-agnostic ISO local service date ("YYYY-MM-DD"). */
+export type ServiceDate = string;
+
+export interface PatternDayAvailability {
+  /**
+   * Per-day observed availability keyed by ISO day of week (1=Mon .. 7=Sun).
+   * Omitted days are "unknown" and never assumed active.
+   * Note: observed weekly availability does not guarantee seasonal or year-round validity.
+   */
+  byDay: Partial<Record<IsoDayOfWeek, DayAvailabilityStatus>>;
+  origin: DataOrigin;
+  provenanceId: string;
+}
+
 export interface RoutePattern {
   id: string;
   routeId: string;
@@ -100,6 +116,11 @@ export interface RoutePattern {
   /** WGS84 [longitude, latitude] polyline. */
   geometry?: [number, number][];
   geometryOrigin: DataOrigin | "none";
+  /**
+   * Optional explicit per-day observed availability for non-GTFS sources (e.g. İZDENİZ Vapur).
+   * Observed weekly availability does not guarantee seasonal or year-round operation.
+   */
+  operatingDayAvailability?: PatternDayAvailability;
   origin: DataOrigin;
   provenanceId: string;
 }

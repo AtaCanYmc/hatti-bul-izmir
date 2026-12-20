@@ -17,6 +17,7 @@ import {
 } from "../src/adapters/vapur/index.js";
 import { combineSnapshotSlices } from "../src/snapshot/index.js";
 import {
+  getPatternDayStatus,
   validateTransitSnapshot,
   type SourceProvenance,
   type TransitSnapshot,
@@ -200,6 +201,74 @@ describe("Vapur (İZDENİZ) OpenAPI adapter", () => {
     expect(
       res.report.assumptions.some((a) => a.includes("Observed operating days in supplied Vapur schedules: [1]")),
     ).toBe(true);
+
+    // Explicit operatingDayAvailability on pattern: Mon=available, Sat/Sun=no_service, Tue=unknown
+    const pat = res.patterns[0]!;
+    expect(getPatternDayStatus(pat, "2026-12-21")).toBe("available"); // Mon
+    expect(getPatternDayStatus(pat, "2026-12-19")).toBe("no_service"); // Sat
+    expect(getPatternDayStatus(pat, "2026-12-20")).toBe("no_service"); // Sun
+    expect(getPatternDayStatus(pat, "2026-12-22")).toBe("unknown"); // Tue unprobed
+  });
+
+  it("represents weekend-only, all-days, and fetch_error patterns explicitly without conflating states", () => {
+    const { piers, operatingDays } = loadVapurFixtures();
+    const makeSailing = (from: string, to: string, dayId: number): VapurPairDaySchedule => ({
+      fromPierId: from,
+      toPierId: to,
+      dayId,
+      routes: [
+        {
+          hatAdi: "Test",
+          iskeleler: [from, to],
+          seferSatirlari: [
+            {
+              seferSaatleri: [
+                { KalkisSaati: "10:00:00", VarisSaati: null },
+                { KalkisSaati: null, VarisSaati: "10:15:00" },
+              ],
+              IptalMi: false,
+              IptalAciklama: "",
+              Aciklama: "",
+            },
+          ],
+        },
+      ],
+    });
+
+    const schedules: VapurPairDaySchedule[] = [
+      // Weekend-only (1->11 Urla): Mon no_service, Sat/Sun available
+      { fromPierId: "1", toPierId: "11", dayId: 1, routes: [] },
+      makeSailing("1", "11", 6),
+      makeSailing("1", "11", 7),
+      // All-days (1->2 Konak->Karşıyaka): days 1..7 available
+      ...[1, 2, 3, 4, 5, 6, 7].map((d) => makeSailing("1", "2", d)),
+      // Fetch error on Sunday for 1->3 (Konak->Bostanlı): Mon available, Sun fetch_error
+      makeSailing("1", "3", 1),
+      { fromPierId: "1", toPierId: "3", dayId: 7, routes: [], fetchError: "HTTP 429 Too Many Requests" },
+    ];
+
+    const res = buildVapurSnapshotSlice({
+      piers,
+      operatingDays,
+      schedules,
+      piersProvenance: VAPUR_PROV,
+    });
+
+    const weekendPat = res.patterns.find((p) => p.routeId === "vapur:1-11")!;
+    expect(getPatternDayStatus(weekendPat, "2026-12-21")).toBe("no_service"); // Mon
+    expect(getPatternDayStatus(weekendPat, "2026-12-19")).toBe("available"); // Sat
+    expect(getPatternDayStatus(weekendPat, "2026-12-20")).toBe("available"); // Sun
+
+    const allDaysPat = res.patterns.find((p) => p.routeId === "vapur:1-2")!;
+    for (const date of ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-19", "2026-12-20"]) {
+      expect(getPatternDayStatus(allDaysPat, date)).toBe("available");
+    }
+
+    const fetchErrPat = res.patterns.find((p) => p.routeId === "vapur:1-3")!;
+    expect(getPatternDayStatus(fetchErrPat, "2026-12-21")).toBe("available"); // Mon
+    expect(getPatternDayStatus(fetchErrPat, "2026-12-20")).toBe("fetch_error"); // Sun
+    expect(getPatternDayStatus(fetchErrPat, "2026-12-19")).toBe("unknown"); // Sat unprobed
+    expect(res.quarantine.some((q) => q.code === "SCHEDULE_FETCH_ERROR")).toBe(true);
   });
 
   it("integrates cleanly with Metro, Tramvay, and İZBAN via combineSnapshotSlices", () => {

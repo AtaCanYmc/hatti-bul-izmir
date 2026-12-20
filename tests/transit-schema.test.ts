@@ -1,9 +1,13 @@
 import { describe, it, expect } from "vitest";
 import {
+  getPatternDayStatus,
   isValidGtfsTime,
+  parseServiceDate,
   partitionRecordsWithQuarantine,
   validateCoordinate,
   validateTransitSnapshot,
+  type RoutePattern,
+  type ServiceCalendar,
   type TransitSnapshot,
 } from "../src/transit-schema/index.js";
 
@@ -250,5 +254,103 @@ describe("TransitSnapshot schema validator", () => {
     expect(quarantine[0]!.code).toBe("INVALID_COORDINATE");
     expect(quarantine[0]!.sourceId).toBe("metro-gtfs");
     expect(quarantine[1]!.rawRecord).toEqual(raw[2]);
+  });
+
+  it("strictly parses ISO service dates including leap years and rejects invalid dates", () => {
+    expect(parseServiceDate("2024-02-29")).toEqual({ yyyymmdd: "20240229", dayOfWeek: 4 }); // leap year Thu
+    expect(parseServiceDate("2000-02-29")).toEqual({ yyyymmdd: "20000229", dayOfWeek: 2 }); // century leap year Tue
+    expect(parseServiceDate("2025-02-29")).toBeNull(); // non-leap year
+    expect(parseServiceDate("1900-02-29")).toBeNull(); // non-leap century
+    expect(parseServiceDate("2026-12-20")).toEqual({ yyyymmdd: "20261220", dayOfWeek: 7 }); // Sun
+    expect(parseServiceDate("2026-12-21")).toEqual({ yyyymmdd: "20261221", dayOfWeek: 1 }); // Mon
+    expect(parseServiceDate("20261220")).toBeNull();
+    expect(parseServiceDate("2026-2-1")).toBeNull();
+    expect(parseServiceDate("2026-13-01")).toBeNull();
+  });
+
+  it("evaluates date-aware GTFS calendars: boundaries, added/removed exceptions, missing calendars, and multi-service aggregation", () => {
+    const weekdayCal: ServiceCalendar = {
+      id: "metro:WEEKDAY",
+      sourceId: "WEEKDAY",
+      days: { monday: true, tuesday: true, wednesday: true, thursday: true, friday: true, saturday: false, sunday: false },
+      startDate: "20260709", // Thu
+      endDate: "20260731", // Fri
+      exceptions: [
+        { date: "20260715", exceptionType: "removed" }, // Wed inside range -> no_service
+        { date: "20260802", exceptionType: "added" }, // Sun outside range -> available
+        { date: "20260716", exceptionType: "added" }, // conflict test with removed below
+        { date: "20260716", exceptionType: "removed" },
+      ],
+      origin: "official",
+      provenanceId: "metro-gtfs",
+    };
+    const sundayCal: ServiceCalendar = {
+      id: "metro:SUNDAY",
+      sourceId: "SUNDAY",
+      days: { monday: false, tuesday: false, wednesday: false, thursday: false, friday: false, saturday: false, sunday: true },
+      startDate: "20260709",
+      endDate: "20260731",
+      exceptions: [],
+      origin: "official",
+      provenanceId: "metro-gtfs",
+    };
+    const cals = new Map<string, ServiceCalendar>([
+      [weekdayCal.id, weekdayCal],
+      [sundayCal.id, sundayCal],
+    ]);
+
+    const pat: RoutePattern = createValidSnapshot().patterns[0]!;
+
+    // Boundaries (inclusive start/end, exclusive before/after)
+    expect(getPatternDayStatus(pat, "2026-07-08", cals)).toBe("no_service"); // 1 day before start
+    expect(getPatternDayStatus(pat, "2026-07-09", cals)).toBe("available"); // exact start (Thu)
+    expect(getPatternDayStatus(pat, "2026-07-31", cals)).toBe("available"); // exact end (Fri)
+    expect(getPatternDayStatus(pat, "2026-08-03", cals)).toBe("no_service"); // Mon after end
+
+    // Exceptions
+    expect(getPatternDayStatus(pat, "2026-07-15", cals)).toBe("no_service"); // removed
+    expect(getPatternDayStatus(pat, "2026-08-02", cals)).toBe("available"); // added outside range + Sun
+    expect(getPatternDayStatus(pat, "2026-07-16", cals)).toBe("no_service"); // removed wins conflict
+
+    // Missing calendars map or missing calendar ID
+    expect(getPatternDayStatus(pat, "2026-07-09")).toBe("unknown");
+    const missingCalPat: RoutePattern = { ...pat, serviceIds: ["metro:MISSING"] };
+    expect(getPatternDayStatus(missingCalPat, "2026-07-09", cals)).toBe("unknown");
+
+    // Multi-service aggregation: available > unknown > no_service
+    const multiPat: RoutePattern = { ...pat, serviceIds: ["metro:WEEKDAY", "metro:SUNDAY"] };
+    expect(getPatternDayStatus(multiPat, "2026-07-12", cals)).toBe("available"); // Sun active via SUNDAY
+    expect(getPatternDayStatus(multiPat, "2026-07-11", cals)).toBe("no_service"); // Sat neither active
+    const partialUnknownPat: RoutePattern = { ...pat, serviceIds: ["metro:WEEKDAY", "metro:MISSING"] };
+    expect(getPatternDayStatus(partialUnknownPat, "2026-07-11", cals)).toBe("unknown"); // Sat: no_service + unknown => unknown
+    expect(getPatternDayStatus(partialUnknownPat, "2026-07-10", cals)).toBe("available"); // Fri: available + unknown => available
+
+    // Invalid date returns unknown
+    expect(getPatternDayStatus(pat, "2025-02-29", cals)).toBe("unknown");
+  });
+
+  it("validates operatingDayAvailability rules and evaluates explicit non-GTFS states", () => {
+    const snap = createValidSnapshot();
+    snap.patterns[0]!.operatingDayAvailability = {
+      byDay: { 1: "available", 6: "no_service", 7: "fetch_error" },
+      origin: "official",
+      provenanceId: "metro-gtfs",
+    };
+    expect(validateTransitSnapshot(snap).valid).toBe(true);
+    expect(getPatternDayStatus(snap.patterns[0]!, "2026-12-21")).toBe("available"); // Mon
+    expect(getPatternDayStatus(snap.patterns[0]!, "2026-12-19")).toBe("no_service"); // Sat
+    expect(getPatternDayStatus(snap.patterns[0]!, "2026-12-20")).toBe("fetch_error"); // Sun
+    expect(getPatternDayStatus(snap.patterns[0]!, "2026-12-22")).toBe("unknown"); // Tue unprobed
+
+    // Invalid operatingDayAvailability caught by validator
+    snap.patterns[0]!.operatingDayAvailability = {
+      byDay: {},
+      origin: "official",
+      provenanceId: "unknown-prov",
+    };
+    const badRes = validateTransitSnapshot(snap);
+    expect(badRes.valid).toBe(false);
+    expect(badRes.errors.map((e) => e.code)).toContain("EMPTY_DAY_AVAILABILITY");
+    expect(badRes.errors.map((e) => e.code)).toContain("MISSING_PROVENANCE_REF");
   });
 });

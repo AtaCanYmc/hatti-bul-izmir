@@ -2,6 +2,8 @@ import {
   isValidGtfsTime,
   validateCoordinate,
   type AdapterDataQualityReport,
+  type DayAvailabilityStatus,
+  type IsoDayOfWeek,
   type PatternStop,
   type QuarantinedRecord,
   type RoutePattern,
@@ -52,6 +54,8 @@ export interface VapurPairDaySchedule {
   toPierId: string;
   dayId: number;
   routes: VapurApiRouteSchedule[];
+  /** Explicit API failure message (e.g. HTTP 429/5xx) — kept distinct from empty HTTP 200 responses. */
+  fetchError?: string;
 }
 
 export interface VapurAdapterInput {
@@ -110,6 +114,7 @@ export function buildVapurSnapshotSlice(input: VapurAdapterInput): VapurAdapterR
   const limitations = [
     "Official ship-izdeniz-gtfs.zip returns text/html (unusable); OpenAPI endpoints are used as primary source.",
     "OpenAPI does not provide GTFS service calendars, linked multi-stop trips, headway tables, maritime polylines, distances, or transfers; none are invented.",
+    "Vapur operatingDayAvailability records observed weekly day-of-week availability only; it does not guarantee seasonal or year-round operation, and unprobed seasonal/weekend-only routes outside the probed pair set are not covered.",
   ];
 
   // 1. Validate & filter active piers
@@ -219,8 +224,22 @@ export function buildVapurSnapshotSlice(input: VapurAdapterInput): VapurAdapterR
     validSailingCount: number;
   }
   const patternBySig = new Map<string, PatternAccumulator>();
+  const corridorDayStatus = new Map<string, Partial<Record<IsoDayOfWeek, DayAvailabilityStatus>>>();
   const daysObserved = new Set<number>();
   let cancelledSailings = 0;
+
+  const setCorridorDayStatus = (corridorKey: string, day: IsoDayOfWeek, status: DayAvailabilityStatus) => {
+    let map = corridorDayStatus.get(corridorKey);
+    if (!map) {
+      map = {};
+      corridorDayStatus.set(corridorKey, map);
+    }
+    const existing = map[day];
+    if (existing === "available") return;
+    if (status === "available" || !existing || (existing === "no_service" && status === "fetch_error")) {
+      map[day] = status;
+    }
+  };
 
   for (const entry of input.schedules) {
     const fromId = String(entry.fromPierId ?? "").trim();
@@ -272,6 +291,23 @@ export function buildVapurSnapshotSlice(input: VapurAdapterInput): VapurAdapterR
       });
       continue;
     }
+
+    const isoDay = dayId as IsoDayOfWeek;
+    const corridorKey = `${fromId}->${toId}`;
+
+    if (entry.fetchError) {
+      setCorridorDayStatus(corridorKey, isoDay, "fetch_error");
+      quarantine.push({
+        sourceId: schedulesSourceId,
+        entityType: "pattern",
+        rawRecord: { fromPierId: fromId, toPierId: toId, dayId, fetchError: entry.fetchError },
+        code: "SCHEDULE_FETCH_ERROR",
+        reason: `Vapur schedule fetch failed for ${corridorKey} on day ${dayId}: ${entry.fetchError}`,
+      });
+      continue;
+    }
+
+    let validSailingsForEntry = 0;
 
     for (const routeSched of entry.routes) {
       const rawPiers = (routeSched.iskeleler ?? []).map((p) => String(p).trim());
@@ -393,11 +429,14 @@ export function buildVapurSnapshotSlice(input: VapurAdapterInput): VapurAdapterR
         acc.operatingDaysSeen.add(dayId);
         daysObserved.add(dayId);
         acc.validSailingCount++;
+        validSailingsForEntry++;
         for (let k = 0; k < segDeltas.length; k++) {
           acc.segmentDurations[k]!.push(segDeltas[k]!);
         }
       }
     }
+
+    setCorridorDayStatus(corridorKey, isoDay, validSailingsForEntry > 0 ? "available" : "no_service");
   }
 
   // 4. Emit deterministic routes & directed patterns
@@ -436,6 +475,14 @@ export function buildVapurSnapshotSlice(input: VapurAdapterInput): VapurAdapterR
       };
     });
 
+    const corridorKey = `${acc.firstRawId}->${acc.lastRawId}`;
+    const byDay: Partial<Record<IsoDayOfWeek, DayAvailabilityStatus>> = {
+      ...(corridorDayStatus.get(corridorKey) ?? {}),
+    };
+    for (const d of acc.operatingDaysSeen) {
+      byDay[d as IsoDayOfWeek] = "available";
+    }
+
     patterns.push({
       id: `${acc.routeId}:dir0:p${i}`,
       routeId: acc.routeId,
@@ -444,6 +491,11 @@ export function buildVapurSnapshotSlice(input: VapurAdapterInput): VapurAdapterR
       serviceIds: [],
       stops: patternStops,
       geometryOrigin: "none",
+      operatingDayAvailability: {
+        byDay,
+        origin: "official",
+        provenanceId: schedulesSourceId,
+      },
       origin: "official",
       provenanceId: schedulesSourceId,
     });

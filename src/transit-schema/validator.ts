@@ -1,4 +1,12 @@
-import type { QuarantinedRecord, TransitSnapshot } from "./types.js";
+import type {
+  DayAvailabilityStatus,
+  IsoDayOfWeek,
+  QuarantinedRecord,
+  RoutePattern,
+  ServiceCalendar,
+  ServiceDate,
+  TransitSnapshot,
+} from "./types.js";
 
 export const IZMIR_BBOX = {
   minLon: 26.2,
@@ -9,6 +17,22 @@ export const IZMIR_BBOX = {
 
 const GTFS_TIME_RE = /^\d{2,3}:[0-5]\d:[0-5]\d$/;
 const GTFS_DATE_RE = /^\d{8}$/;
+const ISO_SERVICE_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const VALID_AVAILABILITY_STATUSES = new Set<DayAvailabilityStatus>([
+  "available",
+  "no_service",
+  "fetch_error",
+  "unknown",
+]);
+const DAY_OF_WEEK_KEYS: Record<IsoDayOfWeek, keyof ServiceCalendar["days"]> = {
+  1: "monday",
+  2: "tuesday",
+  3: "wednesday",
+  4: "thursday",
+  5: "friday",
+  6: "saturday",
+  7: "sunday",
+};
 
 export interface SnapshotValidationIssue {
   code: string;
@@ -40,6 +64,90 @@ export function isValidGtfsTime(time: string): boolean {
 
 export function isValidGtfsDate(date: string): boolean {
   return GTFS_DATE_RE.test(date);
+}
+
+/**
+ * Strictly parses an ISO local service date ("YYYY-MM-DD"), validating real Gregorian calendar dates
+ * (including leap years) and computing UTC ISO day-of-week (1=Mon .. 7=Sun) without timezone drift.
+ */
+export function parseServiceDate(
+  serviceDate: ServiceDate,
+): { yyyymmdd: string; dayOfWeek: IsoDayOfWeek } | null {
+  const match = ISO_SERVICE_DATE_RE.exec(serviceDate);
+  if (!match) {
+    return null;
+  }
+  const y = Number(match[1]);
+  const m = Number(match[2]);
+  const d = Number(match[3]);
+  if (m < 1 || m > 12 || d < 1 || d > 31) {
+    return null;
+  }
+  const utc = new Date(Date.UTC(y, m - 1, d));
+  if (utc.getUTCFullYear() !== y || utc.getUTCMonth() !== m - 1 || utc.getUTCDate() !== d) {
+    return null;
+  }
+  const utcDay = utc.getUTCDay();
+  const dayOfWeek = (utcDay === 0 ? 7 : utcDay) as IsoDayOfWeek;
+  return { yyyymmdd: `${match[1]}${match[2]}${match[3]}`, dayOfWeek };
+}
+
+/**
+ * Evaluates date-aware pattern availability for a given ISO service date ("YYYY-MM-DD").
+ * - Uses explicit non-GTFS `operatingDayAvailability` when present (separate from GTFS calendars).
+ * - Otherwise evaluates GTFS `ServiceCalendar` weekday flags, inclusive start/end dates, and exceptions.
+ * - Aggregates multiple `serviceIds`: available > unknown > no_service.
+ * - Never treats "unknown" or "fetch_error" as "available", and never assumes daily operation.
+ */
+export function getPatternDayStatus(
+  pattern: RoutePattern,
+  serviceDate: ServiceDate,
+  calendarsById?: ReadonlyMap<string, ServiceCalendar>,
+): DayAvailabilityStatus {
+  const parsed = parseServiceDate(serviceDate);
+  if (!parsed) {
+    return "unknown";
+  }
+
+  if (pattern.operatingDayAvailability) {
+    return pattern.operatingDayAvailability.byDay[parsed.dayOfWeek] ?? "unknown";
+  }
+
+  if (pattern.serviceIds.length === 0) {
+    return "unknown";
+  }
+
+  if (!calendarsById) {
+    return "unknown";
+  }
+
+  let hasUnknown = false;
+  const weekdayKey = DAY_OF_WEEK_KEYS[parsed.dayOfWeek];
+
+  for (const serviceId of pattern.serviceIds) {
+    const cal = calendarsById.get(serviceId);
+    if (!cal) {
+      hasUnknown = true;
+      continue;
+    }
+
+    const matchingExceptions = cal.exceptions.filter((ex) => ex.date === parsed.yyyymmdd);
+    if (matchingExceptions.length > 0) {
+      if (matchingExceptions.some((ex) => ex.exceptionType === "removed")) {
+        continue; // no_service for this calendar (conservative precedence)
+      }
+      if (matchingExceptions.some((ex) => ex.exceptionType === "added")) {
+        return "available";
+      }
+    }
+
+    const inRange = parsed.yyyymmdd >= cal.startDate && parsed.yyyymmdd <= cal.endDate;
+    if (inRange && cal.days[weekdayKey]) {
+      return "available";
+    }
+  }
+
+  return hasUnknown ? "unknown" : "no_service";
 }
 
 /**
@@ -311,6 +419,42 @@ export function validateTransitSnapshot(snapshot: TransitSnapshot): SnapshotVali
             code: "INVALID_GEOMETRY_COORDINATE",
             path: `patterns[${i}].geometry[${g}]`,
             message: `Geometry point [${pt[0]}, ${pt[1]}] on pattern "${pattern.id}" is outside Izmir bbox`,
+          });
+        }
+      }
+    }
+
+    if (pattern.operatingDayAvailability) {
+      const avail = pattern.operatingDayAvailability;
+      if (!provenanceIds.has(avail.provenanceId)) {
+        errors.push({
+          code: "MISSING_PROVENANCE_REF",
+          path: `patterns[${i}].operatingDayAvailability.provenanceId`,
+          message: `Unknown provenanceId "${avail.provenanceId}" on pattern "${pattern.id}" operatingDayAvailability`,
+        });
+      }
+      const entries = Object.entries(avail.byDay);
+      if (entries.length === 0) {
+        errors.push({
+          code: "EMPTY_DAY_AVAILABILITY",
+          path: `patterns[${i}].operatingDayAvailability.byDay`,
+          message: `operatingDayAvailability.byDay on pattern "${pattern.id}" must not be empty`,
+        });
+      }
+      for (const [dayKey, status] of entries) {
+        const dayNum = Number(dayKey);
+        if (!Number.isInteger(dayNum) || dayNum < 1 || dayNum > 7) {
+          errors.push({
+            code: "INVALID_OPERATING_DAY_KEY",
+            path: `patterns[${i}].operatingDayAvailability.byDay.${dayKey}`,
+            message: `Invalid ISO day key "${dayKey}" on pattern "${pattern.id}" (expected 1..7)`,
+          });
+        }
+        if (!status || !VALID_AVAILABILITY_STATUSES.has(status)) {
+          errors.push({
+            code: "INVALID_DAY_AVAILABILITY_STATUS",
+            path: `patterns[${i}].operatingDayAvailability.byDay.${dayKey}`,
+            message: `Invalid day availability status "${String(status)}" on pattern "${pattern.id}"`,
           });
         }
       }
