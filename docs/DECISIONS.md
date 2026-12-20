@@ -1,0 +1,94 @@
+# Architecture and Product Decisions
+
+This file records accepted project decisions. Update it when a decision is materially changed. Use the newest entry only when it explicitly supersedes an earlier one.
+
+## Decision status
+
+- **Proposed:** under consideration.
+- **Accepted:** approved direction.
+- **Superseded:** replaced by a newer decision.
+- **Rejected:** considered and declined.
+
+## D-001 — İzmir is the only initial playable city
+
+- **Status:** Accepted
+- **Decision:** First release content focuses on İzmir only.
+- **Reason:** The data model can be city-extensible without spreading validation and content effort across multiple cities.
+- **Consequences:** All first-release challenges and data QA are İzmir-specific. Multi-city abstractions should not create premature complexity.
+
+## D-002 — Hybrid puzzle / light simulation / exploration design
+
+- **Status:** Accepted
+- **Decision:** The game combines route-planning puzzles, limited travel-cost simulation and city exploration.
+- **Reason:** A pure shortest-path quiz would be too narrow; a full transport management sim would be too large.
+- **Consequences:** Hard constraints and transparent route scoring are central. Fleet management and passenger simulation are out of MVP.
+
+## D-003 — Web-first, desktop-first platform strategy
+
+- **Status:** Accepted
+- **Decision:** Build the first playable version as a desktop-prioritized web game. Consider Steam and mobile after validation.
+- **Reason:** Fast sharing and iteration; the experience is map-heavy and initially benefits from pointer/keyboard interaction.
+- **Consequences:** Keep game logic browser-compatible and UI-independent. Do not commit to a native engine before evidence requires it.
+
+## D-004 — Open Data CS is an adapter, not the domain model
+
+- **Status:** Accepted
+- **Decision:** Open Data CS is used to access source services. All source payloads are normalized to internal canonical types before entering the game engine.
+- **Reason:** API formats and methods can change independently of gameplay.
+- **Consequences:** Source adapters and domain packages remain separate; source SDK types do not leak into routing/scoring.
+
+## D-005 — Versioned static data bundle powers the core game
+
+- **Status:** Accepted
+- **Decision:** Core gameplay consumes a validated versioned snapshot, not live upstream requests.
+- **Reason:** Reliability, reproducibility, offline capability and fair seeded challenges.
+- **Consequences:** Data pipeline and manifest are first-class parts of the project. Live data is optional future functionality.
+
+## D-006 — Only verified connections are playable
+
+- **Status:** Accepted
+- **Decision:** Geographic proximity alone cannot create a transfer. Route edges require source-supported ordered route patterns; transfers require explicit evidence or manual review.
+- **Reason:** A visually plausible route can be physically impossible.
+- **Consequences:** Some stops/modes may remain inactive until enough data is available.
+
+## D-007 — No real-time navigation claim in MVP
+
+- **Status:** Accepted
+- **Decision:** Initial release is a game, not a travel-planning service. Estimated/game-balanced values must be labelled accurately.
+- **Reason:** Schedule, waiting and disruption data may be incomplete or variable.
+- **Consequences:** Avoid “fastest route” or “live route” claims unless future model and sources justify them.
+
+## D-008 — No account or backend required for MVP
+
+- **Status:** Accepted
+- **Decision:** Initial gameplay is single-player and local; no account, leaderboard or cloud save is needed.
+- **Reason:** Focus development on the actual game loop.
+- **Consequences:** Save local scores where useful. Revisit only after user testing.
+
+## D-009 — Recommended initial stack
+
+- **Status:** Proposed pending technical spike
+- **Decision:** React + TypeScript + Vite, MapLibre GL JS and pure TypeScript domain packages.
+- **Reason:** The game is map-centric and needs rapid web iteration.
+- **Consequences:** Validate MapLibre rendering, data volume, tile-source terms and browser performance before declaring this final.
+
+## D-010 — First route interaction is sequential stop selection
+
+- **Status:** Accepted
+- **Decision:** The player constructs a route by selecting the next valid connected stop, rather than freehand drawing an arbitrary line.
+- **Reason:** The interaction maps directly to graph validity and prevents visually drawn but impossible paths.
+- **Consequences:** UI must show valid next stops and preserve an undo path.
+
+## How to add a decision
+
+Use this format:
+
+```md
+## D-011 — Short decision title
+- **Status:** Proposed / Accepted / Superseded / Rejected
+- **Date:** YYYY-MM-DD
+- **Context:** What problem needs a decision?
+- **Decision:** What was chosen?
+- **Alternatives:** What else was considered?
+- **Consequences:** What changes because of this decision?
+```

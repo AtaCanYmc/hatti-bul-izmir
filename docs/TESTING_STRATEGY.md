@@ -1,0 +1,104 @@
+# Testing Strategy
+
+## 1. Quality goals
+
+The highest-risk areas are data normalization, graph integrity, route direction, transfers, challenge solvability and scoring. Test effort should prioritize these before visual polish.
+
+## 2. Test layers
+
+### Unit tests
+
+- ID normalization and coordinate parsing.
+- Domain validation.
+- Graph construction.
+- Transfer rules.
+- Reachability and pathfinding.
+- Route submission validation.
+- Challenge generation.
+- Scoring and score explanation.
+
+### Integration tests
+
+- Source adapter fixture to normalized domain records.
+- Normalized data to graph.
+- Dataset manifest and version compatibility.
+- Complete challenge generation from a versioned fixture dataset.
+
+### UI/component tests
+
+- Task brief rendering.
+- Valid/invalid next-stop states.
+- Undo/reset behavior.
+- Route strip updates.
+- Results and error messaging.
+
+### End-to-end smoke tests
+
+- Load the local fixture dataset.
+- Start a seeded task.
+- Complete a known valid route.
+- Submit an invalid route and verify explanation.
+- Restart and reproduce the same task.
+
+## 3. Test fixtures
+
+Maintain small artificial fixtures that cover:
+
+- A simple linear route.
+- Two directions with different stop orders.
+- Two modes connected by a transfer.
+- A disconnected component.
+- Two routes between the same stops.
+- A route with a missing/duplicate stop ID.
+- A transfer candidate that must not be activated.
+
+Do not make unit tests dependent on live municipal APIs.
+
+## 4. Data-source contract tests
+
+A scheduled or manually triggered integration check may inspect live endpoints, but normal CI must remain deterministic. A live test failure should distinguish network outage, schema drift, missing data and changed endpoint behavior.
+
+Record fixture retrieval dates and source references. Refresh fixtures deliberately; never update them silently just to make a failing test pass.
+
+## 5. Graph invariants
+
+- Every edge endpoint exists.
+- Every active route edge belongs to a route pattern.
+- Consecutive edges match route pattern order.
+- No edge points to the same node unless explicitly supported by a special use case.
+- Direction is respected.
+- Transfers link valid stop/platform entities.
+- Active gameplay graph excludes unverified candidate transfers.
+- All active coordinates are valid.
+
+## 6. Challenge invariants
+
+- Start and destination exist.
+- Start and destination are distinct unless a specific tutorial task allows equality.
+- At least one valid solution exists.
+- Required modes are available in the path.
+- Forbidden modes are absent.
+- Seeded generation is repeatable.
+- Dataset/ruleset version mismatch is handled explicitly.
+
+## 7. Scoring tests
+
+- Hard constraint failure prevents successful completion.
+- Transfer count is consistent with route changes.
+- Optional objectives affect only their documented score component.
+- Equal inputs produce equal output.
+- Result breakdown sums to the displayed total.
+- Rounding and negative values behave as documented.
+
+## 8. CI quality gates
+
+Minimum expected checks once the app is scaffolded:
+
+- formatting/lint;
+- TypeScript type-check;
+- unit tests;
+- integration tests with fixtures;
+- production build;
+- dependency/security scan where practical.
+
+A PR should not be considered green if only the build passes while routing or data tests fail.
