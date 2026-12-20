@@ -606,6 +606,13 @@ export function validateTransitSnapshot(snapshot: TransitSnapshot): SnapshotVali
         message: `Manually curated transfer "${tr.id}" cannot claim "official_verified"`,
       });
     }
+    if (tr.provenanceId !== undefined && !provenanceIds.has(tr.provenanceId)) {
+      errors.push({
+        code: "MISSING_PROVENANCE_REF",
+        path: `transfers[${i}].provenanceId`,
+        message: `Transfer "${tr.id}" references unknown provenanceId "${tr.provenanceId}"`,
+      });
+    }
   }
 
   if (snapshot.quarantine.length > 0) {

@@ -1,0 +1,276 @@
+{
+  "registryVersion": "1.0.0",
+  "city": "izmir",
+  "provenance": {
+    "sourceId": "izmir-curated-transfers-v1",
+    "url": "https://github.com/AtaCanYmc/hatti-bul-izmir/blob/main/data/transfers/izmir-transfers.json",
+    "publisher": "HATTI BUL: İzmir Curated Transfer Registry",
+    "licenseId": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "fetchedAt": "2026-12-20T00:00:00.000Z",
+    "upstreamLastModified": "2026-12-20T00:00:00.000Z",
+    "sha256": "curated-registry-v1-initial-candidates"
+  },
+  "entries": [
+    {
+      "id": "tr:halkapinar:metro-6:izban-21",
+      "hub": "Halkapınar",
+      "fromStopId": "metro:6",
+      "toStopId": "izban:21",
+      "transferType": "cross_platform",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate interchange between Halkapınar Metro and Halkapınar İZBAN; requires official transfer map or field survey."
+      }
+    },
+    {
+      "id": "tr:halkapinar:metro-6:tram-1",
+      "hub": "Halkapınar",
+      "fromStopId": "metro:6",
+      "toStopId": "tram:1",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate pedestrian link between Halkapınar Metro and Halkapınar Konak Tramvay terminus; requires field survey."
+      }
+    },
+    {
+      "id": "tr:halkapinar:izban-21:tram-1",
+      "hub": "Halkapınar",
+      "fromStopId": "izban:21",
+      "toStopId": "tram:1",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate pedestrian link between Halkapınar İZBAN and Halkapınar Konak Tramvay terminus; requires field survey."
+      }
+    },
+    {
+      "id": "tr:konak:metro-2:tram-7",
+      "hub": "Konak",
+      "fromStopId": "metro:2",
+      "toStopId": "tram:7",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate pedestrian link between Konak Metro and Konak İskele Tramvay; requires field survey."
+      }
+    },
+    {
+      "id": "tr:konak:metro-2:vapur-1",
+      "hub": "Konak",
+      "fromStopId": "metro:2",
+      "toStopId": "vapur:1",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate pedestrian link between Konak Metro and Konak Vapur Pier; requires field survey."
+      }
+    },
+    {
+      "id": "tr:konak:tram-7:vapur-1",
+      "hub": "Konak",
+      "fromStopId": "tram:7",
+      "toStopId": "vapur:1",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate pedestrian link between Konak İskele Tramvay and Konak Vapur Pier; requires field survey."
+      }
+    },
+    {
+      "id": "tr:karsiyaka:tram-25:vapur-2",
+      "hub": "Karşıyaka",
+      "fromStopId": "tram:25",
+      "toStopId": "vapur:2",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate waterfront link between Karşıyaka İskele Tramvay and Karşıyaka Vapur Pier; requires field survey."
+      }
+    },
+    {
+      "id": "tr:karsiyaka:izban-15:vapur-2",
+      "hub": "Karşıyaka",
+      "fromStopId": "izban:15",
+      "toStopId": "vapur:2",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate pedestrian link between Karşıyaka İZBAN and Karşıyaka Vapur Pier via Çarşı; requires walk-distance evaluation."
+      }
+    },
+    {
+      "id": "tr:karsiyaka:izban-15:tram-25",
+      "hub": "Karşıyaka",
+      "fromStopId": "izban:15",
+      "toStopId": "tram:25",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate pedestrian link between Karşıyaka İZBAN and Karşıyaka İskele Tramvay via Çarşı; requires walk-distance evaluation."
+      }
+    },
+    {
+      "id": "tr:faltay:metro-17:tram-21",
+      "hub": "Fahrettin Altay",
+      "fromStopId": "metro:17",
+      "toStopId": "tram:21",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate interchange between Fahrettin Altay Metro and Fahrettin Altay Konak Tramvay terminus; requires field survey."
+      }
+    },
+    {
+      "id": "tr:bostanli:tram-28:vapur-3",
+      "hub": "Bostanlı",
+      "fromStopId": "tram:28",
+      "toStopId": "vapur:3",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate link between Bostanlı İskele (Deniz) Tramvay platform and Bostanlı Vapur Pier; requires field survey."
+      }
+    },
+    {
+      "id": "tr:bostanli:tram-29:vapur-3",
+      "hub": "Bostanlı",
+      "fromStopId": "tram:29",
+      "toStopId": "vapur:3",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate link between Bostanlı İskele (Kara) Tramvay platform and Bostanlı Vapur Pier; requires field survey."
+      }
+    },
+    {
+      "id": "tr:alsancak:izban-34:tram-3",
+      "hub": "Alsancak",
+      "fromStopId": "izban:34",
+      "toStopId": "tram:3",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "unverified_manual",
+      "source": "manual_curation",
+      "confidence": "low",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "none",
+        "references": [],
+        "verifiedAt": null,
+        "notes": "Candidate interchange between Alsancak İZBAN station and Alsancak Gar Tramvay stop; requires field survey."
+      }
+    }
+  ]
+}

@@ -179,6 +179,7 @@ export interface TransitTransfer {
   confidence: TransferConfidence;
   /** Proximity-inferred transfers are forbidden; must be official or manual_curated. */
   origin: "official" | "manual_curated";
+  provenanceId?: string;
   notes?: string;
 }
 
