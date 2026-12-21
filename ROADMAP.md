@@ -73,13 +73,13 @@ A feature should not be labelled complete solely because a UI mock or code path 
 
 **Goal:** make one complete game loop playable.
 
-- [ ] Scaffold React + TypeScript app.
-- [ ] Integrate MapLibre.
-- [ ] Render stops and active network layers.
-- [ ] Implement task brief and route selection.
-- [ ] Implement undo/reset/submit.
-- [ ] Show validation and results.
-- [ ] Add tutorial for first task.
+- [x] Scaffold React + TypeScript app.
+- [x] Integrate MapLibre.
+- [x] Render stops and active network layers.
+- [x] Implement task brief and route selection.
+- [x] Implement undo/reset/submit.
+- [x] Show validation and results.
+- [x] Add tutorial for first task.
 
 **Exit criteria:** a new player can complete a fixture-based task without developer help.
 
