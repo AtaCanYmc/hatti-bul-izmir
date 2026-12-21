@@ -24,13 +24,40 @@ const MODE_LABELS: Record<ChallengeMode, string> = {
   scenario: "Senaryo Görevi",
 };
 
-const BREAKDOWN_TR: Record<string, { label: string; explanation?: string }> = {
-  COMPLETION_BASE: { label: "Geçerli tamamlama", explanation: "Başlangıçtan hedefe geçerli rota tamamlandı." },
-  EFFICIENCY_BONUS: { label: "Rota verimliliği" },
-  TRANSFER_BONUS: { label: "Aktarma verimliliği" },
-  CYCLE_PENALTY: { label: "Tekrar eden durak cezası", explanation: "Rota aynı durağa birden fazla kez uğradı." },
-  HARD_CONSTRAINT_FAILED: { label: "Geçersiz rota" },
-};
+function formatBreakdownTr(code: string, points: number, fallbackLabel: string, fallbackExp: string) {
+  if (code === "COMPLETION_BASE") {
+    return { label: "Geçerli tamamlama", explanation: "Başlangıçtan hedefe geçerli rota tamamlandı." };
+  }
+  if (code === "EFFICIENCY_BONUS") {
+    return {
+      label: "Rota verimliliği",
+      explanation:
+        points >= 30
+          ? "Referans rota maliyetine ulaştınız veya daha iyisini yaptınız."
+          : points > 0
+            ? "Referans maliyetin %125'i içinde kaldınız."
+            : "Referans maliyetin %125'ini aştınız.",
+    };
+  }
+  if (code === "TRANSFER_BONUS") {
+    return {
+      label: "Aktarma verimliliği",
+      explanation:
+        points >= 20
+          ? "Referans aktarma sayısına ulaştınız veya daha az aktarma yaptınız."
+          : points > 0
+            ? "Referanstan 1 fazla aktarma yaptınız."
+            : "Referanstan 1'den fazla ekstra aktarma yaptınız.",
+    };
+  }
+  if (code === "CYCLE_PENALTY") {
+    return { label: "Tekrar eden durak cezası", explanation: "Rota aynı durağa birden fazla kez uğradı." };
+  }
+  if (code === "HARD_CONSTRAINT_FAILED") {
+    return { label: "Geçersiz rota", explanation: fallbackExp };
+  }
+  return { label: fallbackLabel, explanation: fallbackExp };
+}
 
 function ModeTag({ mode, isTransfer = false }: { mode?: TransitMode; isTransfer?: boolean }) {
   if (isTransfer) {
@@ -74,6 +101,7 @@ export function App() {
   const [tutorialDismissed, setTutorialDismissed] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
   const [replayCount, setReplayCount] = useState<number | null>(null);
+  const [invalidPulse, setInvalidPulse] = useState(false);
 
   const seedList = SEEDS_BY_MODE[challengeMode];
   const seed = seedList[seedIndex % seedList.length]!;
@@ -191,6 +219,8 @@ export function App() {
     if (!challenge) return;
     if (!atDestination) {
       soundEngine.playInvalid();
+      setInvalidPulse(true);
+      window.setTimeout(() => setInvalidPulse(false), 320);
       setLiveAnnouncement("Henüz hedef durağa ulaşmadınız.");
       return;
     }
@@ -585,7 +615,7 @@ export function App() {
                 </div>
                 <button
                   type="button"
-                  className={`btn-ink chamfer ${!atDestination ? "is-disabled-look" : ""}`}
+                  className={`btn-ink chamfer ${!atDestination ? "is-disabled-look" : ""} ${invalidPulse ? "is-shake" : ""}`}
                   aria-disabled={!atDestination}
                   onClick={handleSubmit}
                 >
@@ -613,13 +643,17 @@ export function App() {
               </div>
 
               <ul className="breakdown">
-                {scoreResult.breakdown.map((item) => {
-                  const tr = BREAKDOWN_TR[item.code];
+                {scoreResult.breakdown.map((item, idx) => {
+                  const tr = formatBreakdownTr(item.code, item.points, item.label, item.explanation);
                   return (
-                    <li key={item.code} className="breakdown-row">
+                    <li
+                      key={item.code}
+                      className="breakdown-row reveal-row"
+                      style={{ animationDelay: `${idx * 90}ms` }}
+                    >
                       <div>
-                        <strong>{tr?.label ?? item.label}</strong>
-                        <div className="muted-note">{tr?.explanation ?? item.explanation}</div>
+                        <strong>{tr.label}</strong>
+                        <div className="muted-note">{tr.explanation}</div>
                       </div>
                       <span className={`pts ${item.points < 0 ? "status-fail" : "status-ok"}`}>
                         {item.points >= 0 ? `+${item.points}` : item.points}

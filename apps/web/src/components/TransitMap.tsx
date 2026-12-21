@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GraphEdge, TransportGraph } from "../../../../src/graph/index.js";
@@ -38,7 +38,9 @@ export function TransitMap({
 }: TransitMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
-  const loadedRef = useRef(false);
+  const [mapLoaded, setMapLoaded] = useState(false);
+  const markersRef = useRef<maplibregl.Marker[]>([]);
+  const districtMarkersRef = useRef<maplibregl.Marker[]>([]);
   const nextEdgesRef = useRef(nextEdges);
   const onSelectEdgeRef = useRef(onSelectEdge);
   const onHoverStopRef = useRef(onHoverStop);
@@ -110,7 +112,7 @@ export function TransitMap({
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
 
     map.on("load", () => {
-      loadedRef.current = true;
+      setMapLoaded(true);
 
       map.addSource("network-edges", {
         type: "geojson",
@@ -308,11 +310,25 @@ export function TransitMap({
         onHoverStopRef.current(null);
         map.getCanvas().style.cursor = "";
       });
+      // Add subtle district name markers (no external glyph server required)
+      for (const feat of IZMIR_DISTRICTS_GEOJSON.features) {
+        const el = document.createElement("div");
+        el.className = "map-district-label";
+        el.textContent = feat.properties.name;
+        const marker = new maplibregl.Marker({ element: el, anchor: "center" })
+          .setLngLat(feat.geometry.coordinates as [number, number])
+          .addTo(map);
+        districtMarkersRef.current.push(marker);
+      }
     });
 
     mapRef.current = map;
     return () => {
-      loadedRef.current = false;
+      setMapLoaded(false);
+      for (const m of markersRef.current) m.remove();
+      markersRef.current = [];
+      for (const m of districtMarkersRef.current) m.remove();
+      districtMarkersRef.current = [];
       map.remove();
       mapRef.current = null;
     };
@@ -321,7 +337,7 @@ export function TransitMap({
   // Sync GeoJSON data on state changes
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !loadedRef.current) return;
+    if (!map || !mapLoaded) return;
 
     const selectedSet = new Set(selectedEdgeIds);
     const edgeFeatures = graph.edges.flatMap((edge) => {
@@ -451,6 +467,52 @@ export function TransitMap({
       type: "FeatureCollection",
       features: stopFeatures,
     });
+
+    // Rebuild crisp HTML station labels & numbered next-stop badges
+    for (const m of markersRef.current) m.remove();
+    markersRef.current = [];
+
+    if (screen !== "home") {
+      const nextIndexByStop = new Map<string, number>();
+      nextEdges.forEach((edge, idx) => {
+        if (!nextIndexByStop.has(edge.to)) {
+          nextIndexByStop.set(edge.to, idx + 1);
+        }
+      });
+
+      for (const node of graph.nodes.values()) {
+        const isStart = node.id === startStopId;
+        const isDest = node.id === destinationStopId;
+        const isCurrent = node.id === currentStopId;
+        const nextNum = screen === "planning" ? nextIndexByStop.get(node.id) : undefined;
+        const isHovered = node.id === hoveredStopId;
+
+        if (!isStart && !isDest && !isCurrent && nextNum === undefined && !isHovered) {
+          continue;
+        }
+
+        const el = document.createElement("div");
+        el.className = `map-stop-label ${isDest ? "is-dest" : ""} ${isStart || isCurrent ? "is-key" : ""} ${nextNum !== undefined ? "is-next" : ""}`;
+        if (nextNum !== undefined && nextNum <= 9) {
+          const badge = document.createElement("span");
+          badge.className = "map-key-num";
+          badge.textContent = String(nextNum);
+          el.appendChild(badge);
+        }
+        const text = document.createElement("span");
+        text.textContent = node.stop.name;
+        el.appendChild(text);
+
+        const marker = new maplibregl.Marker({
+          element: el,
+          anchor: "bottom",
+          offset: [0, -13],
+        })
+          .setLngLat([node.stop.lon, node.stop.lat])
+          .addTo(map);
+        markersRef.current.push(marker);
+      }
+    }
   }, [
     graph,
     screen,
@@ -462,6 +524,7 @@ export function TransitMap({
     nextEdges,
     hoveredStopId,
     visibleModes,
+    mapLoaded,
   ]);
 
   // Smooth camera framing on screen transitions
@@ -474,8 +537,17 @@ export function TransitMap({
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const duration = prefersReduced ? 0 : 450;
 
+    const isDesktop = typeof window !== "undefined" && window.innerWidth > 900;
+    const padding = isDesktop
+      ? { left: 470, right: 96, top: 88, bottom: 72 }
+      : { left: 40, right: 40, top: 56, bottom: 40 };
+
     if (screen === "home") {
-      map.easeTo({ center: [27.105, 38.426], zoom: 11.9, duration });
+      const bounds = new maplibregl.LngLatBounds();
+      for (const node of graph.nodes.values()) {
+        bounds.extend([node.stop.lon, node.stop.lat]);
+      }
+      map.fitBounds(bounds, { padding, maxZoom: 12.6, duration });
       return;
     }
 
@@ -485,9 +557,13 @@ export function TransitMap({
       const bounds = new maplibregl.LngLatBounds();
       bounds.extend([startNode.stop.lon, startNode.stop.lat]);
       bounds.extend([destNode.stop.lon, destNode.stop.lat]);
-      map.fitBounds(bounds, { padding: 90, maxZoom: 13.4, duration });
+      for (const edge of nextEdges) {
+        const nextNode = graph.nodes.get(edge.to);
+        if (nextNode) bounds.extend([nextNode.stop.lon, nextNode.stop.lat]);
+      }
+      map.fitBounds(bounds, { padding, maxZoom: 13.3, duration });
     }
-  }, [graph, screen, startStopId, destinationStopId]);
+  }, [graph, screen, startStopId, destinationStopId, nextEdges]);
 
   return (
     <div

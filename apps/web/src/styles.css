@@ -59,13 +59,14 @@ body,
   left: 0;
   bottom: 0;
   width: 392px;
-  padding: var(--space-12) var(--space-8);
+  padding: var(--space-8);
   background: var(--gulf);
   border-right: 2px solid var(--gulf-rule);
   color: var(--lime);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
+  gap: var(--space-8);
   z-index: 10;
 }
 
@@ -116,6 +117,18 @@ body,
   cursor: pointer;
   border: 2px solid var(--ink);
   transition: transform var(--move-step) var(--ease), background var(--move-step) var(--ease);
+}
+
+.btn-primary:active,
+.btn-gulf:active,
+.btn-ink:active,
+.btn-outline:active,
+.next-row:active {
+  transform: translateY(1px);
+}
+
+.chamfer {
+  border: 0;
 }
 
 .btn-primary {
@@ -312,8 +325,8 @@ body,
 
 /* Straightened yellow player route list */
 .route-track-section {
-  flex: 1;
-  min-height: 72px;
+  flex: 0 1 auto;
+  max-height: 220px;
   overflow-y: auto;
   border-bottom: 2px solid var(--ink);
   padding-bottom: var(--space-2);
@@ -473,9 +486,87 @@ body,
 }
 
 .btn-ink.is-disabled-look {
-  background: var(--land-fabric);
+  background: var(--land);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+@keyframes korfez-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.is-shake {
+  animation: korfez-shake 220ms var(--ease);
+}
+
+@keyframes korfez-reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal-row {
+  animation: korfez-reveal var(--move-panel) var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-shake,
+  .reveal-row {
+    animation: none;
+  }
+}
+
+/* Map DOM labels (KÖRFEZ typography, zero external glyph server) */
+.map-district-label {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: var(--weight-label);
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+  opacity: 0.65;
+  pointer-events: none;
+  user-select: none;
+}
+
+.map-stop-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  background: var(--lime);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: var(--weight-title);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.map-stop-label.is-dest {
+  background: var(--ink);
+  color: var(--player);
+  border-color: var(--player);
+}
+
+.map-stop-label.is-next {
+  background: var(--player);
   color: var(--ink);
   border-color: var(--ink);
+}
+
+.map-key-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--ink);
+  color: var(--player);
+  font-size: 11px;
+  font-weight: var(--weight-title);
 }
 
 .btn-outline {

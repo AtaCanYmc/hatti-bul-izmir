@@ -5,6 +5,7 @@
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
+  private lastPlayedAt = 0;
 
   public isMuted(): boolean {
     return this.muted;
@@ -12,6 +13,13 @@ class SoundEngine {
 
   public setMuted(muted: boolean): void {
     this.muted = muted;
+  }
+
+  private canPlay(minGapMs = 55): boolean {
+    const now = performance.now();
+    if (now - this.lastPlayedAt < minGapMs) return false;
+    this.lastPlayedAt = now;
+    return true;
   }
 
   private getContext(): AudioContext | null {
@@ -50,25 +58,30 @@ class SoundEngine {
   }
 
   public playStep(): void {
+    if (!this.canPlay(50)) return;
     this.tone(440, 75, "triangle", 0.08);
     this.tone(660, 60, "sine", 0.05, 35);
   }
 
   public playTransfer(): void {
+    if (!this.canPlay(70)) return;
     this.tone(523.25, 90, "triangle", 0.08);
     this.tone(783.99, 110, "triangle", 0.07, 70);
   }
 
   public playUndo(): void {
+    if (!this.canPlay(50)) return;
     this.tone(360, 70, "triangle", 0.06);
     this.tone(260, 80, "sine", 0.05, 40);
   }
 
   public playInvalid(): void {
+    if (!this.canPlay(120)) return;
     this.tone(170, 120, "sawtooth", 0.05);
   }
 
   public playComplete(): void {
+    if (!this.canPlay(150)) return;
     this.tone(523.25, 130, "triangle", 0.08, 0);
     this.tone(659.25, 130, "triangle", 0.08, 90);
     this.tone(783.99, 180, "triangle", 0.09, 180);
