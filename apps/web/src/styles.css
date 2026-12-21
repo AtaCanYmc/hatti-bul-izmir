@@ -782,7 +782,7 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* Narrow / fallback responsive layout (<900px) */
+/* Narrow / fallback responsive layout (<900px and 390x844 mobile) */
 @media (max-width: 900px) {
   .korfez-shell {
     display: flex;
@@ -792,8 +792,16 @@ button:focus-visible {
 
   .map-stage {
     position: relative;
-    height: 45vh;
-    min-height: 280px;
+    height: 44vh;
+    min-height: 260px;
+  }
+
+  .map-filters {
+    top: var(--space-2);
+    right: var(--space-2);
+    left: var(--space-2);
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .home-gulf-menu,
@@ -803,5 +811,20 @@ button:focus-visible {
     height: auto;
     border-right: 0;
     border-top: 2px solid var(--ink);
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .menu-footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 540px) {
+  .level-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wordmark {
+    font-size: 36px;
   }
 }
