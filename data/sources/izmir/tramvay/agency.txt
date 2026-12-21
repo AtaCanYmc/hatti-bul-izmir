@@ -1,0 +1,2 @@
+agency_id,agency_name,agency_url,agency_timezone,agency_lang,agency_phone,agency_email
+TRAM,İzmir Tramvay,https://www.tramizmir.com/,Europe/Istanbul,tr,+902324615445,info@izmirmetro.com.tr

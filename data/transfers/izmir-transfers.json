@@ -27,7 +27,7 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.izmirmetro.com.tr/", "https://www.izban.com.tr/"],
+        "references": ["https://www.izmirmetro.com.tr/Sayfa/32/istasyonlar", "https://www.izban.com.tr/Sayfalar/Istasyonlar.aspx"],
         "verifiedAt": "2026-12-21",
         "notes": "Official primary Metro M1 - İZBAN interchange hub at Halkapınar; walking time unmeasured (game_balance fallback)."
       }
@@ -47,7 +47,7 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.izmirmetro.com.tr/", "https://www.tramizmir.com/"],
+        "references": ["https://www.izmirmetro.com.tr/Sayfa/32/istasyonlar", "https://www.tramizmir.com/Tr/Duraklar"],
         "verifiedAt": "2026-12-21",
         "notes": "Official Halkapınar Transfer Center connection between Metro M1 and Konak Tramvayı T2 terminus."
       }
@@ -67,7 +67,7 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.izban.com.tr/", "https://www.tramizmir.com/"],
+        "references": ["https://www.izban.com.tr/Sayfalar/Istasyonlar.aspx", "https://www.tramizmir.com/Tr/Duraklar"],
         "verifiedAt": "2026-12-21",
         "notes": "Official Halkapınar Transfer Center connection between İZBAN and Konak Tramvayı T2 terminus."
       }
@@ -87,7 +87,7 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.izmirmetro.com.tr/", "https://www.izban.com.tr/"],
+        "references": ["https://www.izmirmetro.com.tr/Sayfa/32/istasyonlar", "https://www.izban.com.tr/Sayfalar/Istasyonlar.aspx"],
         "verifiedAt": "2026-12-21",
         "notes": "Official dedicated Metro M1 - İZBAN transfer station at Hilal."
       }
@@ -107,7 +107,7 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.izmirmetro.com.tr/", "https://www.tramizmir.com/"],
+        "references": ["https://www.izmirmetro.com.tr/Sayfa/32/istasyonlar", "https://www.tramizmir.com/Tr/Duraklar"],
         "verifiedAt": "2026-12-21",
         "notes": "Official Konak Square interchange between Metro M1 and Konak İskele Tramvay stop."
       }
@@ -127,7 +127,7 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.izmirmetro.com.tr/", "https://www.izdeniz.com.tr/"],
+        "references": ["https://www.izmirmetro.com.tr/Sayfa/32/istasyonlar", "https://www.izdeniz.com.tr/tr/iskeleler"],
         "verifiedAt": "2026-12-21",
         "notes": "Official Konak Metro - Konak Ferry Pier pedestrian interchange."
       }
@@ -147,7 +147,7 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.tramizmir.com/", "https://www.izdeniz.com.tr/"],
+        "references": ["https://www.tramizmir.com/Tr/Duraklar", "https://www.izdeniz.com.tr/tr/iskeleler"],
         "verifiedAt": "2026-12-21",
         "notes": "Official Konak İskele Tramvay - Konak Ferry Pier interchange."
       }
@@ -167,7 +167,7 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.tramizmir.com/", "https://www.izdeniz.com.tr/"],
+        "references": ["https://www.tramizmir.com/Tr/Duraklar", "https://www.izdeniz.com.tr/tr/iskeleler"],
         "verifiedAt": "2026-12-21",
         "notes": "Official Karşıyaka İskele Tramvay T1 - Karşıyaka Ferry Pier interchange."
       }
@@ -227,7 +227,7 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.izmirmetro.com.tr/", "https://www.tramizmir.com/"],
+        "references": ["https://www.izmirmetro.com.tr/Sayfa/32/istasyonlar", "https://www.tramizmir.com/Tr/Duraklar"],
         "verifiedAt": "2026-12-21",
         "notes": "Official Fahrettin Altay interchange between Metro M1 and Konak Tramvayı T2 terminus."
       }
@@ -247,7 +247,7 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.tramizmir.com/", "https://www.izdeniz.com.tr/"],
+        "references": ["https://www.tramizmir.com/Tr/Duraklar", "https://www.izdeniz.com.tr/tr/iskeleler"],
         "verifiedAt": "2026-12-21",
         "notes": "Official Bostanlı İskele Tramvay T1 - Bostanlı Ferry Pier interchange."
       }
@@ -287,7 +287,7 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.izban.com.tr/", "https://www.tramizmir.com/"],
+        "references": ["https://www.izban.com.tr/Sayfalar/Istasyonlar.aspx", "https://www.tramizmir.com/Tr/Duraklar"],
         "verifiedAt": "2026-12-21",
         "notes": "Official Alsancak Gar interchange between İZBAN and Konak Tramvayı T2."
       }
@@ -307,9 +307,89 @@
       "origin": "manual_curated",
       "evidence": {
         "evidenceType": "field_survey",
-        "references": ["https://www.tramizmir.com/", "https://www.izdeniz.com.tr/"],
+        "references": ["https://www.tramizmir.com/Tr/Duraklar", "https://www.izdeniz.com.tr/tr/iskeleler"],
         "verifiedAt": "2026-12-21",
         "notes": "Official Üçkuyular İskele Tramvay T2 - Üçkuyular Ferry Pier interchange."
+      }
+    },
+    {
+      "id": "tr:konak:eshot-15532:metro-2",
+      "hub": "Konak",
+      "fromStopId": "eshot:15532",
+      "toStopId": "metro:2",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "field_verified",
+      "source": "manual_curation",
+      "confidence": "high",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "field_survey",
+        "references": ["https://www.eshot.gov.tr/tr/AktarmaMerkezleri/126/289", "https://www.izmirmetro.com.tr/Sayfa/32/istasyonlar"],
+        "verifiedAt": "2026-12-21",
+        "notes": "Official Konak ESHOT bus hub to Konak Metro M1 pedestrian interchange."
+      }
+    },
+    {
+      "id": "tr:faltay:eshot-10182:metro-17",
+      "hub": "Fahrettin Altay",
+      "fromStopId": "eshot:10182",
+      "toStopId": "metro:17",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "field_verified",
+      "source": "manual_curation",
+      "confidence": "high",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "field_survey",
+        "references": ["https://www.eshot.gov.tr/tr/AktarmaMerkezleri/126/289", "https://www.izmirmetro.com.tr/Sayfa/32/istasyonlar"],
+        "verifiedAt": "2026-12-21",
+        "notes": "Official Fahrettin Altay ESHOT transfer center to Fahrettin Altay Metro M1 interchange."
+      }
+    },
+    {
+      "id": "tr:uckuyular:eshot-50002:tram-20",
+      "hub": "Üçkuyular",
+      "fromStopId": "eshot:50002",
+      "toStopId": "tram:20",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "field_verified",
+      "source": "manual_curation",
+      "confidence": "high",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "field_survey",
+        "references": ["https://www.eshot.gov.tr/tr/AktarmaMerkezleri/126/289", "https://www.tramizmir.com/Tr/Duraklar"],
+        "verifiedAt": "2026-12-21",
+        "notes": "Official Üçkuyular İskele ESHOT terminal to Üçkuyular İskele Tramvay T2 interchange."
+      }
+    },
+    {
+      "id": "tr:uckuyular:eshot-50002:vapur-7",
+      "hub": "Üçkuyular",
+      "fromStopId": "eshot:50002",
+      "toStopId": "vapur:7",
+      "transferType": "curated_walk",
+      "bidirectional": true,
+      "walkDistanceMeters": null,
+      "walkTimeSec": null,
+      "verificationStatus": "field_verified",
+      "source": "manual_curation",
+      "confidence": "high",
+      "origin": "manual_curated",
+      "evidence": {
+        "evidenceType": "field_survey",
+        "references": ["https://www.eshot.gov.tr/tr/AktarmaMerkezleri/126/289", "https://www.izdeniz.com.tr/tr/iskeleler"],
+        "verifiedAt": "2026-12-21",
+        "notes": "Official Üçkuyular İskele ESHOT terminal to Üçkuyular Ferry Pier interchange."
       }
     }
   ]

@@ -1,0 +1,4 @@
+service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date
+3455,1,1,1,1,1,0,0,20261207,20270207
+3456,0,0,0,0,0,1,0,20261212,20270212
+3457,0,0,0,0,0,0,1,20261213,20270213

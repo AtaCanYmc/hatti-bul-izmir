@@ -1,0 +1,58 @@
+{
+  "manifestVersion": "1.0.0",
+  "city": "izmir",
+  "snapshotDate": "2026-12-21",
+  "scopeNote": "Offline reproducible İzmir Open Data snapshots (Metro M1, Tramvay T1/T2, İZBAN, İZDENİZ Vapur, ESHOT core subset). Full 448-line ESHOT GTFS is intentionally deferred until zoom-tiered vector tiling is added.",
+  "sources": [
+    {
+      "sourceId": "izmir-metro-gtfs",
+      "mode": "metro",
+      "publisher": "İzmir Metro A.Ş.",
+      "endpoint": "https://www.izmirmetro.com.tr/gtfs/rail-metro-gtfs.zip",
+      "licenseId": "Izmir-Metropolitan-Municipality-License",
+      "licenseUrl": "http://acikveri.bizizmir.com/tr/license",
+      "localPath": "data/sources/izmir/metro",
+      "status": "active"
+    },
+    {
+      "sourceId": "izmir-tramvay-gtfs",
+      "mode": "tram",
+      "publisher": "Tram İzmir",
+      "endpoint": "https://www.tramizmir.com/gtfs/rail-tramizmir-gtfs.zip",
+      "licenseId": "Izmir-Metropolitan-Municipality-License",
+      "licenseUrl": "http://acikveri.bizizmir.com/tr/license",
+      "localPath": "data/sources/izmir/tramvay",
+      "status": "active"
+    },
+    {
+      "sourceId": "izmir-izban-openapi",
+      "mode": "rail",
+      "publisher": "İZBAN A.Ş. / İzmir Büyükşehir Belediyesi",
+      "endpoint": "https://openapi.izmir.bel.tr/api/izban",
+      "licenseId": "Izmir-Metropolitan-Municipality-License",
+      "licenseUrl": "http://acikveri.bizizmir.com/tr/license",
+      "localPath": "data/sources/izmir/izban",
+      "status": "active"
+    },
+    {
+      "sourceId": "izmir-vapur-openapi",
+      "mode": "ferry",
+      "publisher": "İZDENİZ A.Ş. / İzmir Büyükşehir Belediyesi",
+      "endpoint": "https://openapi.izmir.bel.tr/api/izdeniz",
+      "licenseId": "Izmir-Metropolitan-Municipality-License",
+      "licenseUrl": "http://acikveri.bizizmir.com/tr/license",
+      "localPath": "data/sources/izmir/vapur",
+      "status": "active"
+    },
+    {
+      "sourceId": "izmir-eshot-gtfs",
+      "mode": "bus",
+      "publisher": "ESHOT Genel Müdürlüğü",
+      "endpoint": "https://acikveri.bizizmir.com/",
+      "licenseId": "Izmir-Metropolitan-Municipality-License",
+      "licenseUrl": "http://acikveri.bizizmir.com/tr/license",
+      "localPath": "data/sources/izmir/eshot",
+      "status": "active"
+    }
+  ]
+}

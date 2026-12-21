@@ -113,15 +113,15 @@ describe("Curated Transfer Registry", () => {
 
   it("validates all curated candidates against the 5-mode snapshot, promotes verified hubs, and excludes unverified (fail-closed)", () => {
     const registry = loadRealRegistry();
-    expect(registry.entries).toHaveLength(15);
+    expect(registry.entries).toHaveLength(19);
 
     const res = applyCuratedTransfers(baseSnapshot, registry);
     expect(res.validation.valid).toBe(true);
     expect(res.validation.errors).toEqual([]);
     expect(res.issues).toEqual([]);
     expect(res.quarantine).toEqual([]);
-    expect(res.promotedTransfers).toHaveLength(12);
-    expect(res.snapshot.transfers).toHaveLength(12);
+    expect(res.promotedTransfers).toHaveLength(16);
+    expect(res.snapshot.transfers).toHaveLength(16);
     expect(res.excludedUnverified).toHaveLength(3);
   });
 

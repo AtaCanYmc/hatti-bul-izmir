@@ -19,8 +19,9 @@ describe("M5 multi-modal İzmir dataset pipeline", () => {
     expect(bundle.manifest.graphValid).toBe(true);
     expect(bundle.manifest.counts.stops).toBeGreaterThan(200);
     expect(bundle.manifest.counts.routeEdges).toBeGreaterThan(300);
-    expect(bundle.manifest.counts.transferEdges).toBe(24);
+    expect(bundle.manifest.counts.transferEdges).toBe(32);
     expect(bundle.manifest.counts.quarantined).toBe(0);
+    expect(bundle.graphValidation.weaklyConnectedComponents.largestSize).toBe(295);
 
     const verification = verifyDatasetBundle(bundle);
     expect(verification.valid).toBe(true);
@@ -41,6 +42,11 @@ describe("M5 multi-modal İzmir dataset pipeline", () => {
     const metroToBostanli = findShortestPath(graph, "metro:17", "tram:28");
     expect(metroToBostanli.reachable).toBe(true);
     expect(metroToBostanli.transferCount).toBeGreaterThanOrEqual(1);
+
+    // ESHOT Bus (Konak) -> İZBAN (Karşıyaka) via Konak Metro + Hilal/Halkapınar
+    const busToIzban = findShortestPath(graph, "eshot:15532", "izban:15");
+    expect(busToIzban.reachable).toBe(true);
+    expect(busToIzban.edges.some((e) => e.kind === "transfer")).toBe(true);
 
     // Mode restriction: Metro-only cannot reach İZBAN
     const metroOnlyBlocked = findShortestPath(graph, "metro:2", "izban:15", {

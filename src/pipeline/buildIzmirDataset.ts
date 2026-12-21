@@ -27,7 +27,7 @@ import { applyCuratedTransfers, type CuratedTransferRegistry } from "../transfer
 import type { SourceProvenance, TransitMode } from "../transit-schema/index.js";
 
 export interface BuildIzmirMultiModalOptions {
-  /** Root directory containing metro/, tramvay/, izban/, vapur/, eshot/ folders. Defaults to tests/fixtures. */
+  /** Root directory containing metro/, tramvay/, izban/, vapur/, eshot/ folders. Defaults to data/sources/izmir. */
   sourcesRoot?: string;
   /** Path to curated transfer registry JSON. Defaults to data/transfers/izmir-transfers.json. */
   transfersPath?: string;
@@ -78,7 +78,7 @@ function loadEshotFiles(dir: string): EshotGtfsFiles {
 export function buildIzmirMultiModalBundle(
   options: BuildIzmirMultiModalOptions = {},
 ): DatasetBundle {
-  const root = options.sourcesRoot ?? resolve(process.cwd(), "tests/fixtures");
+  const root = options.sourcesRoot ?? resolve(process.cwd(), "data/sources/izmir");
   const datasetVersion = options.datasetVersion ?? "2026.12.21-izmir-m5";
   const generatedAt = options.generatedAt ?? "2026-12-21T10:00:00.000Z";
 

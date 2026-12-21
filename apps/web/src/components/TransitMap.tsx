@@ -476,7 +476,17 @@ export function TransitMap({
       graph.edges.filter((e) => e.kind === "transfer").flatMap((e) => [e.from, e.to]),
     );
 
-    const stopFeatures = Array.from(graph.nodes.values()).map((node) => {
+    const stopFeatures = Array.from(graph.nodes.values())
+      .filter(
+        (node) =>
+          visibleModes.has(node.stop.mode) ||
+          node.id === startStopId ||
+          node.id === destinationStopId ||
+          node.id === currentStopId ||
+          visitedStops.has(node.id) ||
+          nextStopIds.has(node.id),
+      )
+      .map((node) => {
       let role = "regular";
       if (screen !== "home") {
         if (node.id === destinationStopId) role = "destination";

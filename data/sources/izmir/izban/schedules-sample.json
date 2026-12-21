@@ -1,0 +1,158 @@
+{
+  "48->50": [
+    {
+      "VarisIstasyonAdi": "Belevi",
+      "HareketSaati": "05:55:00",
+      "VarisSaati": "06:07:00",
+      "HareketIstasyonAdi": "Selçuk",
+      "HareketIstasyonId": 48,
+      "VarisIstasyonId": 50
+    },
+    {
+      "VarisIstasyonAdi": "Belevi",
+      "HareketSaati": "07:10:00",
+      "VarisSaati": "07:22:00",
+      "HareketIstasyonAdi": "Selçuk",
+      "HareketIstasyonId": 48,
+      "VarisIstasyonId": 50
+    },
+    {
+      "VarisIstasyonAdi": "Belevi",
+      "HareketSaati": "08:15:00",
+      "VarisSaati": "08:27:00",
+      "HareketIstasyonAdi": "Selçuk",
+      "HareketIstasyonId": 48,
+      "VarisIstasyonId": 50
+    }
+  ],
+  "50->48": [
+    {
+      "VarisIstasyonAdi": "Selçuk",
+      "HareketSaati": "06:54:00",
+      "VarisSaati": "07:06:00",
+      "HareketIstasyonAdi": "Belevi",
+      "HareketIstasyonId": 50,
+      "VarisIstasyonId": 48
+    },
+    {
+      "VarisIstasyonAdi": "Selçuk",
+      "HareketSaati": "07:59:00",
+      "VarisSaati": "08:11:00",
+      "HareketIstasyonAdi": "Belevi",
+      "HareketIstasyonId": 50,
+      "VarisIstasyonId": 48
+    },
+    {
+      "VarisIstasyonAdi": "Selçuk",
+      "HareketSaati": "08:59:00",
+      "VarisSaati": "09:11:00",
+      "HareketIstasyonAdi": "Belevi",
+      "HareketIstasyonId": 50,
+      "VarisIstasyonId": 48
+    }
+  ],
+  "1->2": [
+    {
+      "VarisIstasyonAdi": "Biçerova",
+      "HareketSaati": "00:09:00",
+      "VarisSaati": "00:14:00",
+      "HareketIstasyonAdi": "Aliağa",
+      "HareketIstasyonId": 1,
+      "VarisIstasyonId": 2
+    },
+    {
+      "VarisIstasyonAdi": "Biçerova",
+      "HareketSaati": "00:39:00",
+      "VarisSaati": "00:44:00",
+      "HareketIstasyonAdi": "Aliağa",
+      "HareketIstasyonId": 1,
+      "VarisIstasyonId": 2
+    },
+    {
+      "VarisIstasyonAdi": "Biçerova",
+      "HareketSaati": "05:39:00",
+      "VarisSaati": "05:44:00",
+      "HareketIstasyonAdi": "Aliağa",
+      "HareketIstasyonId": 1,
+      "VarisIstasyonId": 2
+    }
+  ],
+  "2->1": [
+    {
+      "VarisIstasyonAdi": "Aliağa",
+      "HareketSaati": "00:10:00",
+      "VarisSaati": "00:15:00",
+      "HareketIstasyonAdi": "Biçerova",
+      "HareketIstasyonId": 2,
+      "VarisIstasyonId": 1
+    },
+    {
+      "VarisIstasyonAdi": "Aliağa",
+      "HareketSaati": "00:36:00",
+      "VarisSaati": "00:41:00",
+      "HareketIstasyonAdi": "Biçerova",
+      "HareketIstasyonId": 2,
+      "VarisIstasyonId": 1
+    },
+    {
+      "VarisIstasyonAdi": "Aliağa",
+      "HareketSaati": "01:28:00",
+      "VarisSaati": "01:33:00",
+      "HareketIstasyonAdi": "Biçerova",
+      "HareketIstasyonId": 2,
+      "VarisIstasyonId": 1
+    }
+  ],
+  "16->17": [
+    {
+      "VarisIstasyonAdi": "Naldöken",
+      "HareketSaati": "00:20:00",
+      "VarisSaati": "00:22:00",
+      "HareketIstasyonAdi": "Alaybey",
+      "HareketIstasyonId": 16,
+      "VarisIstasyonId": 17
+    },
+    {
+      "VarisIstasyonAdi": "Naldöken",
+      "HareketSaati": "00:34:00",
+      "VarisSaati": "00:36:00",
+      "HareketIstasyonAdi": "Alaybey",
+      "HareketIstasyonId": 16,
+      "VarisIstasyonId": 17
+    },
+    {
+      "VarisIstasyonAdi": "Naldöken",
+      "HareketSaati": "01:04:00",
+      "VarisSaati": "01:06:00",
+      "HareketIstasyonAdi": "Alaybey",
+      "HareketIstasyonId": 16,
+      "VarisIstasyonId": 17
+    }
+  ],
+  "17->16": [
+    {
+      "VarisIstasyonAdi": "Alaybey",
+      "HareketSaati": "00:10:00",
+      "VarisSaati": "00:12:00",
+      "HareketIstasyonAdi": "Naldöken",
+      "HareketIstasyonId": 17,
+      "VarisIstasyonId": 16
+    },
+    {
+      "VarisIstasyonAdi": "Alaybey",
+      "HareketSaati": "00:36:00",
+      "VarisSaati": "00:38:00",
+      "HareketIstasyonAdi": "Naldöken",
+      "HareketIstasyonId": 17,
+      "VarisIstasyonId": 16
+    },
+    {
+      "VarisIstasyonAdi": "Alaybey",
+      "HareketSaati": "00:50:00",
+      "VarisSaati": "00:52:00",
+      "HareketIstasyonAdi": "Naldöken",
+      "HareketIstasyonId": 17,
+      "VarisIstasyonId": 16
+    }
+  ]
+}

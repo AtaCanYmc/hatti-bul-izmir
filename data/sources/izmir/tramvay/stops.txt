@@ -1,0 +1,54 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type
+1,Halkapınar,38.433952,27.171507,0
+2,Havagazı,38.439858,27.158134,0
+3,Alsancak Gar,38.439586,27.148271,0
+4,Hocazade Camii,38.433438,27.144387,0
+5,Kültürpark Atatürk Lisesi,38.429332,27.141600,0
+6,Gazi Bulvarı,38.424135,27.137266,0
+7,Konak İskele,38.418751,27.127260,0
+8,Karataş,38.410526,27.118776,0
+9,Karantina,38.407877,27.106630,0
+10,Köprü (Deniz),38.405995,27.098494,0
+11,Köprü (Kara),38.405772,27.098729,0
+12,Sadıkbey (Deniz),38.403157,27.095324,0
+13,Sadıkbey (Kara),38.403215,27.095952,0
+14,Göztepe (Deniz),38.400627,27.091575,0
+15,Göztepe (Kara),38.400208,27.091685,0
+16,Güzelyalı (Deniz),38.399439,27.083008,0
+17,Güzelyalı (Kara),38.398388,27.084827,0
+18,A.A.S.S.M. (Deniz),38.400658,27.077813,0
+19,A.A.S.S.M. (Kara),38.400406,27.077294,0
+20,Üçkuyular İskele,38.403083,27.071412,0
+21,Fahrettin Altay,38.397748,27.069416,0
+22,Alsancak Stadyumu,38.438149,27.151959,0
+23,Üniversite,38.437203,27.160767,0
+24,Alaybey,38.460163,27.127175,0
+25,Karşıyaka İskele,38.454877,27.119475,0
+26,Nikah Sarayı,38.449730,27.110430,0
+27,Yunuslar,38.451636,27.103497,0
+28,Bostanlı İskele (Deniz),38.454486,27.097641,0
+29,Bostanlı İskele (Kara),38.454477,27.098322,0
+30,Çarşı Durağı,38.458163,27.094494,0
+31,Vilayet Evi,38.460544,27.090166,0
+32,Selçuk Yaşar,38.463569,27.085941,0
+33,Atakent,38.467855,27.087852,0
+34,Bilim Müzesi,38.474080,27.082408,0
+35,Mustafa Kemal Spor Salonu,38.475252,27.074688,0
+36,Mavişehir,38.475247,27.067936,0
+37,Çevreyolu,38.479266,27.065741,0
+38,Ataşehir,38.479650,27.073063,0
+39,Atatürk Spor Salonu,38.433994,27.147023,0
+40,Flamingo,38.486400,27.059500,0
+41,Semra Aksu,38.491900,27.062300,0
+42,Eski Havaalanı,38.493100,27.057000,0
+43,Yenimahalle,38.493900,27.050700,0
+44,Çiğli Bölge Hastanesi,38.497500,27.048600,0
+45,Ata Sanayi,38.502100,27.045500,0
+46,Evka-5,38.506100,27.041500,0
+47,Katip Çelebi Üniversitesi,38.507100,27.030200,0
+48,İAOSB Nedim Uysal Lisesi,38.506000,27.037200,0
+49,Mustafa Kemal Atatürk Bulvarı,38.501300,27.037100,0
+50,İAOSB Müdürlüğü,38.492200,27.036700,0
+51,Kemal Baysak,38.486200,27.037200,0
+52,Nihat Karakartal,38.486000,27.043500,0
+53,Nazım Hikmet Ran,38.485900,27.052600,0

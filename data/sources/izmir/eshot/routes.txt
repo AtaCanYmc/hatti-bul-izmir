@@ -1,0 +1,4 @@
+route_id,route_short_name,route_long_name,route_type
+72,72,İŞÇİEVLERİ - KONAK,3
+9022,691,GAZİEMİR - LOZAN MEYDAN,3
+5,5,NARLIDERE - ÜÇKUYULAR İSKELE,3
