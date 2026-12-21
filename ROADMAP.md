@@ -51,7 +51,7 @@ A feature should not be labelled complete solely because a UI mock or code path 
 - [x] Build route-pattern directed edges.
 - [x] Add explicit reviewed transfers.
 - [x] Add graph validation report.
-- [ ] Generate versioned İzmir dataset bundle.
+- [x] Generate versioned İzmir dataset bundle.
 - [x] Add graph integrity tests.
 
 **Exit criteria:** dataset builds reproducibly and graph invariants pass.
