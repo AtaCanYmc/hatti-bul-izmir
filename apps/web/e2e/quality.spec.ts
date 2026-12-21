@@ -75,6 +75,18 @@ test.describe("responsive matrix", () => {
       await expectMapPlayable(page);
       await page.waitForTimeout(600);
       await expectKeyStopsInView(page);
+      if (width > 900 && height >= 900) {
+        // Tall desktop panel: next-stop options are not hidden behind an inner scroll.
+        // Midway through the daily route the player has 4 options.
+        const half = solve(challenges.daily()).slice(0, 4);
+        await playEdges(page, testInfo, half);
+        expect(await page.locator(".next-row").count()).toBeGreaterThanOrEqual(3);
+        const clipped = await page
+          .getByRole("region", { name: "Sıradaki durak" })
+          .evaluate((el) => el.scrollHeight - el.clientHeight);
+        expect(clipped).toBeLessThanOrEqual(1);
+        for (let i = 0; i < half.length; i++) await page.getByRole("button", { name: "Geri al" }).click();
+      }
       await shot("planning");
 
       await playEdges(page, testInfo, solve(challenges.daily()));
