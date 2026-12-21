@@ -1,17 +1,36 @@
-name: Feature Request
-description: Propose a scope-aligned enhancement or transit data improvement.
+name: Özellik önerisi / Feature request
+description: Kapsama uygun bir iyileştirme veya ulaşım verisi düzeltmesi önerin. Propose an in-scope improvement.
 labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Açık beta süresince yeni özellikler dondurulmuştur; öneriler [MVP kapsamına](https://github.com/AtaCanYmc/hatti-bul-izmir/blob/main/docs/MVP_SCOPE.md) göre sonraki sürümler için değerlendirilir. Hesap, sunucu, canlı konum veya reklam gerektiren öneriler kapsam dışıdır.
   - type: textarea
     id: problem
     attributes:
-      label: Problem Solved
-      description: What player or engineering problem does this address?
+      label: Hangi sorunu çözüyor? / Problem solved
+      description: Oyuncu olarak neyi yapamıyorsunuz veya neyi zor buluyorsunuz?
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed Solution
+      label: Önerilen çözüm / Proposed solution
     validations:
       required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Düşündüğünüz alternatifler / Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Alan / Area
+      options:
+        - Oynanış / Gameplay
+        - Ulaşım verisi / Transit data
+        - Erişilebilirlik / Accessibility
+        - Mobil / Mobile
+        - Belgeler / Documentation
+        - Diğer / Other

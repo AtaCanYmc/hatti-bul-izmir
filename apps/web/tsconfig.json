@@ -12,5 +12,5 @@
     "resolveJsonModule": true,
     "isolatedModules": true
   },
-  "include": ["src", "e2e", "playwright.config.ts", "../../src/transit-schema", "../../src/graph", "../../src/routing", "../../src/challenges", "../../src/campaign"]
+  "include": ["src", "e2e", "media", "playwright.config.ts", "playwright.media.config.ts", "playwright.prod.config.ts", "../../src/transit-schema", "../../src/graph", "../../src/routing", "../../src/challenges", "../../src/campaign"]
 }

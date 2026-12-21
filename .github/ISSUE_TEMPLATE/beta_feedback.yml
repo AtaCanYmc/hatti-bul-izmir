@@ -1,0 +1,103 @@
+name: Beta geri bildirimi / Beta feedback
+description: Açık beta oturumunuz hakkında yapılandırılmış geri bildirim. Structured feedback from a beta session.
+title: "[Beta] "
+labels: ["beta-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        10–20 dakika oynadıktan sonra doldurun. Yanıtlar herkese açık bir GitHub issue olarak yayımlanır; ad, e-posta veya konum gibi kişisel bilgi yazmayın.
+  - type: input
+    id: version
+    attributes:
+      label: Sürüm / Version
+      description: Hakkında ve Veri ekranında.
+      placeholder: "0.9.0-beta.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Cihaz / Device
+      options:
+        - Masaüstü / Desktop
+        - Dizüstü / Laptop
+        - Tablet
+        - Telefon / Phone
+    validations:
+      required: true
+  - type: checkboxes
+    id: modes
+    attributes:
+      label: Oynadığınız modlar / Modes played
+      options:
+        - label: Seferberlik / Campaign
+        - label: Günün Görevi / Daily
+        - label: Serbest Yolculuk / Free journey
+        - label: Kesinti Görevleri / Disruption
+  - type: dropdown
+    id: izmir
+    attributes:
+      label: İzmir toplu taşımasını ne kadar biliyorsunuz? / Familiarity with İzmir transit
+      options:
+        - Hiç / None
+        - Biraz / Some
+        - İyi / Good
+        - Her gün kullanıyorum / Daily rider
+    validations:
+      required: true
+  - type: dropdown
+    id: onboarding
+    attributes:
+      label: "Onboarding: İlk görevde ne yapacağınızı anlamak kolay mıydı? (1 çok zor – 5 çok kolay)"
+      options: ["1", "2", "3", "4", "5"]
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Zorluk / Difficulty
+      options:
+        - Çok kolay / Too easy
+        - Biraz kolay / Slightly easy
+        - Dengeli / Balanced
+        - Biraz zor / Slightly hard
+        - Çok zor / Too hard
+    validations:
+      required: true
+  - type: dropdown
+    id: enjoyment
+    attributes:
+      label: "Keyif: Oynamak ne kadar hoşunuza gitti? (1–5)"
+      options: ["1", "2", "3", "4", "5"]
+    validations:
+      required: true
+  - type: dropdown
+    id: replay
+    attributes:
+      label: "Tekrar oynanabilirlik: Yarın Günün Görevi için geri gelir misiniz?"
+      options:
+        - Kesinlikle hayır / Definitely not
+        - Muhtemelen hayır / Probably not
+        - Emin değilim / Not sure
+        - Muhtemelen evet / Probably yes
+        - Kesinlikle evet / Definitely yes
+    validations:
+      required: true
+  - type: dropdown
+    id: mobile
+    attributes:
+      label: "Mobil kullanılabilirlik (telefonda oynadıysanız, 1–5)"
+      options: ["Telefonda oynamadım", "1", "2", "3", "4", "5"]
+  - type: textarea
+    id: confusing
+    attributes:
+      label: En kafa karıştırıcı an / Most confusing moment
+  - type: textarea
+    id: best
+    attributes:
+      label: En sevdiğiniz şey / What you liked most
+  - type: textarea
+    id: change
+    attributes:
+      label: Tek bir şeyi değiştirebilseydiniz? / One thing to change

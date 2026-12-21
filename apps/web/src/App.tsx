@@ -1246,7 +1246,7 @@ export function App() {
               ))}
             </ul>
             <p className="muted-note">
-              Veri paketi: {graph.datasetVersion} · Süreler tahmini oyun maliyetidir; canlı sefer
+              Sürüm {__APP_VERSION__} · Veri paketi: {graph.datasetVersion} · Süreler tahmini oyun maliyetidir; canlı sefer
               veya navigasyon verisi değildir. Harita oluşturucu: MapLibre GL JS (BSD-3-Clause).
             </p>
             <button type="button" className="btn-ink chamfer" onClick={() => setShowAbout(false)}>

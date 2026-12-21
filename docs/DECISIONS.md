@@ -115,6 +115,15 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Keep plum water (status quo).
 - **Consequences:** `design/build.mjs` checks land, lime, ferry and player against sea. Capsule SVGs and the main-screen reference were regenerated; PNG exports in `design/export/` predate this change.
 
+## D-015 — Public beta versioning and draft-only releases
+
+- **Status:** Accepted
+- **Date:** 2026-12-21
+- **Context:** M12 opens a public beta. Testers need a citable build, and releases must not go out without the maintainer.
+- **Decision:** Version the web app and root package `0.9.0-beta.N` (SemVer pre-release) until a stable `1.0.0`. Pushing a `v*` tag runs `make check`, builds the site and creates a **draft** GitHub release with the matching `CHANGELOG.md` section and a zipped build; the maintainer reviews and publishes it manually. The version is shown in "Hakkında ve Veri" and asked for in issue forms.
+- **Alternatives:** Calendar versions (do not signal stability); auto-published releases (no human gate).
+- **Consequences:** Every release needs a `## [x.y.z]` changelog section, or the workflow fails. The dataset keeps its own version string.
+
 ## How to add a decision
 
 Use this format:

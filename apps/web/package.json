@@ -1,6 +1,6 @@
 {
   "name": "@hatti-bul-izmir/web",
-  "version": "0.1.0",
+  "version": "0.9.0-beta.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
-    "e2e:install": "playwright install --with-deps chromium firefox webkit"
+    "e2e:install": "playwright install --with-deps chromium firefox webkit",
+    "media": "playwright test -c playwright.media.config.ts",
+    "smoke:prod": "playwright test -c playwright.prod.config.ts"
   },
   "dependencies": {
     "maplibre-gl": "^5.1.0",

@@ -523,8 +523,11 @@ body,
 }
 
 /* Next stops */
+/* Grows into the panel's free height so every option is visible when it
+   fits; scrolls only when the panel is genuinely short. */
 .next-stops-section {
-  max-height: 168px;
+  flex: 1 1 auto;
+  min-height: 120px;
   overflow-y: auto;
 }
 

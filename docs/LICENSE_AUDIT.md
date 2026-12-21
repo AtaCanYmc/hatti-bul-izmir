@@ -1,0 +1,51 @@
+# License, Attribution and Privacy Audit
+
+Audit for the `0.9.0-beta.1` public beta (2026-12-21). Engineering record, not legal advice; see `PRIVACY_LEGAL_AND_ATTRIBUTION.md`.
+
+## Code
+
+| Item | License | Evidence |
+| --- | --- | --- |
+| HATTI BUL: İzmir source | MIT | `LICENSE` |
+| Runtime bundle (29 packages: React, React DOM, MapLibre GL JS and their dependencies) | MIT (12), ISC (9), BSD-3-Clause (4), BSD-2-Clause (3), MIT OR Apache-2.0 (1) | `npm ls --omit=dev --all` in `apps/web`, `license` field of each package |
+| MapLibre GL JS | BSD-3-Clause | `node_modules/maplibre-gl/LICENSE.txt`; credited in "Hakkında ve Veri" |
+| Dev-only tooling (Vite, TypeScript, Vitest, Playwright, axe-core) | MIT / Apache-2.0 / MPL-2.0 (axe-core) | Not shipped in the production bundle |
+
+All runtime licenses are permissive and compatible with MIT distribution. The minified bundle keeps React's `@license` headers but not the BSD/ISC notices of MapLibre and its dependencies (open item 4).
+
+## Data
+
+| Source | Publisher | License | Attribution shown |
+| --- | --- | --- | --- |
+| ESHOT GTFS | ESHOT Genel Müdürlüğü | İzmir BB Açık Veri Lisansı = CC BY 4.0 | Yes |
+| İZBAN OpenAPI | İZBAN A.Ş. / İzmir BB | CC BY 4.0 | Yes |
+| Metro GTFS | İzmir Metro A.Ş. | CC BY 4.0 | Yes |
+| Tramvay GTFS | Tram İzmir | CC BY 4.0 | Yes |
+| Vapur OpenAPI | İZDENİZ A.Ş. / İzmir BB | CC BY 4.0 | Yes |
+| Curated transfer registry | This project | CC BY 4.0 | Yes |
+
+The portal license page (checked 2026-12-21) states that all portal material is CC BY 4.0 unless noted, requires naming the source and, where possible, linking the license, and disclaims accuracy and continuity. "Hakkında ve Veri" lists every `snapshot.provenance` publisher with a link to its source and license, plus the independence and accuracy disclaimers. Requirement met.
+
+## Fonts, map and media
+
+| Asset | License / origin |
+| --- | --- |
+| Atkinson Hyperlegible Next | SIL Open Font License 1.1, served by Google Fonts |
+| Map base (land, coastline, district labels) | Project-authored simplified polygon in `apps/web/src/data/izmirCoastline.ts`; no third-party tiles or glyph server |
+| Logo, favicon, app icon, capsule art | Project-authored (`design/`), MIT with the repository |
+| Sound effects | Synthesized at runtime with Web Audio; no audio files |
+| README screenshots, GIF, Open Graph and social art | Captured from the real build by `apps/web/media/capture.spec.ts` |
+
+## Privacy
+
+- No accounts, backend, analytics, cookies, advertising or tracking.
+- Progress is stored only in the browser's `localStorage` (`hatti-bul-izmir:progress:v2`).
+- Third-party requests: Google Fonts CSS and font files (`fonts.googleapis.com`, `fonts.gstatic.com`) expose the visitor's IP and user agent to Google. GitHub Pages serves the site under GitHub's terms.
+- The share button copies text to the clipboard only on click; it contains no stop names or personal data.
+
+## Open items for the maintainer
+
+1. **Coastline provenance:** record how `izmirCoastline.ts` was drawn (hand-traced or derived). If it was derived from OpenStreetMap or another dataset, add that source and its attribution (ODbL for OSM).
+2. **Google Fonts:** decide whether to self-host the font (removes the third-party request, needed for strict KVKK/GDPR readings) before a wider launch.
+3. **HTTPS:** GitHub Pages `https_enforced` is off for `atacanymc.com.tr`; enabling it is a repository setting.
+4. **Third-party notices:** BSD-2/3-Clause and ISC require reproducing the copyright notice with binary distributions. Ship a generated `THIRD_PARTY_LICENSES.txt` in the Pages build (or link it from "Hakkında ve Veri") before the stable release.
