@@ -73,6 +73,7 @@ hatti-bul-izmir/
 | `make check` | Kök `typecheck`, `lint`, `test`, `build` ile `apps/web` `typecheck` ve `build` adımlarını çalıştırır. |
 | `make dataset-build` | `data/sources/izmir/` ve `data/transfers/izmir-transfers.json` üzerinden 5 modlu veri paketini yeniden üretir. |
 | `make benchmark` | 1.000 deterministik tohum üzerinde bulmaca üretimi, gecikme ve çeşitlilik raporu üretir. |
+| `make e2e` | Üretim paketini GitHub Pages alt yolunda sunar ve Playwright E2E testlerini Chromium, Firefox, WebKit ve mobil öykünmede çalıştırır (ilk kurulum: `cd apps/web && npm run e2e:install`). |
 | `make web-dev` | `apps/web` Vite geliştirme sunucusunu başlatır. |
 | `make clean` | `dist/` ve `apps/web/dist/` derleme çıktılarını temizler. |
 
@@ -94,6 +95,8 @@ Mevcut 5 modlu veri paketi (`2026.12.21-izmir-m5`) 307 durak, 14 hat, 23 güzerg
 - [Görsel Tasarım Sistemi](docs/VISUAL_DESIGN_SYSTEM.md): KÖRFEZ renk, tipografi ve harita kuralları.
 - [Arayüz Kılavuzu](docs/UI_DESIGN_GUIDELINES.md): Ekran düzeni, durak durumları ve klavye kısayolları.
 - [Gizlilik ve Atıf](docs/PRIVACY_LEGAL_AND_ATTRIBUTION.md): Veri lisansları ve yasal bildirimler.
+- [Test Stratejisi](docs/TESTING_STRATEGY.md): Test katmanları, E2E kapsamı ve CI kapıları.
+- [Sürüm Hazırlık Listesi](docs/RELEASE_CHECKLIST.md): Yayın öncesi kanıt gerektiren kontroller.
 
 ## Resmî Kurumlarla İlişki ve Lisans
 

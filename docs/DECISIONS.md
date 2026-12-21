@@ -97,6 +97,15 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Nokta (typographic) and Makas (signal-box panel), compared in `BRAND_IDENTITY.md`.
 - **Consequences:** `design/tokens.css` becomes the source for UI tokens. Capsule artwork does not bring Steam release into MVP scope.
 
+## D-013 — Playwright browser E2E and golden puzzle fingerprints
+
+- **Status:** Accepted
+- **Date:** 2026-12-21
+- **Context:** M11 production hardening needs real-browser proof of the gameplay loops, failure handling and responsive layout. Campaign and daily seeds include `CHALLENGE_GENERATOR_VERSION`, so a generator change could silently reshuffle levels under saved progress keyed by level id.
+- **Decision:** Add `@playwright/test` and `@axe-core/playwright` as dev-only dependencies of `apps/web`. E2E runs against the production build served under the GitHub Pages sub-path, on Chromium, Firefox, WebKit, Pixel 7 and iPhone 13 emulation, as a separate CI job that uploads screenshots and traces on failure. `tests/m11-release-hardening.test.ts` pins SHA-256 fingerprints of the 30 campaign levels and the 2026-12-21 daily puzzle.
+- **Alternatives:** Cypress (no WebKit); seeding the campaign independently of the generator version (would change every current level).
+- **Consequences:** Shipping a generator change that alters puzzles requires a deliberate `CAMPAIGN_VERSION` bump and an updated fingerprint. No runtime dependency is added.
+
 ## How to add a decision
 
 Use this format:

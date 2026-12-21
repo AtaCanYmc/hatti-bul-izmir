@@ -4,12 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HATTI BUL: İzmir</title>
+    <meta
+      name="description"
+      content="İzmir toplu taşıma ağında rota bulmacası: metro, tramvay, İZBAN, vapur ve otobüs aktarmalarıyla hedefe ulaş. Bağımsız açık kaynak prototip."
+    />
+    <meta name="theme-color" content="#35173d" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Non-blocking font CSS: first paint uses the fallback stack, then swaps. -->
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

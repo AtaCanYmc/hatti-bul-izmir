@@ -439,6 +439,7 @@ body,
   background: var(--ink);
   color: var(--lime);
   border: 0;
+  min-height: 24px;
   padding: var(--space-1) var(--space-2);
   font-size: var(--text-xs);
   font-weight: var(--weight-label);
@@ -855,6 +856,9 @@ body,
 
 .modal-panel {
   width: min(440px, 92vw);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
   background: var(--lime);
   border: 2px solid var(--ink);
   padding: var(--space-6);
@@ -929,16 +933,22 @@ button:focus-visible {
 
 /* Narrow / fallback responsive layout (<900px and 390x844 mobile) */
 @media (max-width: 900px) {
+  /* Map stays pinned above the panel; only the panel scrolls, so the
+     network remains visible and playable while choosing next stops. */
   .korfez-shell {
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
   }
 
   .map-stage {
     position: relative;
-    height: 44vh;
-    min-height: 260px;
+    flex: 0 0 auto;
+    height: 42vh;
+    height: 42dvh;
+    min-height: 220px;
   }
 
   .map-filters {
@@ -954,9 +964,27 @@ button:focus-visible {
     position: relative;
     width: 100%;
     height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
     border-right: 0;
     border-top: 2px solid var(--ink);
     padding: var(--space-6) var(--space-4);
+  }
+
+  /* Centered overflow would sit above the scroll origin and clip the
+     wordmark; start-align so the whole menu stays reachable. */
+  .home-gulf-menu {
+    justify-content: flex-start;
+  }
+
+  /* Panel content keeps its natural height; the panel itself scrolls. */
+  .play-panel .panel-body {
+    flex: none;
+  }
+
+  .play-panel .panel-body > * {
+    flex-shrink: 0;
   }
 
   .menu-footer {
@@ -972,4 +1000,30 @@ button:focus-visible {
   .wordmark {
     font-size: 36px;
   }
+}
+
+.map-unavailable {
+  position: absolute;
+  inset: auto var(--space-4) var(--space-12) var(--space-4);
+  max-width: 420px;
+  margin: 0 auto;
+  background: var(--lime);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: var(--space-3) var(--space-4);
+}
+
+.modal-panel h3 {
+  margin: 0;
+  font-size: var(--text-md, 1rem);
+}
+
+.source-list {
+  margin: 0;
+  padding-left: var(--space-4);
+  font-size: 0.875rem;
+}
+
+.source-list a {
+  color: inherit;
 }

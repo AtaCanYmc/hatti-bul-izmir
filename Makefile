@@ -1,4 +1,4 @@
-.PHONY: help install install-web typecheck lint test test-watch build dataset-build benchmark web-dev web-build web-typecheck check clean
+.PHONY: help install install-web typecheck lint test test-watch build dataset-build benchmark web-dev web-build web-typecheck e2e check clean
 
 help:
 	@echo "HATTI BUL: Izmir — Make targets"
@@ -13,6 +13,7 @@ help:
 	@echo "  make web-dev       Start apps/web Vite dev server"
 	@echo "  make web-typecheck Run apps/web TypeScript typecheck"
 	@echo "  make web-build     Build apps/web production bundle"
+	@echo "  make e2e           Build web and run Playwright E2E (Chromium, Firefox, WebKit, mobile)"
 	@echo "  make check         Run full verification (root + web)"
 	@echo "  make clean         Remove build outputs (dist, apps/web/dist)"
 
@@ -51,6 +52,9 @@ web-typecheck:
 
 web-build:
 	cd apps/web && npm run build
+
+e2e: web-build
+	cd apps/web && npm run e2e
 
 check: typecheck lint test build web-typecheck web-build
 
