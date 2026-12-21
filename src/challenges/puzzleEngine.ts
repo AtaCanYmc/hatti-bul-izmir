@@ -1,0 +1,452 @@
+import type { TransportGraph } from "../graph/index.js";
+import type { TransitMode } from "../transit-schema/index.js";
+import { createSeededRng, seededShuffle } from "./prng.js";
+import { findConstrainedSolutions, type ConstrainedSolution } from "./solver.js";
+import {
+  CHALLENGE_GENERATOR_VERSION,
+  RULESET_VERSION,
+  type Challenge,
+  type ChallengeMode,
+} from "./types.js";
+
+export type PuzzleTemplateId =
+  | "direct_commute"
+  | "multimodal_tradeoff"
+  | "waypoint_detour"
+  | "simulated_disruption";
+
+export type DifficultyTier = "easy" | "medium" | "hard";
+
+export interface PuzzleQualityMetrics {
+  decisionPoints: number;
+  alternativeRouteCount: number;
+  paretoTradeoffCount: number;
+  transferComplexity: number;
+  modeCount: number;
+  qualityScore: number;
+}
+
+export interface GeneratedPuzzle {
+  challenge: Challenge;
+  templateId: PuzzleTemplateId;
+  difficulty: DifficultyTier;
+  difficultyBasis: "heuristic";
+  simulatedDisruption: boolean;
+  quality: PuzzleQualityMetrics;
+  paretoFront: ConstrainedSolution[];
+  attemptsUsed: number;
+  fallbackUsed: boolean;
+}
+
+export interface GeneratePuzzleOptions {
+  seed: string;
+  mode?: ChallengeMode;
+  templateId?: PuzzleTemplateId;
+  allowedModes?: readonly TransitMode[];
+  minEdges?: number;
+  maxEdges?: number;
+  maxAttempts?: number;
+}
+
+export interface GeneratePuzzleOutcome {
+  ok: boolean;
+  puzzle: GeneratedPuzzle | null;
+  failureReason?: string;
+}
+
+export interface BenchmarkReport {
+  seedCount: number;
+  succeeded: number;
+  failed: number;
+  solvabilityRate: number;
+  fallbackCount: number;
+  fallbackRate: number;
+  uniqueSignatures: number;
+  trivialCount: number;
+  avgAttempts: number;
+  elapsedMs: number;
+  latencyMs: {
+    mean: number;
+    median: number;
+    p95: number;
+    p99: number;
+    max: number;
+  };
+  byDifficulty: Record<DifficultyTier, number>;
+  byTemplate: Record<PuzzleTemplateId, number>;
+  avgRouteLength: number;
+  avgTransfers: number;
+  avgAlternativeRoutes: number;
+  avgQualityScore: number;
+}
+
+function evaluateQuality(
+  graph: TransportGraph,
+  baseline: ConstrainedSolution,
+  solutions: readonly ConstrainedSolution[],
+  paretoFront: readonly ConstrainedSolution[],
+): PuzzleQualityMetrics {
+  const decisionPoints = baseline.stopIds.filter(
+    (id) => (graph.outgoing.get(id)?.length ?? 0) >= 2,
+  ).length;
+  const transferComplexity = baseline.transferCount;
+  const modeCount = baseline.usedModes.length;
+  const alternativeRouteCount = solutions.length;
+  const paretoTradeoffCount = paretoFront.length;
+
+  const qualityScore = Math.min(
+    100,
+    Math.round(
+      Math.min(30, decisionPoints * 6) +
+        Math.min(25, transferComplexity * 12) +
+        Math.min(20, modeCount * 10) +
+        Math.min(15, alternativeRouteCount * 5) +
+        Math.min(10, paretoTradeoffCount * 5),
+    ),
+  );
+
+  return {
+    decisionPoints,
+    alternativeRouteCount,
+    paretoTradeoffCount,
+    transferComplexity,
+    modeCount,
+    qualityScore,
+  };
+}
+
+function classifyDifficulty(
+  quality: PuzzleQualityMetrics,
+  hasWaypoint: boolean,
+  hasDisruption: boolean,
+): DifficultyTier {
+  const complexityPoints =
+    quality.transferComplexity * 2 +
+    (quality.modeCount >= 2 ? 2 : 0) +
+    (quality.decisionPoints >= 4 ? 1 : 0) +
+    (hasWaypoint ? 2 : 0) +
+    (hasDisruption ? 2 : 0);
+
+  if (complexityPoints >= 5) return "hard";
+  if (complexityPoints >= 2) return "medium";
+  return "easy";
+}
+
+function findBoundedReachableTargets(
+  graph: TransportGraph,
+  startStopId: string,
+  minEdges: number,
+  maxEdges: number,
+  allowedModes?: readonly TransitMode[],
+): string[] {
+  const allowedSet = allowedModes ? new Set(allowedModes) : null;
+  const dist = new Map<string, number>([[startStopId, 0]]);
+  const queue: string[] = [startStopId];
+  const targets: string[] = [];
+
+  for (let head = 0; head < queue.length; head++) {
+    const cur = queue[head]!;
+    const d = dist.get(cur)!;
+    if (d >= maxEdges) continue;
+    for (const edge of graph.outgoing.get(cur) ?? []) {
+      if (edge.kind === "route" && allowedSet && !allowedSet.has(edge.mode)) continue;
+      if (edge.kind === "transfer" && edge.verificationStatus === "unverified_manual") continue;
+      if (!dist.has(edge.to)) {
+        const nd = d + 1;
+        dist.set(edge.to, nd);
+        if (nd >= minEdges && nd <= maxEdges) {
+          targets.push(edge.to);
+        }
+        queue.push(edge.to);
+      }
+    }
+  }
+  return targets.sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Deterministic, bounded, constraint-aware puzzle generator with quality scoring,
+ * heuristic difficulty tiers, and explicit fallback/failure reporting.
+ */
+export function generatePuzzle(
+  graph: TransportGraph,
+  options: GeneratePuzzleOptions,
+): GeneratePuzzleOutcome {
+  const mode = options.mode ?? "daily";
+  const minEdges = options.minEdges ?? 2;
+  const maxEdges = options.maxEdges ?? 14;
+  const maxAttempts = options.maxAttempts ?? 40;
+
+  const templates: readonly PuzzleTemplateId[] = [
+    "direct_commute",
+    "multimodal_tradeoff",
+    "waypoint_detour",
+    "simulated_disruption",
+  ];
+  const compositeSeed = `${graph.datasetVersion}|${RULESET_VERSION}|${CHALLENGE_GENERATOR_VERSION}|${mode}|${options.templateId ?? "auto"}|${options.seed}`;
+  const rng = createSeededRng(compositeSeed);
+
+  const templateId =
+    options.templateId ?? templates[Math.floor(rng() * templates.length)]!;
+
+  // Exclude isolated/sink-only stops up front
+  const eligibleStarts = Array.from(graph.nodes.keys())
+    .filter((id) => (graph.outgoing.get(id)?.length ?? 0) > 0)
+    .sort((a, b) => a.localeCompare(b));
+
+  if (eligibleStarts.length < 2) {
+    return {
+      ok: false,
+      puzzle: null,
+      failureReason: "Graph has fewer than 2 navigable stops",
+    };
+  }
+
+  const shuffledStarts = seededShuffle(eligibleStarts, rng);
+  let attempts = 0;
+
+  const tryBuild = (
+    activeTemplate: PuzzleTemplateId,
+    fallbackUsed: boolean,
+  ): GeneratedPuzzle | null => {
+    for (const startStopId of shuffledStarts) {
+      if (attempts >= maxAttempts) break;
+      const reachable = findBoundedReachableTargets(
+        graph,
+        startStopId,
+        minEdges,
+        maxEdges,
+        options.allowedModes,
+      );
+      if (reachable.length === 0) continue;
+
+      const targets = seededShuffle(reachable, rng);
+      for (const destinationStopId of targets) {
+        if (attempts >= maxAttempts) break;
+        attempts += 1;
+
+        const baseSearch = findConstrainedSolutions(
+          graph,
+          {
+            startStopId,
+            targetStopId: destinationStopId,
+            allowedModes: options.allowedModes,
+          },
+          { maxSolutions: 3, maxExpansions: 2500 },
+        );
+
+        const baseBest = baseSearch.solutions[0];
+        if (!baseBest) continue;
+        if (baseBest.edges.length < minEdges || baseBest.edges.length > maxEdges) continue;
+
+        let maxTransfers: number | undefined;
+        let requiredStopIds: string[] | undefined;
+        let forbiddenStopIds: string[] | undefined;
+        let simulatedDisruption = false;
+
+        if (activeTemplate === "direct_commute") {
+          maxTransfers = Math.max(1, baseBest.transferCount);
+        } else if (activeTemplate === "multimodal_tradeoff") {
+          if (baseBest.usedModes.length < 2 && baseBest.transferCount < 1) {
+            continue;
+          }
+          maxTransfers = baseBest.transferCount + 1;
+        } else if (activeTemplate === "waypoint_detour") {
+          if (baseBest.stopIds.length < 3) continue;
+          const midStop = baseBest.stopIds[Math.floor(baseBest.stopIds.length / 2)]!;
+          requiredStopIds = [midStop];
+        } else if (activeTemplate === "simulated_disruption") {
+          // Pick an intermediate stop from an alternative or non-critical branch if possible
+          if (baseSearch.solutions.length < 2) continue;
+          const alt = baseSearch.solutions[1]!;
+          const altSet = new Set(alt.stopIds);
+          const removable = baseBest.stopIds.find(
+            (id) => id !== startStopId && id !== destinationStopId && !altSet.has(id),
+          );
+          if (!removable) continue;
+          forbiddenStopIds = [removable];
+          simulatedDisruption = true;
+        }
+
+        const constrained = findConstrainedSolutions(
+          graph,
+          {
+            startStopId,
+            targetStopId: destinationStopId,
+            allowedModes: options.allowedModes,
+            maxTransfers,
+            requiredStopIds,
+            forbiddenStopIds,
+          },
+          { maxSolutions: 4, maxExpansions: 3000 },
+        );
+
+        const best = constrained.solutions[0];
+        if (!best) continue;
+
+        const quality = evaluateQuality(
+          graph,
+          best,
+          constrained.solutions,
+          constrained.paretoFront,
+        );
+        const difficulty = classifyDifficulty(
+          quality,
+          Boolean(requiredStopIds?.length),
+          simulatedDisruption,
+        );
+
+        const challenge: Challenge = {
+          id: `puzzle:${mode}:${activeTemplate}:${graph.datasetVersion}:${options.seed}`,
+          mode,
+          cityId: "izmir",
+          datasetVersion: graph.datasetVersion,
+          rulesetVersion: RULESET_VERSION,
+          generatorVersion: CHALLENGE_GENERATOR_VERSION,
+          seed: options.seed,
+          startStopId,
+          destinationStopId,
+          constraints: {
+            ...(options.allowedModes ? { allowedModes: [...options.allowedModes] } : {}),
+            ...(maxTransfers !== undefined ? { maxTransfers } : {}),
+            ...(requiredStopIds ? { requiredStopIds } : {}),
+            ...(forbiddenStopIds ? { forbiddenStopIds } : {}),
+          },
+          baseline: {
+            totalCost: best.totalCost,
+            edgeCount: best.edges.length,
+            transferCount: best.transferCount,
+          },
+        };
+
+        return {
+          challenge,
+          templateId: activeTemplate,
+          difficulty,
+          difficultyBasis: "heuristic",
+          simulatedDisruption,
+          quality,
+          paretoFront: constrained.paretoFront,
+          attemptsUsed: attempts,
+          fallbackUsed,
+        };
+      }
+    }
+    return null;
+  };
+
+  const primary = tryBuild(templateId, false);
+  if (primary) {
+    return { ok: true, puzzle: primary };
+  }
+
+  // Deterministic fallback to direct_commute if strict template exhausted attempts
+  if (templateId !== "direct_commute") {
+    attempts = 0;
+    const fallback = tryBuild("direct_commute", true);
+    if (fallback) {
+      return { ok: true, puzzle: fallback };
+    }
+  }
+
+  return {
+    ok: false,
+    puzzle: null,
+    failureReason: `No solvable puzzle found within ${maxAttempts} attempts (template: ${templateId})`,
+  };
+}
+
+function percentile(sorted: readonly number[], p: number): number {
+  if (sorted.length === 0) return 0;
+  const idx = Math.min(sorted.length - 1, Math.floor(sorted.length * p));
+  return sorted[idx]!;
+}
+
+/**
+ * Offline statistical benchmark across N deterministic seeds.
+ */
+export function benchmarkPuzzleGeneration(
+  graph: TransportGraph,
+  seedCount: number,
+  prefix = "bench",
+): BenchmarkReport {
+  const tStart = performance.now();
+  const latencies: number[] = [];
+  let succeeded = 0;
+  let failed = 0;
+  let fallbackCount = 0;
+  let trivialCount = 0;
+  let totalAttempts = 0;
+  let totalRouteLength = 0;
+  let totalTransfers = 0;
+  let totalAltRoutes = 0;
+  let totalQuality = 0;
+  const signatures = new Set<string>();
+
+  const byDifficulty: Record<DifficultyTier, number> = { easy: 0, medium: 0, hard: 0 };
+  const byTemplate: Record<PuzzleTemplateId, number> = {
+    direct_commute: 0,
+    multimodal_tradeoff: 0,
+    waypoint_detour: 0,
+    simulated_disruption: 0,
+  };
+
+  for (let i = 0; i < seedCount; i++) {
+    const t0 = performance.now();
+    const out = generatePuzzle(graph, {
+      seed: `${prefix}-${i}`,
+      mode: "daily",
+      maxAttempts: 24,
+    });
+    latencies.push(performance.now() - t0);
+
+    if (out.ok && out.puzzle) {
+      const p = out.puzzle;
+      succeeded += 1;
+      if (p.fallbackUsed) fallbackCount += 1;
+      if (p.challenge.baseline.edgeCount < 2) trivialCount += 1;
+      totalAttempts += p.attemptsUsed;
+      totalRouteLength += p.challenge.baseline.edgeCount;
+      totalTransfers += p.challenge.baseline.transferCount;
+      totalAltRoutes += p.quality.alternativeRouteCount;
+      totalQuality += p.quality.qualityScore;
+      byDifficulty[p.difficulty] += 1;
+      byTemplate[p.templateId] += 1;
+      signatures.add(
+        `${p.challenge.startStopId}|${p.challenge.destinationStopId}|${p.templateId}|${JSON.stringify(p.challenge.constraints)}`,
+      );
+    } else {
+      failed += 1;
+    }
+  }
+
+  const elapsedMs = performance.now() - tStart;
+  latencies.sort((a, b) => a - b);
+  const mean = latencies.length > 0 ? latencies.reduce((a, b) => a + b, 0) / latencies.length : 0;
+
+  return {
+    seedCount,
+    succeeded,
+    failed,
+    solvabilityRate: seedCount > 0 ? succeeded / seedCount : 0,
+    fallbackCount,
+    fallbackRate: succeeded > 0 ? fallbackCount / succeeded : 0,
+    uniqueSignatures: signatures.size,
+    trivialCount,
+    avgAttempts: succeeded > 0 ? totalAttempts / succeeded : 0,
+    elapsedMs,
+    latencyMs: {
+      mean,
+      median: percentile(latencies, 0.5),
+      p95: percentile(latencies, 0.95),
+      p99: percentile(latencies, 0.99),
+      max: latencies[latencies.length - 1] ?? 0,
+    },
+    byDifficulty,
+    byTemplate,
+    avgRouteLength: succeeded > 0 ? totalRouteLength / succeeded : 0,
+    avgTransfers: succeeded > 0 ? totalTransfers / succeeded : 0,
+    avgAlternativeRoutes: succeeded > 0 ? totalAltRoutes / succeeded : 0,
+    avgQualityScore: succeeded > 0 ? totalQuality / succeeded : 0,
+  };
+}
