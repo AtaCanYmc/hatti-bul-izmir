@@ -1,0 +1,9 @@
+route_id,service_id,trip_id,trip_headsign,direction_id,wheelchair_accessible
+1,WEEKDAY,WEEKDAY_0_0001,Narlıdere Kaymakamlık,0,1
+1,WEEKDAY,WEEKDAY_0_0002,Narlıdere Kaymakamlık,0,1
+1,WEEKDAY,WEEKDAY_0_0005,Fahrettin Altay,0,1
+1,WEEKDAY,WEEKDAY_0_0007,Fahrettin Altay,0,1
+2,WEEKDAY,WEEKDAY_1_0165,Evka - 3,1,1
+2,WEEKDAY,WEEKDAY_1_0166,Evka - 3,1,1
+2,WEEKDAY,WEEKDAY_1_0169,Evka - 3,1,1
+2,WEEKDAY,WEEKDAY_1_0171,Evka - 3,1,1

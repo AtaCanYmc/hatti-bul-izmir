@@ -14,15 +14,45 @@ describe("M5 multi-modal İzmir dataset pipeline", () => {
     const bundle = buildIzmirMultiModalBundle();
 
     expect(bundle.manifest.activeModes).toEqual(["bus", "ferry", "metro", "rail", "tram"]);
-    expect(bundle.manifest.sources).toHaveLength(5);
+    expect(bundle.manifest.sources).toHaveLength(6);
     expect(bundle.manifest.snapshotValid).toBe(true);
     expect(bundle.manifest.graphValid).toBe(true);
     expect(bundle.manifest.counts.stops).toBeGreaterThan(200);
     expect(bundle.manifest.counts.routeEdges).toBeGreaterThan(300);
+    expect(bundle.manifest.counts.transferEdges).toBe(32);
+    expect(bundle.manifest.counts.quarantined).toBe(0);
+    expect(bundle.graphValidation.weaklyConnectedComponents.largestSize).toBe(295);
 
     const verification = verifyDatasetBundle(bundle);
     expect(verification.valid).toBe(true);
     expect(verification.errors).toEqual([]);
+  });
+
+  it("supports verified cross-mode routing across Metro, İZBAN, Tramvay, and Vapur", () => {
+    const bundle = buildIzmirMultiModalBundle();
+    const graph = buildTransportGraph(bundle.snapshot);
+
+    // Metro (Konak) -> İZBAN (Karşıyaka) via Hilal/Halkapınar
+    const metroToIzban = findShortestPath(graph, "metro:2", "izban:15");
+    expect(metroToIzban.reachable).toBe(true);
+    expect(metroToIzban.transferCount).toBeGreaterThanOrEqual(1);
+    expect(metroToIzban.edges.some((e) => e.kind === "transfer")).toBe(true);
+
+    // Metro (Fahrettin Altay) -> Tramvay (Bostanlı İskele) across Gulf via Vapur or rail
+    const metroToBostanli = findShortestPath(graph, "metro:17", "tram:28");
+    expect(metroToBostanli.reachable).toBe(true);
+    expect(metroToBostanli.transferCount).toBeGreaterThanOrEqual(1);
+
+    // ESHOT Bus (Konak) -> İZBAN (Karşıyaka) via Konak Metro + Hilal/Halkapınar
+    const busToIzban = findShortestPath(graph, "eshot:15532", "izban:15");
+    expect(busToIzban.reachable).toBe(true);
+    expect(busToIzban.edges.some((e) => e.kind === "transfer")).toBe(true);
+
+    // Mode restriction: Metro-only cannot reach İZBAN
+    const metroOnlyBlocked = findShortestPath(graph, "metro:2", "izban:15", {
+      allowedModes: ["metro"],
+    });
+    expect(metroOnlyBlocked.reachable).toBe(false);
   });
 
   it("is deterministic across repeated builds", () => {

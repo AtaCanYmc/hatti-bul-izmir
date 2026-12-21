@@ -1,0 +1,2 @@
+feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version,feed_contact_email,feed_contact_url
+METRO İZMİR,https://www.izmirmetro.com.tr/,tr,20260709,20270709,2026-07-09,info@izmirmetro.com.tr,https://www.izmirmetro.com.tr/

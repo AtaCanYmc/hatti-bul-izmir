@@ -1,0 +1,248 @@
+[
+  {
+    "ISTASYON_ID": 1,
+    "ISTASYON_ADI": "Aliağa",
+    "ISTAYON_SIRASI": 40,
+    "MESAFE": 5210
+  },
+  {
+    "ISTASYON_ID": 2,
+    "ISTASYON_ADI": "Biçerova",
+    "ISTAYON_SIRASI": 39,
+    "MESAFE": 8300
+  },
+  {
+    "ISTASYON_ID": 3,
+    "ISTASYON_ADI": "Hatundere",
+    "ISTAYON_SIRASI": 38,
+    "MESAFE": 12070
+  },
+  {
+    "ISTASYON_ID": 4,
+    "ISTASYON_ADI": "Menemen",
+    "ISTAYON_SIRASI": 37,
+    "MESAFE": 6040
+  },
+  {
+    "ISTASYON_ID": 5,
+    "ISTASYON_ADI": "Egekent 2",
+    "ISTAYON_SIRASI": 36,
+    "MESAFE": 1050
+  },
+  {
+    "ISTASYON_ID": 6,
+    "ISTASYON_ADI": "Ulukent",
+    "ISTAYON_SIRASI": 35,
+    "MESAFE": 5000
+  },
+  {
+    "ISTASYON_ID": 7,
+    "ISTASYON_ADI": "Egekent",
+    "ISTAYON_SIRASI": 34,
+    "MESAFE": 1010
+  },
+  {
+    "ISTASYON_ID": 8,
+    "ISTASYON_ADI": "Atasanayi",
+    "ISTAYON_SIRASI": 33,
+    "MESAFE": 1020
+  },
+  {
+    "ISTASYON_ID": 9,
+    "ISTASYON_ADI": "Çiğli",
+    "ISTAYON_SIRASI": 32,
+    "MESAFE": 2000
+  },
+  {
+    "ISTASYON_ID": 10,
+    "ISTASYON_ADI": "Mavişehir",
+    "ISTAYON_SIRASI": 31,
+    "MESAFE": 1000
+  },
+  {
+    "ISTASYON_ID": 11,
+    "ISTASYON_ADI": "Şemikler",
+    "ISTAYON_SIRASI": 30,
+    "MESAFE": 1000
+  },
+  {
+    "ISTASYON_ID": 13,
+    "ISTASYON_ADI": "Demirköprü",
+    "ISTAYON_SIRASI": 29,
+    "MESAFE": 2080
+  },
+  {
+    "ISTASYON_ID": 14,
+    "ISTASYON_ADI": "Nergiz",
+    "ISTAYON_SIRASI": 28,
+    "MESAFE": 1000
+  },
+  {
+    "ISTASYON_ID": 15,
+    "ISTASYON_ADI": "Karşıyaka",
+    "ISTAYON_SIRASI": 27,
+    "MESAFE": 600
+  },
+  {
+    "ISTASYON_ID": 16,
+    "ISTASYON_ADI": "Alaybey",
+    "ISTAYON_SIRASI": 26,
+    "MESAFE": 1030
+  },
+  {
+    "ISTASYON_ID": 17,
+    "ISTASYON_ADI": "Naldöken",
+    "ISTAYON_SIRASI": 25,
+    "MESAFE": 2020
+  },
+  {
+    "ISTASYON_ID": 18,
+    "ISTASYON_ADI": "Turan",
+    "ISTAYON_SIRASI": 24,
+    "MESAFE": 1060
+  },
+  {
+    "ISTASYON_ID": 19,
+    "ISTASYON_ADI": "Bayraklı",
+    "ISTAYON_SIRASI": 23,
+    "MESAFE": 2040
+  },
+  {
+    "ISTASYON_ID": 20,
+    "ISTASYON_ADI": "Salhane",
+    "ISTAYON_SIRASI": 22,
+    "MESAFE": 2020
+  },
+  {
+    "ISTASYON_ID": 21,
+    "ISTASYON_ADI": "Halkapınar",
+    "ISTAYON_SIRASI": 21,
+    "MESAFE": 3000
+  },
+  {
+    "ISTASYON_ID": 34,
+    "ISTASYON_ADI": "Alsancak",
+    "ISTAYON_SIRASI": 20,
+    "MESAFE": 1520
+  },
+  {
+    "ISTASYON_ID": 35,
+    "ISTASYON_ADI": "Hilal",
+    "ISTAYON_SIRASI": 19,
+    "MESAFE": 460
+  },
+  {
+    "ISTASYON_ID": 23,
+    "ISTASYON_ADI": "Kemer",
+    "ISTAYON_SIRASI": 18,
+    "MESAFE": 4020
+  },
+  {
+    "ISTASYON_ID": 24,
+    "ISTASYON_ADI": "Şirinyer",
+    "ISTAYON_SIRASI": 17,
+    "MESAFE": 1000
+  },
+  {
+    "ISTASYON_ID": 25,
+    "ISTASYON_ADI": "Koşu",
+    "ISTAYON_SIRASI": 16,
+    "MESAFE": 2030
+  },
+  {
+    "ISTASYON_ID": 26,
+    "ISTASYON_ADI": "İnkılap",
+    "ISTAYON_SIRASI": 15,
+    "MESAFE": 1040
+  },
+  {
+    "ISTASYON_ID": 27,
+    "ISTASYON_ADI": "Semt Garajı",
+    "ISTAYON_SIRASI": 14,
+    "MESAFE": 2020
+  },
+  {
+    "ISTASYON_ID": 28,
+    "ISTASYON_ADI": "Esbaş",
+    "ISTAYON_SIRASI": 13,
+    "MESAFE": 1020
+  },
+  {
+    "ISTASYON_ID": 29,
+    "ISTASYON_ADI": "Gaziemir",
+    "ISTAYON_SIRASI": 12,
+    "MESAFE": 2040
+  },
+  {
+    "ISTASYON_ID": 30,
+    "ISTASYON_ADI": "Sarnıç",
+    "ISTAYON_SIRASI": 11,
+    "MESAFE": 3050
+  },
+  {
+    "ISTASYON_ID": 31,
+    "ISTASYON_ADI": "Adnan Menderes",
+    "ISTAYON_SIRASI": 10,
+    "MESAFE": 3030
+  },
+  {
+    "ISTASYON_ID": 32,
+    "ISTASYON_ADI": "Cumaovası",
+    "ISTAYON_SIRASI": 9,
+    "MESAFE": 6930
+  },
+  {
+    "ISTASYON_ID": 38,
+    "ISTASYON_ADI": "Develi",
+    "ISTAYON_SIRASI": 8,
+    "MESAFE": 2980
+  },
+  {
+    "ISTASYON_ID": 40,
+    "ISTASYON_ADI": "Tekeli",
+    "ISTAYON_SIRASI": 7,
+    "MESAFE": 5270
+  },
+  {
+    "ISTASYON_ID": 42,
+    "ISTASYON_ADI": "Pancar",
+    "ISTAYON_SIRASI": 6,
+    "MESAFE": 6810
+  },
+  {
+    "ISTASYON_ID": 43,
+    "ISTASYON_ADI": "Kuşçuburun",
+    "ISTAYON_SIRASI": 5,
+    "MESAFE": 5470
+  },
+  {
+    "ISTASYON_ID": 44,
+    "ISTASYON_ADI": "Torbalı",
+    "ISTAYON_SIRASI": 4,
+    "MESAFE": 2800
+  },
+  {
+    "ISTASYON_ID": 45,
+    "ISTASYON_ADI": "Tepeköy",
+    "ISTAYON_SIRASI": 3,
+    "MESAFE": 7500
+  },
+  {
+    "ISTASYON_ID": 47,
+    "ISTASYON_ADI": "Sağlık",
+    "ISTAYON_SIRASI": 2,
+    "MESAFE": 7300
+  },
+  {
+    "ISTASYON_ID": 50,
+    "ISTASYON_ADI": "Belevi",
+    "ISTAYON_SIRASI": 1,
+    "MESAFE": 10700
+  },
+  {
+    "ISTASYON_ID": 48,
+    "ISTASYON_ADI": "Selçuk",
+    "ISTAYON_SIRASI": 0,
+    "MESAFE": 0
+  }
+]

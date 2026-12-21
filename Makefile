@@ -1,4 +1,4 @@
-.PHONY: help install install-web typecheck lint test test-watch build web-dev web-build web-typecheck check clean
+.PHONY: help install install-web typecheck lint test test-watch build dataset-build web-dev web-build web-typecheck check clean
 
 help:
 	@echo "HATTI BUL: Izmir — Make targets"
@@ -9,6 +9,7 @@ help:
 	@echo "  make test          Run Vitest test suite"
 	@echo "  make test-watch    Run Vitest in watch mode"
 	@echo "  make build         Build root TypeScript output"
+	@echo "  make dataset-build Regenerate versioned Izmir 5-mode dataset bundle"
 	@echo "  make web-dev       Start apps/web Vite dev server"
 	@echo "  make web-typecheck Run apps/web TypeScript typecheck"
 	@echo "  make web-build     Build apps/web production bundle"
@@ -35,6 +36,9 @@ test-watch:
 
 build:
 	npm run build
+
+dataset-build: build
+	node dist/pipeline/cli.js
 
 web-dev:
 	cd apps/web && npm run dev

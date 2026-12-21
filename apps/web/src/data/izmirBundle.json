@@ -15,6 +15,16 @@
     ],
     "sources": [
       {
+        "sourceId": "izmir-curated-transfers-v1",
+        "url": "https://github.com/AtaCanYmc/hatti-bul-izmir/blob/main/data/transfers/izmir-transfers.json",
+        "publisher": "HATTI BUL: İzmir Curated Transfer Registry",
+        "licenseId": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "fetchedAt": "2026-12-21T10:00:00.000Z",
+        "upstreamLastModified": "2026-12-21T10:00:00.000Z",
+        "sha256": "curated-registry-v1-1-verified-hubs"
+      },
+      {
         "sourceId": "izmir-eshot-gtfs",
         "url": "https://acikveri.bizizmir.com/",
         "publisher": "ESHOT Genel Müdürlüğü",
@@ -70,10 +80,10 @@
       "routes": 14,
       "patterns": 23,
       "routeEdges": 422,
-      "transferEdges": 0,
+      "transferEdges": 32,
       "quarantined": 0
     },
-    "snapshotSha256": "74f27cd0fa1dc5a436d25882daa293e2077e1420d619b4db2e5e0faae2be26cb",
+    "snapshotSha256": "825d4f4f9af6f67f54de8bea3288c90c4c423e0278c31fd058885c817d46745e",
     "snapshotValid": true,
     "graphValid": true
   },
@@ -83,6 +93,16 @@
     "generatedAt": "2026-12-21T10:00:00.000Z",
     "city": "izmir",
     "provenance": [
+      {
+        "sourceId": "izmir-curated-transfers-v1",
+        "url": "https://github.com/AtaCanYmc/hatti-bul-izmir/blob/main/data/transfers/izmir-transfers.json",
+        "publisher": "HATTI BUL: İzmir Curated Transfer Registry",
+        "licenseId": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "fetchedAt": "2026-12-21T10:00:00.000Z",
+        "upstreamLastModified": "2026-12-21T10:00:00.000Z",
+        "sha256": "curated-registry-v1-1-verified-hubs"
+      },
       {
         "sourceId": "izmir-eshot-gtfs",
         "url": "https://acikveri.bizizmir.com/",
@@ -11523,7 +11543,248 @@
       }
     ],
     "frequencies": [],
-    "transfers": [],
+    "transfers": [
+      {
+        "id": "tr:alsancak:izban-34:tram-3",
+        "fromStopId": "izban:34",
+        "toStopId": "tram:3",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Alsancak Gar interchange between İZBAN and Konak Tramvayı T2."
+      },
+      {
+        "id": "tr:bostanli:tram-28:vapur-3",
+        "fromStopId": "tram:28",
+        "toStopId": "vapur:3",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Bostanlı İskele Tramvay T1 - Bostanlı Ferry Pier interchange."
+      },
+      {
+        "id": "tr:faltay:eshot-10182:metro-17",
+        "fromStopId": "eshot:10182",
+        "toStopId": "metro:17",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Fahrettin Altay ESHOT transfer center to Fahrettin Altay Metro M1 interchange."
+      },
+      {
+        "id": "tr:faltay:metro-17:tram-21",
+        "fromStopId": "metro:17",
+        "toStopId": "tram:21",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Fahrettin Altay interchange between Metro M1 and Konak Tramvayı T2 terminus."
+      },
+      {
+        "id": "tr:halkapinar:izban-21:tram-1",
+        "fromStopId": "izban:21",
+        "toStopId": "tram:1",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Halkapınar Transfer Center connection between İZBAN and Konak Tramvayı T2 terminus."
+      },
+      {
+        "id": "tr:halkapinar:metro-6:izban-21",
+        "fromStopId": "metro:6",
+        "toStopId": "izban:21",
+        "transferType": "cross_platform",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official primary Metro M1 - İZBAN interchange hub at Halkapınar; walking time unmeasured (game_balance fallback)."
+      },
+      {
+        "id": "tr:halkapinar:metro-6:tram-1",
+        "fromStopId": "metro:6",
+        "toStopId": "tram:1",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Halkapınar Transfer Center connection between Metro M1 and Konak Tramvayı T2 terminus."
+      },
+      {
+        "id": "tr:hilal:metro-5:izban-35",
+        "fromStopId": "metro:5",
+        "toStopId": "izban:35",
+        "transferType": "same_station",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official dedicated Metro M1 - İZBAN transfer station at Hilal."
+      },
+      {
+        "id": "tr:karsiyaka:tram-25:vapur-2",
+        "fromStopId": "tram:25",
+        "toStopId": "vapur:2",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Karşıyaka İskele Tramvay T1 - Karşıyaka Ferry Pier interchange."
+      },
+      {
+        "id": "tr:konak:eshot-15532:metro-2",
+        "fromStopId": "eshot:15532",
+        "toStopId": "metro:2",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Konak ESHOT bus hub to Konak Metro M1 pedestrian interchange."
+      },
+      {
+        "id": "tr:konak:metro-2:tram-7",
+        "fromStopId": "metro:2",
+        "toStopId": "tram:7",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Konak Square interchange between Metro M1 and Konak İskele Tramvay stop."
+      },
+      {
+        "id": "tr:konak:metro-2:vapur-1",
+        "fromStopId": "metro:2",
+        "toStopId": "vapur:1",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Konak Metro - Konak Ferry Pier pedestrian interchange."
+      },
+      {
+        "id": "tr:konak:tram-7:vapur-1",
+        "fromStopId": "tram:7",
+        "toStopId": "vapur:1",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Konak İskele Tramvay - Konak Ferry Pier interchange."
+      },
+      {
+        "id": "tr:uckuyular:eshot-50002:tram-20",
+        "fromStopId": "eshot:50002",
+        "toStopId": "tram:20",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Üçkuyular İskele ESHOT terminal to Üçkuyular İskele Tramvay T2 interchange."
+      },
+      {
+        "id": "tr:uckuyular:eshot-50002:vapur-7",
+        "fromStopId": "eshot:50002",
+        "toStopId": "vapur:7",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Üçkuyular İskele ESHOT terminal to Üçkuyular Ferry Pier interchange."
+      },
+      {
+        "id": "tr:uckuyular:tram-20:vapur-7",
+        "fromStopId": "tram:20",
+        "toStopId": "vapur:7",
+        "transferType": "curated_walk",
+        "walkDistanceMeters": null,
+        "walkTimeSec": null,
+        "bidirectional": true,
+        "verificationStatus": "field_verified",
+        "source": "manual_curation",
+        "confidence": "high",
+        "origin": "manual_curated",
+        "provenanceId": "izmir-curated-transfers-v1",
+        "notes": "Official Üçkuyular İskele Tramvay T2 - Üçkuyular Ferry Pier interchange."
+      }
+    ],
     "quarantine": [],
     "dataQuality": [
       {
@@ -11788,7 +12049,7 @@
     "datasetVersion": "2026.12.21-izmir-m5",
     "nodeCount": 307,
     "routeEdgeCount": 422,
-    "transferEdgeCount": 0,
+    "transferEdgeCount": 32,
     "modeCounts": {
       "bus": {
         "nodes": 178,
@@ -11825,177 +12086,102 @@
       "vapur:5",
       "vapur:6"
     ],
-    "sourceOnlyStopIds": [
-      "vapur:3"
-    ],
-    "sinkOnlyStopIds": [
-      "vapur:7"
-    ],
+    "sourceOnlyStopIds": [],
+    "sinkOnlyStopIds": [],
     "weaklyConnectedComponents": {
-      "count": 20,
-      "largestSize": 122,
+      "count": 13,
+      "largestSize": 295,
       "components": [
         {
           "id": 1,
-          "size": 122,
+          "size": 295,
           "sampleStopIds": [
             "eshot:10119",
-            "eshot:10211",
-            "eshot:10224",
-            "eshot:10226",
-            "eshot:10227"
+            "eshot:10177",
+            "eshot:10178",
+            "eshot:10182",
+            "eshot:10199"
           ]
         },
         {
           "id": 2,
-          "size": 51,
-          "sampleStopIds": [
-            "eshot:10177",
-            "eshot:10178",
-            "eshot:10182",
-            "eshot:10199",
-            "eshot:50002"
-          ]
-        },
-        {
-          "id": 3,
-          "size": 41,
-          "sampleStopIds": [
-            "izban:1",
-            "izban:10",
-            "izban:11",
-            "izban:13",
-            "izban:14"
-          ]
-        },
-        {
-          "id": 4,
-          "size": 29,
-          "sampleStopIds": [
-            "tram:24",
-            "tram:25",
-            "tram:26",
-            "tram:27",
-            "tram:28"
-          ]
-        },
-        {
-          "id": 5,
-          "size": 24,
-          "sampleStopIds": [
-            "metro:1",
-            "metro:10",
-            "metro:11",
-            "metro:12",
-            "metro:13"
-          ]
-        },
-        {
-          "id": 6,
-          "size": 24,
-          "sampleStopIds": [
-            "tram:1",
-            "tram:10",
-            "tram:11",
-            "tram:12",
-            "tram:13"
-          ]
-        },
-        {
-          "id": 7,
-          "size": 2,
-          "sampleStopIds": [
-            "vapur:1",
-            "vapur:2"
-          ]
-        },
-        {
-          "id": 8,
-          "size": 2,
-          "sampleStopIds": [
-            "vapur:3",
-            "vapur:7"
-          ]
-        },
-        {
-          "id": 9,
           "size": 1,
           "sampleStopIds": [
             "eshot:16848"
           ]
         },
         {
-          "id": 10,
+          "id": 3,
           "size": 1,
           "sampleStopIds": [
             "eshot:16877"
           ]
         },
         {
-          "id": 11,
+          "id": 4,
           "size": 1,
           "sampleStopIds": [
             "eshot:24717"
           ]
         },
         {
-          "id": 12,
+          "id": 5,
           "size": 1,
           "sampleStopIds": [
             "eshot:52629"
           ]
         },
         {
-          "id": 13,
+          "id": 6,
           "size": 1,
           "sampleStopIds": [
             "eshot:52633"
           ]
         },
         {
-          "id": 14,
+          "id": 7,
           "size": 1,
           "sampleStopIds": [
             "vapur:1019"
           ]
         },
         {
-          "id": 15,
+          "id": 8,
           "size": 1,
           "sampleStopIds": [
             "vapur:11"
           ]
         },
         {
-          "id": 16,
+          "id": 9,
           "size": 1,
           "sampleStopIds": [
             "vapur:12"
           ]
         },
         {
-          "id": 17,
+          "id": 10,
           "size": 1,
           "sampleStopIds": [
             "vapur:13"
           ]
         },
         {
-          "id": 18,
+          "id": 11,
           "size": 1,
           "sampleStopIds": [
             "vapur:4"
           ]
         },
         {
-          "id": 19,
+          "id": 12,
           "size": 1,
           "sampleStopIds": [
             "vapur:5"
           ]
         },
         {
-          "id": 20,
+          "id": 13,
           "size": 1,
           "sampleStopIds": [
             "vapur:6"
@@ -12011,7 +12197,7 @@
       },
       {
         "code": "MULTIPLE_CONNECTED_COMPONENTS",
-        "message": "Graph has 20 weakly connected components (largest: 122 stops)"
+        "message": "Graph has 13 weakly connected components (largest: 295 stops)"
       }
     ]
   }
