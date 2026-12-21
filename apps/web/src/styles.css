@@ -723,6 +723,59 @@ body,
   font-size: var(--text-lg);
 }
 
+.campaign-modal {
+  width: min(620px, 94vw);
+  max-height: 86vh;
+  overflow-y: auto;
+}
+
+.campaign-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chapter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.level-tile {
+  padding: var(--space-3);
+  background: var(--land);
+  border: 2px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+.level-tile.is-done {
+  background: var(--lime);
+  border-color: var(--status-ok);
+}
+
+.level-tile:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.level-meta {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-title);
+  color: var(--ink-soft);
+}
+
 /* Focus visibility */
 button:focus-visible {
   outline: 3px solid var(--player);
