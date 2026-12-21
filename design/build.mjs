@@ -9,9 +9,9 @@ const write = (file, text) => fs.writeFileSync(new URL(file, import.meta.url), t
 
 // Contrast rules. 4.5 for text, 3 for lines and marks.
 for (const [a, b, min] of [
-  ["ink", "lime", 7], ["ink-soft", "lime", 4.5], ["ink", "land", 7], ["lime", "gulf", 7], ["land", "gulf", 7], ["ink", "player", 7],
+  ["ink", "lime", 7], ["ink-soft", "lime", 4.5], ["ink", "land", 7], ["lime", "gulf", 7], ["land", "sea", 7], ["lime", "sea", 7], ["ink", "player", 7],
   ["mode-metro", "land", 3], ["mode-izban", "land", 3], ["mode-tram", "land", 3], ["mode-bus", "land", 3],
-  ["mode-ferry", "gulf", 3], ["player", "gulf", 3], ["player", "ink", 3],
+  ["mode-ferry", "sea", 3], ["mode-ferry", "sea-shallow", 3], ["player", "sea", 3], ["player", "gulf", 3], ["player", "ink", 3],
   ["status-ok", "lime", 4.5], ["status-fail", "lime", 4.5],
 ]) {
   const c = L.contrast(t[a], t[b]);

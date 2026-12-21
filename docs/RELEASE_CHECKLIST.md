@@ -15,7 +15,7 @@ Run before promoting `main` to GitHub Pages. Every item needs evidence (command 
 - [ ] Layout matrix screenshots reviewed: 1920×1080, 1440×900, 1024×768, 768×1024, 390×844, 360×640 (`SCREENSHOT_DIR=… npx playwright test -g "responsive matrix"`).
 - [ ] Production page loads from the Pages sub-path: assets, favicon, title and meta description resolve.
 
-## Release steps (D-014)
+## Release steps (D-015)
 
 - [ ] Set the version in `package.json` and `apps/web/package.json`, and date its `CHANGELOG.md` section.
 - [ ] Regenerate media if the UI changed: `cd apps/web && npm run media` (needs ffmpeg); review `docs/media/`.

@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented here.
 
-Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags for the public beta (D-014). The release workflow publishes the section matching the pushed tag as a draft GitHub release.
+Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags for the public beta (D-015). The release workflow publishes the section matching the pushed tag as a draft GitHub release.
 
 ## [Unreleased]
 

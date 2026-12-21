@@ -1,7 +1,7 @@
 name: Release (draft)
 
 # Pushing a tag such as v0.9.0-beta.1 creates a DRAFT release. The maintainer
-# reviews the notes and assets on GitHub and publishes it manually (D-014).
+# reviews the notes and assets on GitHub and publishes it manually (D-015).
 on:
   push:
     tags: ["v*"]

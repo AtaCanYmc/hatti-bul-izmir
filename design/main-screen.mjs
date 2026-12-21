@@ -11,7 +11,7 @@ const names = { metro: "Metro", izban: "İZBAN", tram: "Tramvay", bus: "Otobüs"
 
 /** Mode tag: letter, line pattern and stop shape in one mark, so colour is never alone. */
 export function modeTag(mode, size = 28) {
-  const [c, fg] = mode === "ferry" ? [t.gulf, t["mode-ferry"]] : [t[`mode-${mode}`], t.lime];
+  const [c, fg] = mode === "ferry" ? [t.sea, t["mode-ferry"]] : [t[`mode-${mode}`], t.lime];
   const under = {
     metro: `<path d="M5 24.5H23" stroke="${fg}" stroke-width="4"/>`,
     izban: `<path d="M5 22.8H23M5 26H23" stroke="${fg}" stroke-width="1.6"/>`,
@@ -23,7 +23,7 @@ export function modeTag(mode, size = 28) {
 }
 
 const label = ([x, y], text, { dx = 14, dy = 5, a = "start", on = "land", size = 14, weight = 600 } = {}) => {
-  const [fg, bg] = on === "gulf" ? [t.lime, t.gulf] : [t.ink, t.land];
+  const [fg, bg] = on === "gulf" ? [t.lime, t.sea] : [t.ink, t.land];
   return `<text x="${x + dx}" y="${y + dy}" text-anchor="${a}" font-size="${size}" font-weight="${weight}" fill="${fg}" stroke="${bg}" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${text}</text>`;
 };
 const place = (x, y, text, gulf) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="19" font-weight="400" letter-spacing=".5" fill="${gulf ? "#b79fbd" : "#5f6a4b"}">${text}</text>`;

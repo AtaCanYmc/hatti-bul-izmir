@@ -6,7 +6,7 @@ Colours, type, map drawing and components for the Körfez direction. The reasons
 
 ## 1. Principles
 
-1. **The gulf is the board.** It is always visible in play and always the darkest area.
+1. **The gulf is the board.** It is always visible in play and always the darkest area of the map. Water is Aegean petrol; plum is the brand and never water.
 2. **Yellow is the player.** Nothing else is yellow.
 3. **A line is told by pattern first, colour second.** Every mode must survive a greyscale screenshot.
 4. **Bends, not cards.** Corners are 45-degree cuts taken from track. There are no soft rounded cards, shadows or gradients.
@@ -16,12 +16,14 @@ Colours, type, map drawing and components for the Körfez direction. The reasons
 
 | Token | Value | Use |
 |---|---|---|
-| `--gulf` | `#35173d` | Water, brand header |
-| `--gulf-shelf` | `#47264f` | Band along the shore. Graphic, not real depth |
-| `--gulf-rule` | `#6b4a72` | Hairlines and disabled items on gulf |
+| `--gulf` | `#35173d` | Brand plum: menus, brand header, map credits, signature UI. Never water |
+| `--gulf-shelf` | `#47264f` | Raised surface on plum (menu buttons) |
+| `--gulf-rule` | `#6b4a72` | Hairlines and disabled items on plum |
+| `--sea` | `#123b40` | Aegean petrol: the gulf water on the map, ferry tag ground |
+| `--sea-shallow` | `#24545a` | Band along the shore. Graphic, not real depth |
 | `--land` | `#cdd6bb` | Land, action areas in panels |
 | `--land-fabric` | `#a3b08a` | Bus-stop texture, disabled buttons |
-| `--lime` | `#f2f6e9` | Panels, station fill, text on gulf |
+| `--lime` | `#f2f6e9` | Panels, station fill, text on plum and sea |
 | `--ink` | `#220c29` | Text, casings, primary button |
 | `--ink-soft` | `#5d4a62` | Secondary text on lime |
 | `--player` | `#ffc629` | The player's route, options, start, destination |
@@ -30,12 +32,14 @@ Measured contrast:
 
 | Pair | Ratio | Pair | Ratio |
 |---|---:|---|---:|
-| ink on lime | 16.6 | player on gulf | 10.0 |
-| lime on gulf | 14.3 | player on ink | 11.6 |
-| ink on land | 12.1 | ferry on gulf | 11.0 |
+| ink on lime | 16.6 | player on sea | 7.7 |
+| lime on plum | 14.3 | player on ink | 11.6 |
+| lime on sea | 11.1 | ferry on sea | 8.5 |
+| land on sea | 8.1 | ferry on sea-shallow | 5.9 |
+| ink on land | 12.1 | **ink on sea** | **1.5** |
 | ink-soft on lime | 7.3 | **player on land** | **1.0** |
 
-Yellow on land has no contrast at all. The player's route must therefore always have its ink casing, and yellow must never be text on a light surface. `design/build.mjs` stops with an error if a required pair drops below its limit (4.5 for text, 3 for lines).
+Yellow on land has no contrast at all. The player's route must therefore always have its ink casing, and yellow must never be text on a light surface. Ink on sea is also too weak: ink lines that can cross water (the results baseline route) get a limewash casing. `design/build.mjs` stops with an error if a required pair drops below its limit (4.5 for text, 3 for lines).
 
 There is no separate dark theme: the map already contains both values.
 
@@ -49,7 +53,7 @@ Each mode has five signals. Any two are enough to identify it.
 | İZBAN | İ | `#c1152c` | 8 px with a light centre line | Square | 4.1 on land |
 | Tramvay | T | `#09716e` | 5 px solid | Small circle | 3.9 on land |
 | Otobüs | O | `#38281a` | 3 px solid | Solid dot | 9.4 on land |
-| Vapur | V | `#a9e3dc` | 4 px dashed, on water only | Diamond | 11.0 on gulf |
+| Vapur | V | `#a9e3dc` | 4 px dashed, on water only | Diamond | 8.5 on sea |
 
 - The first palette was rejected because İZBAN and bus became nearly identical in simulated deuteranopia (OKLab distance 5 of 100). The current minimum between land modes is 11 across normal, protan, deutan and tritan vision.
 - Simulation is not proof. Test with colour-blind players before release.
@@ -57,7 +61,7 @@ Each mode has five signals. Any two are enough to identify it.
 - Letters follow the interface language. Pattern, shape and colour do not change.
 - These are HATTI BUL's colours, not operator colours. Do not "correct" them to match signage.
 
-**Mode tag:** letter above a sample of the line pattern, on a tile with two cut corners. The ferry tag carries its own piece of gulf. Use tags in lists, filters and legends. On first use and in filters, always add the written name.
+**Mode tag:** letter above a sample of the line pattern, on a tile with two cut corners. The ferry tag carries its own piece of sea. Use tags in lists, filters and legends. On first use and in filters, always add the written name.
 
 ## 4. Map
 
@@ -65,7 +69,7 @@ Draw in this order, bottom to top:
 
 1. Land
 2. Fabric: real bus stops, 3 px, decorative, never clickable
-3. Gulf with shore band
+3. Sea (`--sea`) with shore band (`--sea-shallow`)
 4. District names
 5. Ferry, bus, tram, İZBAN, metro, each with a land-coloured casing so crossings read clearly
 6. Stops, then interchanges (white circle, ink ring)
