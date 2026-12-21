@@ -80,6 +80,21 @@ class SoundEngine {
     this.tone(170, 120, "sawtooth", 0.05);
   }
 
+  public playHint(): void {
+    if (!this.canPlay(100)) return;
+    this.tone(587.33, 85, "sine", 0.06, 0);
+    this.tone(880, 110, "sine", 0.05, 65);
+  }
+
+  public playMastery(): void {
+    if (!this.canPlay(200)) return;
+    this.tone(523.25, 140, "triangle", 0.08, 0);
+    this.tone(659.25, 140, "triangle", 0.08, 80);
+    this.tone(783.99, 160, "triangle", 0.09, 160);
+    this.tone(1046.5, 280, "sine", 0.08, 240);
+    this.tone(1318.5, 320, "sine", 0.05, 320);
+  }
+
   public playComplete(): void {
     if (!this.canPlay(150)) return;
     this.tone(523.25, 130, "triangle", 0.08, 0);

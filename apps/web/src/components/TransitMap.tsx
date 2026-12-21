@@ -283,6 +283,20 @@ export function TransitMap({
         },
       });
 
+      // Interchange double-ring halo for verified transfer hubs
+      map.addLayer({
+        id: "stops-interchange-ring",
+        type: "circle",
+        source: "stops",
+        filter: ["==", ["get", "role"], "interchange"],
+        paint: {
+          "circle-radius": 10.5,
+          "circle-color": "#f2f6e9",
+          "circle-stroke-width": 2.5,
+          "circle-stroke-color": "#220c29",
+        },
+      });
+
       map.addLayer({
         id: "stops-circle",
         type: "circle",
@@ -361,6 +375,35 @@ export function TransitMap({
         onHoverStopRef.current(null);
         map.getCanvas().style.cursor = "";
       });
+      // Populate initial rail+ferry network immediately on frame 1
+      const initialEdges = graph.edges.flatMap((edge) => {
+        if (edge.kind === "route" && edge.mode === "bus") return [];
+        const fromNode = graph.nodes.get(edge.from);
+        const toNode = graph.nodes.get(edge.to);
+        if (!fromNode || !toNode) return [];
+        return [
+          {
+            type: "Feature" as const,
+            properties: {
+              id: edge.id,
+              kind: edge.kind,
+              mode: edge.kind === "route" ? edge.mode : "transfer",
+            },
+            geometry: {
+              type: "LineString" as const,
+              coordinates: [
+                [fromNode.stop.lon, fromNode.stop.lat],
+                [toNode.stop.lon, toNode.stop.lat],
+              ],
+            },
+          },
+        ];
+      });
+      (map.getSource("network-edges") as maplibregl.GeoJSONSource | undefined)?.setData({
+        type: "FeatureCollection",
+        features: initialEdges,
+      });
+
       // Add subtle district name markers (no external glyph server required)
       for (const feat of IZMIR_DISTRICTS_GEOJSON.features) {
         const el = document.createElement("div");
@@ -610,11 +653,9 @@ export function TransitMap({
       : { left: 40, right: 40, top: 56, bottom: 40 };
 
     if (screen === "home") {
-      const bounds = new maplibregl.LngLatBounds();
-      for (const node of graph.nodes.values()) {
-        bounds.extend([node.stop.lon, node.stop.lat]);
-      }
-      map.fitBounds(bounds, { padding, maxZoom: 12.6, duration });
+      // Frame the iconic İzmir Inner Gulf core (Metro, Tramvay, İZBAN core, Vapur) without outlying stops pulling camera off-center
+      const gulfBounds = new maplibregl.LngLatBounds([27.055, 38.392], [27.182, 38.472]);
+      map.fitBounds(gulfBounds, { padding, maxZoom: 12.6, duration });
       return;
     }
 
