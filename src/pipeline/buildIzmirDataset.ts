@@ -16,12 +16,21 @@ import {
   type VapurApiPier,
   type VapurPairDaySchedule,
 } from "../adapters/vapur/index.js";
-import { buildDatasetBundle, type DatasetBundle } from "../bundle/index.js";
-import type { SourceProvenance } from "../transit-schema/index.js";
+import {
+  BUNDLE_SCHEMA_VERSION,
+  buildDatasetBundle,
+  computeSnapshotSha256,
+  type DatasetBundle,
+} from "../bundle/index.js";
+import { buildTransportGraph, validateTransportGraph } from "../graph/index.js";
+import { applyCuratedTransfers, type CuratedTransferRegistry } from "../transfers/index.js";
+import type { SourceProvenance, TransitMode } from "../transit-schema/index.js";
 
 export interface BuildIzmirMultiModalOptions {
   /** Root directory containing metro/, tramvay/, izban/, vapur/, eshot/ folders. Defaults to tests/fixtures. */
   sourcesRoot?: string;
+  /** Path to curated transfer registry JSON. Defaults to data/transfers/izmir-transfers.json. */
+  transfersPath?: string;
   datasetVersion?: string;
   generatedAt?: string;
   transformationVersion?: string;
@@ -155,7 +164,7 @@ export function buildIzmirMultiModalBundle(
     gtfsProvenance: eshotProv,
   });
 
-  return buildDatasetBundle(
+  const baseBundle = buildDatasetBundle(
     {
       datasetVersion,
       generatedAt,
@@ -164,4 +173,43 @@ export function buildIzmirMultiModalBundle(
     },
     [metroSlice, tramSlice, izbanSlice, vapurSlice, eshotSlice],
   );
+
+  const transfersPath =
+    options.transfersPath ?? resolve(process.cwd(), "data/transfers/izmir-transfers.json");
+  const registry = JSON.parse(readFileSync(transfersPath, "utf8")) as CuratedTransferRegistry;
+  const transferResult = applyCuratedTransfers(baseBundle.snapshot, registry);
+
+  const graph = buildTransportGraph(transferResult.snapshot, {
+    includeUnverifiedTransfers: options.includeUnverifiedTransfers ?? false,
+  });
+  const graphValidation = validateTransportGraph(graph);
+  const allModes: readonly TransitMode[] = ["bus", "ferry", "metro", "rail", "tram"];
+  const activeModes = allModes.filter((mode) => graphValidation.modeCounts[mode].routeEdges > 0);
+
+  return {
+    manifest: {
+      bundleSchemaVersion: BUNDLE_SCHEMA_VERSION,
+      dataSchemaVersion: transferResult.snapshot.schemaVersion,
+      datasetVersion: transferResult.snapshot.datasetVersion,
+      transformationVersion: options.transformationVersion ?? "1.0.0",
+      generatedAt: transferResult.snapshot.generatedAt,
+      city: transferResult.snapshot.city,
+      activeModes,
+      sources: transferResult.snapshot.provenance,
+      counts: {
+        stops: graphValidation.nodeCount,
+        routes: transferResult.snapshot.routes.length,
+        patterns: transferResult.snapshot.patterns.length,
+        routeEdges: graphValidation.routeEdgeCount,
+        transferEdges: graphValidation.transferEdgeCount,
+        quarantined: transferResult.snapshot.quarantine.length,
+      },
+      snapshotSha256: computeSnapshotSha256(transferResult.snapshot),
+      snapshotValid: transferResult.validation.valid,
+      graphValid: graphValidation.valid,
+    },
+    snapshot: transferResult.snapshot,
+    snapshotValidation: transferResult.validation,
+    graphValidation,
+  };
 }

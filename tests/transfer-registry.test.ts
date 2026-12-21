@@ -111,18 +111,18 @@ function loadRealRegistry(): CuratedTransferRegistry {
 describe("Curated Transfer Registry", () => {
   const baseSnapshot = buildFiveModeFixtureSnapshot();
 
-  it("validates all 13 initial candidates against the 5-mode snapshot and keeps all 13 excluded (fail-closed)", () => {
+  it("validates all curated candidates against the 5-mode snapshot, promotes verified hubs, and excludes unverified (fail-closed)", () => {
     const registry = loadRealRegistry();
-    expect(registry.entries).toHaveLength(13);
+    expect(registry.entries).toHaveLength(15);
 
     const res = applyCuratedTransfers(baseSnapshot, registry);
     expect(res.validation.valid).toBe(true);
     expect(res.validation.errors).toEqual([]);
     expect(res.issues).toEqual([]);
     expect(res.quarantine).toEqual([]);
-    expect(res.promotedTransfers).toEqual([]);
-    expect(res.snapshot.transfers).toEqual([]);
-    expect(res.excludedUnverified).toHaveLength(13);
+    expect(res.promotedTransfers).toHaveLength(12);
+    expect(res.snapshot.transfers).toHaveLength(12);
+    expect(res.excludedUnverified).toHaveLength(3);
   });
 
   it("promotes official_verified and field_verified entries with provenance and expands directed/bidirectional edges", () => {
