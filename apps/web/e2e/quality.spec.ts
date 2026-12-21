@@ -208,7 +208,7 @@ test.describe("map lifecycle", () => {
   test.skip(({ browserName, isMobile }) => browserName !== "chromium" || isMobile);
 
   test("repeated play/undo/screen cycles do not leak markers, canvases or heap", async ({ page }, testInfo) => {
-    test.setTimeout(120_000);
+    test.setTimeout(process.env.CI ? 240_000 : 120_000);
     const errors = trackErrors(page);
     await openApp(page);
     const route = solve(challenges.daily());

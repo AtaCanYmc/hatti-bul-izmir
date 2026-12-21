@@ -54,7 +54,7 @@ jobs:
       - name: Build web bundle
         run: make web-build
       - name: Run E2E (${{ matrix.project }})
-        run: cd apps/web && npx playwright test --project=${{ matrix.project }}
+        run: cd apps/web && npx playwright test --project=${{ matrix.project }} --workers=1
         env:
           CI: "true"
       - name: Upload failure screenshots and traces
