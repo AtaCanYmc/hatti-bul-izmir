@@ -420,8 +420,21 @@ body,
   background: var(--mode-metro);
 }
 
+.mode-tag-rail {
+  background: var(--mode-izban);
+}
+
 .mode-tag-tram {
   background: var(--mode-tram);
+}
+
+.mode-tag-ferry {
+  background: var(--gulf);
+  color: var(--mode-ferry);
+}
+
+.mode-tag-bus {
+  background: var(--mode-bus);
 }
 
 .mode-tag-transfer {

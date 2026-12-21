@@ -117,11 +117,12 @@ export function TransitMap({
         data: { type: "FeatureCollection", features: [] },
       });
 
-      // Land casing for transit lines so crossings read clearly
+      // Land casing for land transit lines (ferry stays on gulf without land casing)
       map.addLayer({
         id: "network-casing",
         type: "line",
         source: "network-edges",
+        filter: ["!=", ["get", "mode"], "ferry"],
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
           "line-color": "#cdd6bb",
@@ -130,14 +131,28 @@ export function TransitMap({
       });
 
       map.addLayer({
-        id: "network-metro",
+        id: "network-ferry",
         type: "line",
         source: "network-edges",
-        filter: ["==", ["get", "mode"], "metro"],
+        filter: ["==", ["get", "mode"], "ferry"],
+        layout: { "line-cap": "butt", "line-join": "round" },
+        paint: {
+          "line-color": "#a9e3dc",
+          "line-width": 4,
+          "line-dasharray": [3, 2],
+        },
+      });
+
+      map.addLayer({
+        id: "network-bus",
+        type: "line",
+        source: "network-edges",
+        filter: ["==", ["get", "mode"], "bus"],
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": "#243c8f",
-          "line-width": 8,
+          "line-color": "#38281a",
+          "line-width": 3,
+          "line-opacity": 0.85,
         },
       });
 
@@ -150,6 +165,42 @@ export function TransitMap({
         paint: {
           "line-color": "#09716e",
           "line-width": 5,
+        },
+      });
+
+      map.addLayer({
+        id: "network-rail",
+        type: "line",
+        source: "network-edges",
+        filter: ["==", ["get", "mode"], "rail"],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#c1152c",
+          "line-width": 8,
+        },
+      });
+
+      map.addLayer({
+        id: "network-rail-center",
+        type: "line",
+        source: "network-edges",
+        filter: ["==", ["get", "mode"], "rail"],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#f2f6e9",
+          "line-width": 2,
+        },
+      });
+
+      map.addLayer({
+        id: "network-metro",
+        type: "line",
+        source: "network-edges",
+        filter: ["==", ["get", "mode"], "metro"],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#243c8f",
+          "line-width": 8,
         },
       });
 
@@ -324,13 +375,19 @@ export function TransitMap({
     if (!map || !loadedRef.current) return;
 
     const selectedSet = new Set(selectedEdgeIds);
+    const nextEdgeSet = new Set(nextEdges.map((e) => e.id));
     const edgeFeatures = graph.edges.flatMap((edge) => {
       const fromNode = graph.nodes.get(edge.from);
       const toNode = graph.nodes.get(edge.to);
       if (!fromNode || !toNode) return [];
 
-      // Filter never hides edges in the player's current route
-      if (edge.kind === "route" && !visibleModes.has(edge.mode) && !selectedSet.has(edge.id)) {
+      // Filter never hides edges in the player's current route or immediate next options
+      if (
+        edge.kind === "route" &&
+        !visibleModes.has(edge.mode) &&
+        !selectedSet.has(edge.id) &&
+        !nextEdgeSet.has(edge.id)
+      ) {
         return [];
       }
 
