@@ -63,9 +63,9 @@ A feature should not be labelled complete solely because a UI mock or code path 
 - [x] Implement reachability and Dijkstra baseline.
 - [x] Implement player-route validation.
 - [x] Implement transfer counting policy.
-- [ ] Generate seeded reachable start/target pairs.
-- [ ] Add challenge solvability checks.
-- [ ] Add score breakdown implementation.
+- [x] Generate seeded reachable start/target pairs.
+- [x] Add challenge solvability checks.
+- [x] Add score breakdown implementation.
 
 **Exit criteria:** deterministic sample challenges have valid solutions and route validation is covered by tests.
 
