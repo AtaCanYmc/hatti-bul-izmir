@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
   ACHIEVEMENTS,
   buildDailyPuzzle,
@@ -140,6 +140,51 @@ const FILTER_MODES: readonly { mode: TransitMode; label: string }[] = [
   { mode: "bus", label: "Otobüs" },
 ];
 
+const FOCUSABLE = 'button:not([disabled]), a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Accessible modal behaviour: move focus into the dialog, keep Tab inside it,
+ * close on Escape and return focus to the element that opened it.
+ */
+function useModalFocus(ref: RefObject<HTMLDivElement | null>, open: boolean, onClose: () => void) {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!open) return;
+    const root = ref.current;
+    if (!root) return;
+    const opener = document.activeElement as HTMLElement | null;
+    root.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (items.length === 0) return;
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    root.addEventListener("keydown", onKeyDown);
+    return () => {
+      root.removeEventListener("keydown", onKeyDown);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [ref, open]);
+}
+
 export function App() {
   const graph = useMemo(() => buildTransportGraph(IZMIR_SNAPSHOT), []);
   const edgeById = useMemo(() => new Map(graph.edges.map((e) => [e.id, e])), [graph]);
@@ -192,6 +237,15 @@ export function App() {
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
   const [replayCount, setReplayCount] = useState<number | null>(null);
   const [invalidPulse, setInvalidPulse] = useState(false);
+
+  const journalRef = useRef<HTMLDivElement | null>(null);
+  const campaignRef = useRef<HTMLDivElement | null>(null);
+  const pauseRef = useRef<HTMLDivElement | null>(null);
+  const aboutRef = useRef<HTMLDivElement | null>(null);
+  useModalFocus(journalRef, showJournal, () => setShowJournal(false));
+  useModalFocus(campaignRef, showCampaign, () => setShowCampaign(false));
+  useModalFocus(pauseRef, showPause, () => setShowPause(false));
+  useModalFocus(aboutRef, showAbout, () => setShowAbout(false));
 
   const seedList = SEEDS_BY_MODE[challengeMode];
   const seed = seedList[seedIndex % seedList.length]!;
@@ -530,7 +584,6 @@ export function App() {
               type="button"
               className="filter-btn"
               onClick={toggleMute}
-              aria-label={muted ? "Sesi aç" : "Sesi kapat"}
             >
               {muted ? "Ses Kapalı" : "Ses Açık"}
             </button>
@@ -959,8 +1012,10 @@ export function App() {
                     className="btn-outline"
                     onClick={() => {
                       const text = formatShareableDailyResult(todayKey, scoreResult);
-                      void navigator.clipboard?.writeText(text);
-                      setCopiedShare(true);
+                      // Clipboard can be missing (insecure context) or denied; never surface an uncaught rejection.
+                      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error("clipboard unavailable")))
+                        .then(() => setCopiedShare(true))
+                        .catch(() => setCopiedShare(false));
                     }}
                   >
                     {copiedShare ? "Sonuç Kopyalandı" : "Sonucu Paylaş (Sürprizsiz)"}
@@ -999,7 +1054,7 @@ export function App() {
 
       {/* JOURNEY JOURNAL OVERLAY */}
       {showJournal && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Yolculuk Günlüğü">
+        <div ref={journalRef} className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Yolculuk Günlüğü">
           <div className="modal-panel campaign-modal panel-in">
             <div className="campaign-header">
               <div>
@@ -1059,7 +1114,7 @@ export function App() {
 
       {/* CAMPAIGN OVERLAY */}
       {showCampaign && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Seferberlik">
+        <div ref={campaignRef} className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Seferberlik">
           <div className="modal-panel campaign-modal">
             <div className="campaign-header">
               <h2>Seferberlik — 5 Bölüm</h2>
@@ -1127,7 +1182,7 @@ export function App() {
 
       {/* PAUSE OVERLAY */}
       {showPause && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Duraklatıldı">
+        <div ref={pauseRef} className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Duraklatıldı">
           <div className="modal-panel">
             <h2>Duraklatıldı</h2>
             <div className="panel-actions-stack">
@@ -1161,7 +1216,7 @@ export function App() {
 
       {/* ABOUT & DATA OVERLAY */}
       {showAbout && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Hakkında ve Veri">
+        <div ref={aboutRef} className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Hakkında ve Veri">
           <div className="modal-panel">
             <h2>Hakkında ve Veri</h2>
             <p>
@@ -1172,9 +1227,27 @@ export function App() {
               İzmir Büyükşehir Belediyesi, ESHOT, İzmir Metro A.Ş., Tram İzmir, İZBAN veya
               İZDENİZ&apos;in resmî uygulaması değildir.
             </p>
+            <p>
+              Kullanılan açık veriler ilgili kaynak kurumlara aittir; veriler eksik, gecikmeli veya
+              değişmiş olabilir.
+            </p>
+            <h3>Veri kaynakları</h3>
+            <ul className="source-list">
+              {IZMIR_SNAPSHOT.provenance.map((src) => (
+                <li key={src.sourceId}>
+                  <a href={src.url} target="_blank" rel="noopener noreferrer">
+                    {src.publisher}
+                  </a>{" "}
+                  · Lisans:{" "}
+                  <a href={src.licenseUrl} target="_blank" rel="noopener noreferrer">
+                    {src.licenseId}
+                  </a>
+                </li>
+              ))}
+            </ul>
             <p className="muted-note">
               Veri paketi: {graph.datasetVersion} · Süreler tahmini oyun maliyetidir; canlı sefer
-              veya navigasyon verisi değildir.
+              veya navigasyon verisi değildir. Harita oluşturucu: MapLibre GL JS (BSD-3-Clause).
             </p>
             <button type="button" className="btn-ink chamfer" onClick={() => setShowAbout(false)}>
               Kapat

@@ -6,6 +6,7 @@ class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
   private lastPlayedAt = 0;
+  private unavailable = false;
 
   public isMuted(): boolean {
     return this.muted;
@@ -26,35 +27,48 @@ class SoundEngine {
     if (this.muted || typeof window === "undefined") {
       return null;
     }
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
+    if (this.unavailable) return null;
+    try {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtx) return null;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === "suspended") {
+        // Autoplay policy may reject until a user gesture; sound is optional.
+        this.ctx.resume().catch(() => undefined);
+      }
+      return this.ctx;
+    } catch {
+      // Constructor can throw (hardware limit, sandboxed iframe): play silently.
+      this.unavailable = true;
+      this.ctx = null;
+      return null;
     }
-    if (this.ctx.state === "suspended") {
-      void this.ctx.resume();
-    }
-    return this.ctx;
   }
 
   private tone(freq: number, durationMs: number, type: OscillatorType, gainPeak: number, delayMs = 0): void {
     const ctx = this.getContext();
     if (!ctx) return;
 
-    const now = ctx.currentTime + delayMs / 1000;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
+    try {
+      const now = ctx.currentTime + delayMs / 1000;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationMs / 1000);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationMs / 1000);
 
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + durationMs / 1000 + 0.02);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + durationMs / 1000 + 0.02);
+    } catch {
+      // A closed or interrupted AudioContext must never break gameplay.
+    }
   }
 
   public playStep(): void {

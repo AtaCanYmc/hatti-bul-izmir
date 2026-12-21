@@ -40,6 +40,20 @@ The highest-risk areas are data normalization, graph integrity, route direction,
 - Submit an invalid route and verify explanation.
 - Restart and reproduce the same task.
 
+Implemented in M11 with Playwright (`apps/web/e2e`, `make e2e`). The suite builds the
+production bundle, serves it under `/hatti-bul-izmir/` (GitHub Pages path) and fixes the
+clock to 2026-12-21 Europe/Istanbul. Routes are solved in Node with the same engine and
+played through the panel (tap on touch projects).
+
+| Spec | Covers |
+| --- | --- |
+| `gameplay.spec.ts` | Daily, Campaign, Free Journey, Disruption loops; hints capping mastery; undo; premature finish; share text; replay; unlock; persistence after reload |
+| `resilience.spec.ts` | Corrupted, unavailable (SecurityError) and quota-exceeded storage; WebGL failure fallback; AudioContext failure |
+| `quality.spec.ts` | 6-viewport layout matrix (no horizontal overflow, map visible, key stops framed); axe WCAG 2.1 AA; keyboard shortcuts, dialog focus trap and Escape; mobile touch targets ≥24px; reduced motion; map marker/listener/heap leak check over 8 cycles |
+
+Every test fails on any uncaught exception or console error. Set `SCREENSHOT_DIR` to
+capture the layout matrix.
+
 ## 3. Test fixtures
 
 Maintain small artificial fixtures that cover:
@@ -99,6 +113,7 @@ Minimum expected checks once the app is scaffolded:
 - unit tests;
 - integration tests with fixtures;
 - production build;
+- Playwright E2E on Chromium, Firefox, WebKit and mobile emulation (`e2e` job, failure screenshots and traces uploaded as the `playwright-failures` artifact);
 - dependency/security scan where practical.
 
 A PR should not be considered green if only the build passes while routing or data tests fail.

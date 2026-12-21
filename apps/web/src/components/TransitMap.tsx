@@ -39,6 +39,7 @@ export function TransitMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const districtMarkersRef = useRef<maplibregl.Marker[]>([]);
   const nextEdgesRef = useRef(nextEdges);
@@ -54,7 +55,9 @@ export function TransitMap({
       return;
     }
 
-    const map = new maplibregl.Map({
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
       container: containerRef.current,
       style: {
         version: 8,
@@ -104,10 +107,16 @@ export function TransitMap({
       },
       center: [27.118, 38.426],
       zoom: 12.1,
-      minZoom: 10.5,
+      minZoom: 9.5,
       maxZoom: 15.5,
       attributionControl: false,
     });
+    } catch {
+      // WebGL unavailable (blocked, lost or unsupported): the panel still
+      // lists every next stop, so the game stays playable without the board.
+      setMapUnavailable(true);
+      return;
+    }
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
 
@@ -408,6 +417,7 @@ export function TransitMap({
       for (const feat of IZMIR_DISTRICTS_GEOJSON.features) {
         const el = document.createElement("div");
         el.className = "map-district-label";
+        decorative(el);
         el.textContent = feat.properties.name;
         const marker = new maplibregl.Marker({ element: el, anchor: "center" })
           .setLngLat(feat.geometry.coordinates as [number, number])
@@ -603,6 +613,7 @@ export function TransitMap({
 
         const el = document.createElement("div");
         el.className = `map-stop-label ${isDest ? "is-dest" : ""} ${isStart || isCurrent ? "is-key" : ""} ${nextNum !== undefined ? "is-next" : ""}`;
+        decorative(el);
         if (nextNum !== undefined && nextNum <= 9) {
           const badge = document.createElement("span");
           badge.className = "map-key-num";
@@ -637,40 +648,43 @@ export function TransitMap({
     mapLoaded,
   ]);
 
-  // Smooth camera framing on screen transitions
+  // Smooth camera framing on screen transitions and container resizes
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = prefersReduced ? 0 : 450;
+    const frame = (animate: boolean) => {
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const duration = animate && !prefersReduced ? 450 : 0;
+      const padding = cameraPadding(map.getContainer());
 
-    const isDesktop = typeof window !== "undefined" && window.innerWidth > 900;
-    const padding = isDesktop
-      ? { left: 470, right: 96, top: 88, bottom: 72 }
-      : { left: 40, right: 40, top: 56, bottom: 40 };
-
-    if (screen === "home") {
-      // Frame the iconic İzmir Inner Gulf core (Metro, Tramvay, İZBAN core, Vapur) without outlying stops pulling camera off-center
-      const gulfBounds = new maplibregl.LngLatBounds([27.055, 38.392], [27.182, 38.472]);
-      map.fitBounds(gulfBounds, { padding, maxZoom: 12.6, duration });
-      return;
-    }
-
-    const startNode = graph.nodes.get(startStopId);
-    const destNode = graph.nodes.get(destinationStopId);
-    if (startNode && destNode) {
-      const bounds = new maplibregl.LngLatBounds();
-      bounds.extend([startNode.stop.lon, startNode.stop.lat]);
-      bounds.extend([destNode.stop.lon, destNode.stop.lat]);
-      for (const edge of nextEdges) {
-        const nextNode = graph.nodes.get(edge.to);
-        if (nextNode) bounds.extend([nextNode.stop.lon, nextNode.stop.lat]);
+      if (screen === "home") {
+        // Frame the iconic İzmir Inner Gulf core (Metro, Tramvay, İZBAN core, Vapur) without outlying stops pulling camera off-center
+        const gulfBounds = new maplibregl.LngLatBounds([27.055, 38.392], [27.182, 38.472]);
+        map.fitBounds(gulfBounds, { padding, maxZoom: 12.6, duration });
+        return;
       }
-      map.fitBounds(bounds, { padding, maxZoom: 13.3, duration });
-    }
+
+      const startNode = graph.nodes.get(startStopId);
+      const destNode = graph.nodes.get(destinationStopId);
+      if (startNode && destNode) {
+        const bounds = new maplibregl.LngLatBounds();
+        bounds.extend([startNode.stop.lon, startNode.stop.lat]);
+        bounds.extend([destNode.stop.lon, destNode.stop.lat]);
+        for (const edge of nextEdges) {
+          const nextNode = graph.nodes.get(edge.to);
+          if (nextNode) bounds.extend([nextNode.stop.lon, nextNode.stop.lat]);
+        }
+        map.fitBounds(bounds, { padding, maxZoom: 13.3, duration });
+      }
+    };
+
+    frame(true);
+    const onResize = () => frame(false);
+    map.on("resize", onResize);
+    return () => {
+      map.off("resize", onResize);
+    };
   }, [graph, screen, startStopId, destinationStopId, nextEdges]);
 
   return (
@@ -679,6 +693,56 @@ export function TransitMap({
       className="map-canvas"
       role="application"
       aria-label="İzmir Körfezi toplu taşıma haritası"
-    />
+    >
+      {mapUnavailable && (
+        <p className="map-unavailable" role="status">
+          Harita bu tarayıcıda açılamadı (WebGL kullanılamıyor). Durakları paneldeki listeden
+          seçerek oynamaya devam edebilirsiniz.
+        </p>
+      )}
+    </div>
   );
+}
+
+/**
+ * Camera padding that keeps framed stops clear of the overlays: the 372px play
+ * panel on desktop, the wrapped mode filters, zoom control and credits on
+ * narrow screens. Clamped to 85% of the canvas so padding never consumes it,
+ * which would make MapLibre refuse to fit the bounds.
+ */
+function cameraPadding(container: HTMLElement) {
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+  const raw =
+    window.innerWidth > 900
+      ? { left: 470, right: 96, top: 88, bottom: 72 }
+      : {
+          left: 16,
+          right: 48,
+          top: overlayHeight(container.parentElement, ".map-filters") + 12,
+          bottom: 32,
+        };
+  const scaleX = Math.min(1, (width * 0.85) / (raw.left + raw.right));
+  const scaleY = Math.min(1, (height * 0.85) / (raw.top + raw.bottom));
+  return {
+    left: Math.round(raw.left * scaleX),
+    right: Math.round(raw.right * scaleX),
+    top: Math.round(raw.top * scaleY),
+    bottom: Math.round(raw.bottom * scaleY),
+  };
+}
+
+function overlayHeight(scope: HTMLElement | null, selector: string): number {
+  const el = scope?.querySelector<HTMLElement>(selector);
+  return el ? el.offsetTop + el.offsetHeight : 12;
+}
+
+/**
+ * Map labels duplicate the panel's stop list. Without an explicit role,
+ * MapLibre marks every marker as a "Map marker" button, so hide them from
+ * assistive technology and keep the accessible stop list in the panel.
+ */
+function decorative(el: HTMLElement) {
+  el.setAttribute("role", "presentation");
+  el.setAttribute("aria-hidden", "true");
 }
