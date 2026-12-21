@@ -62,6 +62,11 @@ test.describe("responsive matrix", () => {
 
       await expectNoHorizontalOverflow(page);
       await expectMapPlayable(page);
+      // Scrolled to its top, the home menu shows the wordmark (no clipped overflow).
+      const menu = page.getByRole("complementary", { name: "Ana menü" });
+      await menu.evaluate((el) => el.scrollTo(0, 0));
+      const menuTop = (await menu.boundingBox())!.y;
+      expect((await page.getByRole("heading", { level: 1 }).boundingBox())!.y).toBeGreaterThanOrEqual(menuTop);
       await shot("home");
 
       await page.getByRole("button", { name: /Günün Görevi/ }).click();

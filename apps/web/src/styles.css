@@ -972,6 +972,12 @@ button:focus-visible {
     padding: var(--space-6) var(--space-4);
   }
 
+  /* Centered overflow would sit above the scroll origin and clip the
+     wordmark; start-align so the whole menu stays reachable. */
+  .home-gulf-menu {
+    justify-content: flex-start;
+  }
+
   /* Panel content keeps its natural height; the panel itself scrolls. */
   .play-panel .panel-body {
     flex: none;
