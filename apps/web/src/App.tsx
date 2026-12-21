@@ -1,26 +1,100 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { generateSeededChallenge, scorePlayerRoute, type ScoreResult } from "../../../src/challenges/index.js";
+import {
+  generateSeededChallenge,
+  scorePlayerRoute,
+  type ChallengeMode,
+  type ScoreResult,
+} from "../../../src/challenges/index.js";
 import { buildTransportGraph } from "../../../src/graph/index.js";
-import { TransitMap } from "./components/TransitMap.js";
+import { countTransfers, findShortestPath } from "../../../src/routing/index.js";
+import type { TransitMode } from "../../../src/transit-schema/index.js";
+import { soundEngine } from "./audio/soundEngine.js";
+import { TransitMap, type ScreenMode } from "./components/TransitMap.js";
 import { IZMIR_DEMO_SNAPSHOT } from "./data/demoSnapshot.js";
 
-const INITIAL_SEEDS = ["izmir-gunluk-1", "izmir-gunluk-2", "izmir-gunluk-3", "izmir-gunluk-4"];
+const SEEDS_BY_MODE: Record<ChallengeMode, readonly string[]> = {
+  daily: ["2026-12-21-gunun-gorevi", "2026-12-22-gunun-gorevi"],
+  free_journey: ["serbest-1", "serbest-2", "serbest-3", "serbest-4"],
+  scenario: ["senaryo-korfez-1", "senaryo-korfez-2"],
+};
+
+const MODE_LABELS: Record<ChallengeMode, string> = {
+  daily: "Günün Görevi",
+  free_journey: "Serbest Yolculuk",
+  scenario: "Senaryo Görevi",
+};
+
+const BREAKDOWN_TR: Record<string, { label: string; explanation?: string }> = {
+  COMPLETION_BASE: { label: "Geçerli tamamlama", explanation: "Başlangıçtan hedefe geçerli rota tamamlandı." },
+  EFFICIENCY_BONUS: { label: "Rota verimliliği" },
+  TRANSFER_BONUS: { label: "Aktarma verimliliği" },
+  CYCLE_PENALTY: { label: "Tekrar eden durak cezası", explanation: "Rota aynı durağa birden fazla kez uğradı." },
+  HARD_CONSTRAINT_FAILED: { label: "Geçersiz rota" },
+};
+
+function ModeTag({ mode, isTransfer = false }: { mode?: TransitMode; isTransfer?: boolean }) {
+  if (isTransfer) {
+    return (
+      <span className="mode-tag mode-tag-transfer" aria-hidden="true">
+        A
+      </span>
+    );
+  }
+  if (mode === "metro") {
+    return (
+      <span className="mode-tag mode-tag-metro" aria-hidden="true">
+        M
+      </span>
+    );
+  }
+  return (
+    <span className="mode-tag mode-tag-tram" aria-hidden="true">
+      T
+    </span>
+  );
+}
 
 export function App() {
   const graph = useMemo(() => buildTransportGraph(IZMIR_DEMO_SNAPSHOT), []);
+  const edgeById = useMemo(() => new Map(graph.edges.map((e) => [e.id, e])), [graph]);
+
+  const [screen, setScreen] = useState<ScreenMode>("home");
+  const [challengeMode, setChallengeMode] = useState<ChallengeMode>("daily");
   const [seedIndex, setSeedIndex] = useState(0);
-  const seed = INITIAL_SEEDS[seedIndex % INITIAL_SEEDS.length]!;
-
-  const challenge = useMemo(
-    () => generateSeededChallenge(graph, { seed, mode: "daily", minEdges: 2 }),
-    [graph, seed],
-  );
-
   const [selectedEdgeIds, setSelectedEdgeIds] = useState<string[]>([]);
   const [scoreResult, setScoreResult] = useState<ScoreResult | null>(null);
-  const [showTutorial, setShowTutorial] = useState(true);
+  const [hoveredStopId, setHoveredStopId] = useState<string | null>(null);
+  const [visibleModes, setVisibleModes] = useState<Set<TransitMode>>(
+    () => new Set<TransitMode>(["metro", "tram"]),
+  );
+  const [muted, setMuted] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
+  const [showPause, setShowPause] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [tutorialDismissed, setTutorialDismissed] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const [replayCount, setReplayCount] = useState<number | null>(null);
 
-  const edgeById = useMemo(() => new Map(graph.edges.map((e) => [e.id, e])), [graph]);
+  const seedList = SEEDS_BY_MODE[challengeMode];
+  const seed = seedList[seedIndex % seedList.length]!;
+
+  const challenge = useMemo(
+    () =>
+      generateSeededChallenge(graph, {
+        seed,
+        mode: challengeMode,
+        minEdges: 2,
+        maxTransfers: challengeMode === "scenario" ? 1 : undefined,
+      }),
+    [graph, seed, challengeMode],
+  );
+
+  const baselinePath = useMemo(() => {
+    if (!challenge) return null;
+    return findShortestPath(graph, challenge.startStopId, challenge.destinationStopId, {
+      allowedModes: challenge.constraints.allowedModes,
+    });
+  }, [graph, challenge]);
 
   const currentStopId = useMemo(() => {
     if (!challenge) return "";
@@ -29,196 +103,605 @@ export function App() {
     return lastEdge ? lastEdge.to : challenge.startStopId;
   }, [challenge, selectedEdgeIds, edgeById]);
 
+  const selectedEdges = useMemo(
+    () => selectedEdgeIds.map((id) => edgeById.get(id)!).filter(Boolean),
+    [selectedEdgeIds, edgeById],
+  );
+
+  const currentTransfers = useMemo(() => countTransfers(selectedEdges), [selectedEdges]);
+  const currentCost = useMemo(
+    () => selectedEdges.reduce((sum, e) => sum + e.cost.value, 0),
+    [selectedEdges],
+  );
+
   const nextEdges = useMemo(
     () => (currentStopId ? (graph.outgoing.get(currentStopId) ?? []) : []),
     [graph, currentStopId],
   );
 
-  const handleSelectEdge = useCallback((edgeId: string) => {
-    setSelectedEdgeIds((prev) => [...prev, edgeId]);
-    setScoreResult(null);
+  const atDestination = Boolean(challenge && currentStopId === challenge.destinationStopId);
+  const maxTransfers = challenge?.constraints.maxTransfers;
+  const transfersBroken = maxTransfers !== undefined && currentTransfers > maxTransfers;
+
+  const toggleMute = useCallback(() => {
+    setMuted((prev) => {
+      const next = !prev;
+      soundEngine.setMuted(next);
+      return next;
+    });
   }, []);
 
-  const handleUndo = useCallback(() => {
-    setSelectedEdgeIds((prev) => prev.slice(0, -1));
-    setScoreResult(null);
+  const toggleModeFilter = useCallback((mode: TransitMode) => {
+    setVisibleModes((prev) => {
+      const next = new Set(prev);
+      if (next.has(mode)) next.delete(mode);
+      else next.add(mode);
+      return next;
+    });
   }, []);
 
-  const handleReset = useCallback(() => {
+  const startMode = useCallback((mode: ChallengeMode) => {
+    setChallengeMode(mode);
+    setSeedIndex(0);
     setSelectedEdgeIds([]);
     setScoreResult(null);
+    setConfirmReset(false);
+    setReplayCount(null);
+    setScreen("briefing");
+    soundEngine.playStep();
   }, []);
+
+  const handleSelectEdge = useCallback(
+    (edgeId: string) => {
+      const edge = edgeById.get(edgeId);
+      if (!edge) return;
+      setSelectedEdgeIds((prev) => [...prev, edgeId]);
+      setConfirmReset(false);
+      if (edge.kind === "transfer") {
+        soundEngine.playTransfer();
+      } else {
+        soundEngine.playStep();
+      }
+      const stopName = graph.nodes.get(edge.to)?.stop.name ?? edge.to;
+      setLiveAnnouncement(`${stopName} durağına geçildi.`);
+    },
+    [edgeById, graph],
+  );
+
+  const handleUndo = useCallback(() => {
+    if (selectedEdgeIds.length === 0) return;
+    setSelectedEdgeIds((prev) => prev.slice(0, -1));
+    setConfirmReset(false);
+    soundEngine.playUndo();
+    setLiveAnnouncement("Son adım geri alındı.");
+  }, [selectedEdgeIds.length]);
+
+  const handleReset = useCallback(() => {
+    if (selectedEdgeIds.length >= 2 && !confirmReset) {
+      setConfirmReset(true);
+      return;
+    }
+    setSelectedEdgeIds([]);
+    setConfirmReset(false);
+    soundEngine.playUndo();
+    setLiveAnnouncement("Rota sıfırlandı.");
+  }, [selectedEdgeIds.length, confirmReset]);
 
   const handleSubmit = useCallback(() => {
     if (!challenge) return;
-    setScoreResult(scorePlayerRoute(graph, challenge, selectedEdgeIds));
-  }, [graph, challenge, selectedEdgeIds]);
+    if (!atDestination) {
+      soundEngine.playInvalid();
+      setLiveAnnouncement("Henüz hedef durağa ulaşmadınız.");
+      return;
+    }
+    const result = scorePlayerRoute(graph, challenge, selectedEdgeIds);
+    setScoreResult(result);
+    setScreen("results");
+    if (result.valid) {
+      soundEngine.playComplete();
+    } else {
+      soundEngine.playInvalid();
+    }
+  }, [challenge, atDestination, graph, selectedEdgeIds]);
 
   const handleNextChallenge = useCallback(() => {
     setSeedIndex((i) => i + 1);
     setSelectedEdgeIds([]);
     setScoreResult(null);
+    setConfirmReset(false);
+    setReplayCount(null);
+    setScreen("briefing");
+    soundEngine.playStep();
   }, []);
 
+  const handleReplay = useCallback(() => {
+    if (selectedEdgeIds.length === 0) return;
+    setReplayCount(0);
+  }, [selectedEdgeIds.length]);
+
+  useEffect(() => {
+    if (replayCount === null) return;
+    if (replayCount >= selectedEdgeIds.length) {
+      setReplayCount(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      soundEngine.playStep();
+      setReplayCount((c) => (c === null ? null : c + 1));
+    }, 260);
+    return () => window.clearTimeout(timer);
+  }, [replayCount, selectedEdgeIds.length]);
+
+  // Keyboard shortcuts during gameplay
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (screen !== "planning" || showPause || showAbout) return;
+
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
         handleUndo();
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setShowPause((p) => !p);
+        return;
+      }
+      if (e.key >= "1" && e.key <= "9") {
+        const idx = Number(e.key) - 1;
+        const targetEdge = nextEdges[idx];
+        if (targetEdge) {
+          e.preventDefault();
+          handleSelectEdge(targetEdge.id);
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleUndo]);
+  }, [screen, showPause, showAbout, handleUndo, handleSelectEdge, nextEdges]);
 
-  if (!challenge) {
-    return <main className="empty-state">Bu veri paketinde geçerli görev üretilemedi.</main>;
-  }
+  const displayedEdgeIds =
+    replayCount !== null ? selectedEdgeIds.slice(0, replayCount) : selectedEdgeIds;
 
-  const startName = graph.nodes.get(challenge.startStopId)?.stop.name ?? challenge.startStopId;
-  const destName = graph.nodes.get(challenge.destinationStopId)?.stop.name ?? challenge.destinationStopId;
-  const currentName = graph.nodes.get(currentStopId)?.stop.name ?? currentStopId;
+  const startName = challenge
+    ? (graph.nodes.get(challenge.startStopId)?.stop.name ?? challenge.startStopId)
+    : "";
+  const destName = challenge
+    ? (graph.nodes.get(challenge.destinationStopId)?.stop.name ?? challenge.destinationStopId)
+    : "";
+
+  const lastRouteId = useMemo(() => {
+    for (let i = selectedEdges.length - 1; i >= 0; i--) {
+      const e = selectedEdges[i]!;
+      if (e.kind === "route") return e.routeId;
+    }
+    return null;
+  }, [selectedEdges]);
 
   return (
-    <div className="app-shell">
-      <header className="top-bar">
-        <div className="brand">
-          <h1>HATTI BUL: İzmir</h1>
-          <span className="badge">Veri: {graph.datasetVersion}</span>
-        </div>
-        <div className="legend" aria-label="Ulaşım türleri">
-          <span className="legend-item">
-            <span className="swatch swatch-metro" /> [M] Metro
-          </span>
-          <span className="legend-item">
-            <span className="swatch swatch-tram" /> [T] Tramvay
-          </span>
-          <span className="legend-item">
-            <span className="swatch swatch-transfer" /> [A] Yaya Aktarma
-          </span>
-        </div>
-        <div className="top-actions">
-          <button type="button" onClick={() => setShowTutorial((s) => !s)}>
-            {showTutorial ? "Rehberi Gizle" : "Nasıl Oynanır?"}
-          </button>
-          <button type="button" onClick={handleNextChallenge}>
-            Yeni Görev
-          </button>
-        </div>
-      </header>
+    <div className="korfez-shell">
+      <div className="sr-only" aria-live="polite">
+        {liveAnnouncement}
+      </div>
 
-      {showTutorial && (
-        <section className="tutorial-banner" aria-label="İlk görev rehberi">
-          <div>
-            <strong>Nasıl Oynanır?</strong> Başlangıç durağından hedef durağa kadar geçerli
-            bağlantıları sırayla seçin (haritadaki sarı sonraki duraklara tıklayabilir veya soldaki
-            listeden klavyeyle seçebilirsiniz). Hata yaparsanız <strong>Geri Al</strong> (Ctrl+Z)
-            veya <strong>Sıfırla</strong> kullanın, hedefe ulaşınca <strong>Rotayı Gönder</strong>{" "}
-            düğmesine basın.
+      {/* Full-bleed MapLibre KÖRFEZ board */}
+      <div className="map-stage">
+        <TransitMap
+          graph={graph}
+          screen={screen}
+          startStopId={challenge?.startStopId ?? ""}
+          destinationStopId={challenge?.destinationStopId ?? ""}
+          currentStopId={currentStopId}
+          selectedEdgeIds={displayedEdgeIds}
+          baselineEdgeIds={screen === "results" ? (baselinePath?.edges.map((e) => e.id) ?? []) : []}
+          nextEdges={screen === "planning" ? nextEdges : []}
+          hoveredStopId={hoveredStopId}
+          visibleModes={visibleModes}
+          onHoverStop={setHoveredStopId}
+          onSelectEdge={handleSelectEdge}
+        />
+
+        {/* Floating Mode Filters (top-right during play) */}
+        {screen !== "home" && (
+          <div className="map-filters" role="group" aria-label="Ulaşım türü filtreleri">
+            {(["metro", "tram"] as const).map((mode) => {
+              const active = visibleModes.has(mode);
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  className={`filter-btn ${active ? "is-on" : "is-off"}`}
+                  aria-pressed={active}
+                  onClick={() => toggleModeFilter(mode)}
+                >
+                  <ModeTag mode={mode} />
+                  <span>{mode === "metro" ? "Metro" : "Tramvay"}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              className="filter-btn"
+              onClick={toggleMute}
+              aria-label={muted ? "Sesi aç" : "Sesi kapat"}
+            >
+              {muted ? "Ses Kapalı" : "Ses Açık"}
+            </button>
           </div>
-          <button type="button" onClick={() => setShowTutorial(false)}>
-            Anladım
-          </button>
-        </section>
+        )}
+
+        {/* Credits (bottom-left/right) */}
+        <div className="map-credits">
+          Veri: {graph.datasetVersion} · Bağımsız prototip
+        </div>
+      </div>
+
+      {/* HOME: Stacked geometric wordmark and menu directly over the plum gulf */}
+      {screen === "home" && (
+        <aside className="home-gulf-menu" aria-label="Ana menü">
+          <div className="wordmark-block">
+            <div className="wordmark-track" aria-hidden="true" />
+            <h1 className="wordmark">
+              HATTI BUL
+              <span>İZMİR</span>
+            </h1>
+            <p className="wordmark-sub">
+              Körfez çevresinde gerçek hatlar, aktarmalar ve rota bulmacaları.
+            </p>
+          </div>
+
+          <nav className="menu-list">
+            <button
+              type="button"
+              className="btn-primary chamfer"
+              onClick={() => startMode("daily")}
+            >
+              <span>Günün Görevi</span>
+              <span className="menu-hint">Tohumlu günlük bulmaca</span>
+            </button>
+            <button
+              type="button"
+              className="btn-gulf chamfer"
+              onClick={() => startMode("free_journey")}
+            >
+              <span>Serbest Yolculuk</span>
+              <span className="menu-hint">Kısıtsız keşif rotaları</span>
+            </button>
+            <button
+              type="button"
+              className="btn-gulf chamfer"
+              onClick={() => startMode("scenario")}
+            >
+              <span>Senaryo Görevi</span>
+              <span className="menu-hint">En fazla 1 aktarma</span>
+            </button>
+          </nav>
+
+          <div className="menu-footer">
+            <button type="button" className="btn-link-gulf" onClick={() => setShowAbout(true)}>
+              Hakkında ve Veri
+            </button>
+            <button type="button" className="btn-link-gulf" onClick={toggleMute}>
+              {muted ? "Ses: Kapalı" : "Ses: Açık"}
+            </button>
+          </div>
+        </aside>
       )}
 
-      <div className="workspace">
-        <aside className="sidebar">
-          <section className="card">
-            <h2>Görev Özeti</h2>
-            <p>
-              <strong>Başlangıç:</strong> {startName}
-            </p>
-            <p>
-              <strong>Hedef:</strong> {destName}
-            </p>
-            <p className="meta">
-              Tohum: <code>{challenge.seed}</code> · Referans maliyet:{" "}
-              {challenge.baseline.totalCost} sn (tahmini) · Referans aktarma:{" "}
-              {challenge.baseline.transferCount}
-            </p>
-          </section>
+      {/* LEFT 372px PANEL: Briefing / Planning / Results */}
+      {screen !== "home" && challenge && (
+        <aside className="play-panel" aria-label="Görev paneli">
+          <header className="panel-brand">
+            <div className="panel-brand-left">
+              <button
+                type="button"
+                className="btn-icon-gulf"
+                onClick={() => (screen === "planning" ? setShowPause(true) : setScreen("home"))}
+                aria-label="Menü"
+              >
+                ≡
+              </button>
+              <span className="panel-mode-label">{MODE_LABELS[challengeMode]}</span>
+            </div>
+            <span className="panel-seed">{challenge.seed}</span>
+          </header>
 
-          <section className="card">
-            <h2>Sonraki Durak Seç ({currentName})</h2>
-            {nextEdges.length === 0 ? (
-              <p className="meta">Bu duraktan çıkan bağlantı yok.</p>
-            ) : (
-              <ul className="edge-list">
-                {nextEdges.map((edge) => {
-                  const targetName = graph.nodes.get(edge.to)?.stop.name ?? edge.to;
-                  const tag =
-                    edge.kind === "transfer"
-                      ? "[Aktarma]"
-                      : edge.mode === "metro"
-                        ? "[Metro M1]"
-                        : "[Tramvay T2]";
-                  return (
-                    <li key={edge.id}>
-                      <button
-                        type="button"
-                        className="edge-btn"
-                        onClick={() => handleSelectEdge(edge.id)}
+          {/* BRIEFING */}
+          {screen === "briefing" && (
+            <div className="panel-body">
+              <div className="task-block">
+                <span className="kicker">Görev</span>
+                <h2 className="task-title">
+                  {startName} → {destName}
+                </h2>
+              </div>
+
+              <div className="rule-list">
+                <div className="rule-row">
+                  <span>Başlangıç</span>
+                  <strong>{startName}</strong>
+                </div>
+                <div className="rule-row">
+                  <span>Hedef</span>
+                  <strong>{destName}</strong>
+                </div>
+                {maxTransfers !== undefined && (
+                  <div className="rule-row">
+                    <span>Aktarma sınırı</span>
+                    <strong>En fazla {maxTransfers}</strong>
+                  </div>
+                )}
+                <div className="rule-row">
+                  <span>Referans maliyet</span>
+                  <strong>~{challenge.baseline.totalCost} sn (tahmini)</strong>
+                </div>
+              </div>
+
+              <div className="panel-actions-stack">
+                <button
+                  type="button"
+                  className="btn-ink chamfer"
+                  onClick={() => {
+                    soundEngine.playStep();
+                    setScreen("planning");
+                  }}
+                >
+                  Başla
+                </button>
+                <button type="button" className="btn-outline" onClick={() => setScreen("home")}>
+                  Ana Menüye Dön
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* PLANNING (GAMEPLAY) */}
+          {screen === "planning" && (
+            <div className="panel-body planning-body">
+              <div className="task-block compact">
+                <div className="task-inline">
+                  <strong>{startName}</strong> → <strong>{destName}</strong>
+                </div>
+                <div className="metrics-strip">
+                  <span>~{currentCost} sn</span>
+                  <span className={transfersBroken ? "status-fail" : ""}>
+                    Aktarma: {currentTransfers}
+                    {maxTransfers !== undefined ? ` / ${maxTransfers}` : ""}
+                  </span>
+                </div>
+                {transfersBroken && (
+                  <p className="rule-error">
+                    Aktarma sınırı aşıldı. Son adımı geri alın.
+                  </p>
+                )}
+              </div>
+
+              {!tutorialDismissed && selectedEdgeIds.length < 2 && (
+                <div className="tutorial-strip">
+                  <span>
+                    {selectedEdgeIds.length === 0
+                      ? "1. adım: Haritadaki sarı durağa tıklayın veya 1–9 tuşlarını kullanın."
+                      : "Harika! Hedefe kadar devam edin; hata olursa Ctrl+Z ile geri alın."}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-tiny"
+                    onClick={() => setTutorialDismissed(true)}
+                  >
+                    Kapat
+                  </button>
+                </div>
+              )}
+
+              {/* Straightened yellow player route */}
+              <section className="route-track-section" aria-label="Rotan">
+                <h3 className="section-label">Rotan ({selectedEdgeIds.length} adım)</h3>
+                <ol className="route-track">
+                  <li className="route-node is-start">
+                    <span className="track-dot" />
+                    <span>{startName}</span>
+                  </li>
+                  {selectedEdges.map((edge, idx) => {
+                    const name = graph.nodes.get(edge.to)?.stop.name ?? edge.to;
+                    const isCurrent = idx === selectedEdges.length - 1;
+                    return (
+                      <li
+                        key={`${edge.id}-${idx}`}
+                        className={`route-node ${edge.kind === "transfer" ? "is-transfer" : ""} ${isCurrent ? "is-current" : ""}`}
                       >
+                        <span className="track-dot" />
                         <span>
-                          {tag} → {targetName}
+                          {name} {isCurrent ? <em>(buradasın)</em> : null}
                         </span>
-                        <span className="meta">~{edge.cost.value} sn</span>
-                      </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+
+              {/* Next stops */}
+              <section className="next-stops-section" aria-label="Sıradaki durak">
+                <h3 className="section-label">Sıradaki durak</h3>
+                {nextEdges.length === 0 ? (
+                  <p className="muted-note">Bu duraktan çıkan bağlantı yok.</p>
+                ) : (
+                  <ul className="next-list">
+                    {nextEdges.map((edge, idx) => {
+                      const targetName = graph.nodes.get(edge.to)?.stop.name ?? edge.to;
+                      const willTransfer =
+                        edge.kind === "route" &&
+                        lastRouteId !== null &&
+                        edge.routeId !== lastRouteId;
+                      return (
+                        <li key={edge.id}>
+                          <button
+                            type="button"
+                            className={`next-row ${hoveredStopId === edge.to ? "is-hovered" : ""}`}
+                            onMouseEnter={() => setHoveredStopId(edge.to)}
+                            onMouseLeave={() => setHoveredStopId(null)}
+                            onFocus={() => setHoveredStopId(edge.to)}
+                            onBlur={() => setHoveredStopId(null)}
+                            onClick={() => handleSelectEdge(edge.id)}
+                          >
+                            <span className="key-badge">{idx < 9 ? idx + 1 : "·"}</span>
+                            <ModeTag
+                              mode={edge.kind === "route" ? edge.mode : undefined}
+                              isTransfer={edge.kind === "transfer"}
+                            />
+                            <span className="next-name">
+                              {targetName}
+                              {(edge.kind === "transfer" || willTransfer) && (
+                                <span className="transfer-note">aktarma</span>
+                              )}
+                            </span>
+                            <span className="next-cost">~{edge.cost.value}s</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+
+              {/* Actions */}
+              <div className="panel-footer-actions">
+                <div className="action-row">
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={handleUndo}
+                    disabled={selectedEdgeIds.length === 0}
+                  >
+                    Geri al
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={handleReset}
+                    disabled={selectedEdgeIds.length === 0}
+                  >
+                    {confirmReset ? "Emin misin?" : "Sıfırla"}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className={`btn-ink chamfer ${!atDestination ? "is-disabled-look" : ""}`}
+                  aria-disabled={!atDestination}
+                  onClick={handleSubmit}
+                >
+                  Rotayı bitir
+                </button>
+                {!atDestination && (
+                  <p className="submit-hint">Bitirmek için {destName} durağına ulaşın.</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* RESULTS */}
+          {screen === "results" && scoreResult && (
+            <div className="panel-body">
+              <div className="result-header">
+                <span className="kicker">
+                  {scoreResult.valid ? "Görev tamamlandı" : "Geçersiz rota"}
+                </span>
+                <div className="score-big">{scoreResult.totalScore}</div>
+                <p className="muted-note">
+                  Referans rota haritada kesikli çizgiyle gösteriliyor (~
+                  {challenge.baseline.totalCost} sn, {challenge.baseline.transferCount} aktarma).
+                </p>
+              </div>
+
+              <ul className="breakdown">
+                {scoreResult.breakdown.map((item) => {
+                  const tr = BREAKDOWN_TR[item.code];
+                  return (
+                    <li key={item.code} className="breakdown-row">
+                      <div>
+                        <strong>{tr?.label ?? item.label}</strong>
+                        <div className="muted-note">{tr?.explanation ?? item.explanation}</div>
+                      </div>
+                      <span className={`pts ${item.points < 0 ? "status-fail" : "status-ok"}`}>
+                        {item.points >= 0 ? `+${item.points}` : item.points}
+                      </span>
                     </li>
                   );
                 })}
               </ul>
-            )}
-          </section>
 
-          <section className="card">
-            <h2>Seçilen Rota ({selectedEdgeIds.length} adım)</h2>
-            <div className="controls">
-              <button type="button" onClick={handleUndo} disabled={selectedEdgeIds.length === 0}>
-                Geri Al
+              <div className="panel-actions-stack">
+                <button type="button" className="btn-outline" onClick={handleReplay}>
+                  Rotayı Tekrar İzle
+                </button>
+                <button type="button" className="btn-ink chamfer" onClick={handleNextChallenge}>
+                  Yeni Görev
+                </button>
+                <button type="button" className="btn-outline" onClick={() => setScreen("home")}>
+                  Ana Menü
+                </button>
+              </div>
+            </div>
+          )}
+        </aside>
+      )}
+
+      {/* PAUSE OVERLAY */}
+      {showPause && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Duraklatıldı">
+          <div className="modal-panel">
+            <h2>Duraklatıldı</h2>
+            <div className="panel-actions-stack">
+              <button type="button" className="btn-ink chamfer" onClick={() => setShowPause(false)}>
+                Devam Et
               </button>
-              <button type="button" onClick={handleReset} disabled={selectedEdgeIds.length === 0}>
-                Sıfırla
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => {
+                  setShowPause(false);
+                  setShowAbout(true);
+                }}
+              >
+                Hakkında ve Veri
               </button>
-              <button type="button" className="primary" onClick={handleSubmit}>
-                Rotayı Gönder
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => {
+                  setShowPause(false);
+                  setScreen("home");
+                }}
+              >
+                Ana Menüye Çık
               </button>
             </div>
-          </section>
+          </div>
+        </div>
+      )}
 
-          {scoreResult && (
-            <section className={`card ${scoreResult.valid ? "result-ok" : "result-err"}`}>
-              <h2>{scoreResult.valid ? `Puan: ${scoreResult.totalScore}` : "Geçersiz Rota"}</h2>
-              <ul className="breakdown-list">
-                {scoreResult.breakdown.map((item) => (
-                  <li key={item.code}>
-                    <strong>{item.label}:</strong> {item.points >= 0 ? `+${item.points}` : item.points}{" "}
-                    — <span className="meta">{item.explanation}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <footer className="disclaimer">
-            Bağımsız açık kaynak prototiptir; İzmir Büyükşehir Belediyesi, ESHOT, İzmir Metro veya
-            Tram İzmir&apos;in resmî uygulaması değildir. Süreler tahmini oyun maliyetidir.
-          </footer>
-        </aside>
-
-        <main className="map-pane">
-          <TransitMap
-            graph={graph}
-            startStopId={challenge.startStopId}
-            destinationStopId={challenge.destinationStopId}
-            currentStopId={currentStopId}
-            selectedEdgeIds={selectedEdgeIds}
-            nextEdges={nextEdges}
-            onSelectEdge={handleSelectEdge}
-          />
-        </main>
-      </div>
+      {/* ABOUT & DATA OVERLAY */}
+      {showAbout && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Hakkında ve Veri">
+          <div className="modal-panel">
+            <h2>Hakkında ve Veri</h2>
+            <p>
+              <strong>HATTI BUL: İzmir</strong>, İzmir toplu taşıma ağını rota bulmacasına dönüştüren
+              bağımsız bir açık kaynak prototiptir.
+            </p>
+            <p>
+              İzmir Büyükşehir Belediyesi, ESHOT, İzmir Metro A.Ş., Tram İzmir, İZBAN veya
+              İZDENİZ&apos;in resmî uygulaması değildir.
+            </p>
+            <p className="muted-note">
+              Veri paketi: {graph.datasetVersion} · Süreler tahmini oyun maliyetidir; canlı sefer
+              veya navigasyon verisi değildir.
+            </p>
+            <button type="button" className="btn-ink chamfer" onClick={() => setShowAbout(false)}>
+              Kapat
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
