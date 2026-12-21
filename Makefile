@@ -1,0 +1,51 @@
+.PHONY: help install install-web typecheck lint test test-watch build web-dev web-build web-typecheck check clean
+
+help:
+	@echo "HATTI BUL: Izmir — Make targets"
+	@echo "  make install       Install root dependencies"
+	@echo "  make install-web   Install apps/web dependencies"
+	@echo "  make typecheck     Run root TypeScript typecheck"
+	@echo "  make lint          Run ESLint on src and tests"
+	@echo "  make test          Run Vitest test suite"
+	@echo "  make test-watch    Run Vitest in watch mode"
+	@echo "  make build         Build root TypeScript output"
+	@echo "  make web-dev       Start apps/web Vite dev server"
+	@echo "  make web-typecheck Run apps/web TypeScript typecheck"
+	@echo "  make web-build     Build apps/web production bundle"
+	@echo "  make check         Run full verification (root + web)"
+	@echo "  make clean         Remove build outputs (dist, apps/web/dist)"
+
+install:
+	npm ci
+
+install-web:
+	cd apps/web && npm ci
+
+typecheck:
+	npm run typecheck
+
+lint:
+	npm run lint
+
+test:
+	npm test
+
+test-watch:
+	npm run test:watch
+
+build:
+	npm run build
+
+web-dev:
+	cd apps/web && npm run dev
+
+web-typecheck:
+	cd apps/web && npm run typecheck
+
+web-build:
+	cd apps/web && npm run build
+
+check: typecheck lint test build web-typecheck web-build
+
+clean:
+	rm -rf dist apps/web/dist
