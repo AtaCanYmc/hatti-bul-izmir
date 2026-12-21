@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  generateSeededChallenge,
+  generatePuzzle,
   scorePlayerRoute,
   type ChallengeMode,
+  type DifficultyTier,
   type ScoreResult,
 } from "../../../src/challenges/index.js";
 import { buildTransportGraph } from "../../../src/graph/index.js";
@@ -24,6 +25,12 @@ const MODE_LABELS: Record<ChallengeMode, string> = {
   daily: "Günün Görevi",
   free_journey: "Serbest Yolculuk",
   scenario: "Senaryo Görevi",
+};
+
+const DIFFICULTY_TR: Record<DifficultyTier, string> = {
+  easy: "Kolay (tahmini)",
+  medium: "Orta (tahmini)",
+  hard: "Zor (tahmini)",
 };
 
 function formatBreakdownTr(code: string, points: number, fallbackLabel: string, fallbackExp: string) {
@@ -136,16 +143,18 @@ export function App() {
   const seedList = SEEDS_BY_MODE[challengeMode];
   const seed = seedList[seedIndex % seedList.length]!;
 
-  const challenge = useMemo(
+  const puzzleOutcome = useMemo(
     () =>
-      generateSeededChallenge(graph, {
+      generatePuzzle(graph, {
         seed,
         mode: challengeMode,
+        templateId: challengeMode === "scenario" ? "multimodal_tradeoff" : undefined,
         minEdges: 2,
-        maxTransfers: challengeMode === "scenario" ? 1 : undefined,
       }),
     [graph, seed, challengeMode],
   );
+  const puzzle = puzzleOutcome.puzzle;
+  const challenge = puzzle?.challenge ?? null;
 
   const baselinePath = useMemo(() => {
     if (!challenge) return null;
@@ -485,6 +494,18 @@ export function App() {
                   <span>Hedef</span>
                   <strong>{destName}</strong>
                 </div>
+                {puzzle && (
+                  <div className="rule-row">
+                    <span>Zorluk</span>
+                    <strong>{DIFFICULTY_TR[puzzle.difficulty]}</strong>
+                  </div>
+                )}
+                {puzzle?.simulatedDisruption && (
+                  <div className="rule-row">
+                    <span>Simüle kesinti</span>
+                    <strong>Oyun içi kurgu (gerçek değil)</strong>
+                  </div>
+                )}
                 {maxTransfers !== undefined && (
                   <div className="rule-row">
                     <span>Aktarma sınırı</span>

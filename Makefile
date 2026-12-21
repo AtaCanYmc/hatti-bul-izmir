@@ -1,4 +1,4 @@
-.PHONY: help install install-web typecheck lint test test-watch build dataset-build web-dev web-build web-typecheck check clean
+.PHONY: help install install-web typecheck lint test test-watch build dataset-build benchmark web-dev web-build web-typecheck check clean
 
 help:
 	@echo "HATTI BUL: Izmir — Make targets"
@@ -39,6 +39,9 @@ build:
 
 dataset-build: build
 	node dist/pipeline/cli.js
+
+benchmark: build
+	node dist/challenges/benchmarkCli.js 1000
 
 web-dev:
 	cd apps/web && npm run dev
