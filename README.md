@@ -52,15 +52,7 @@
 
 Çekirdek ulaşım şeması, graf inşası, rota motoru ve bulmaca üreticisi React ve MapLibre bağımlılıklarından tamamen izoledir. Oyun döngüsü canlı API çağrısı yapmaz; sürüm ve SHA-256 doğrulamalı çevrimdışı veri paketini tüketir.
 
-```mermaid
-flowchart LR
-    A["data/sources/izmir/"] --> B["src/adapters/ (5 mod)"]
-    B --> C["src/pipeline/ + data/transfers/"]
-    C --> D["data/generated/izmir-dataset-bundle.json"]
-    D --> E["src/graph/ + src/routing/"]
-    E --> F["src/challenges/ (Kısıtlı Çözücü + Puanlama)"]
-    F --> G["apps/web/ (React + MapLibre KÖRFEZ)"]
-```
+![İzmir veri ve uygulama hattı: kaynak anlık görüntüsünden sürümlü veri paketine, oradan graf yönlendirmesi, bulmaca motoru ve React + MapLibre arayüzüne](docs/diagrams/pipeline.svg)
 
 ## Hızlı Başlangıç
 

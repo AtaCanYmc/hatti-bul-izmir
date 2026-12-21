@@ -145,6 +145,6 @@ Nothing moves without a player action, and next stops do not pulse. With `prefer
 node design/build.mjs
 ```
 
-This needs Node 20 or later and no packages. It reads `tokens.css` and `data/izmir-frame.json`, checks contrast, and rewrites `logo/`, `capsule/`, `directions.html` and `reference/main-screen.html`. PNG files in `export/` are browser screenshots and must be taken again by hand.
+This needs Node 20 or later and no packages. It reads `tokens.css` and `data/izmir-frame.json`, checks contrast, and rewrites `logo/`, `capsule/`, `directions.html` and `reference/main-screen.html`. It also writes the HTML sources for the documentation diagrams under `design/diagrams/` and their standalone SVGs under `docs/diagrams/`; see [`docs/diagrams/README.md`](diagrams/README.md). PNG files in `export/` are browser screenshots and must be taken again by hand.
 
 `izmir-frame.json` is artwork geometry and is not a gameplay dataset. Stations and bus stops come from [izmir-open-data-js](https://github.com/AtaCanYmc/izmir-open-data-js) 2.4.0; the coastline is © OpenStreetMap contributors, ODbL. Lines drawn between stations, transfers and the two bus routes are illustrative and unverified.

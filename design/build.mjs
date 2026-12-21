@@ -3,6 +3,7 @@ import fs from "node:fs";
 import * as L from "./lib.mjs";
 import { directions } from "./directions.mjs";
 import { mainScreen } from "./main-screen.mjs";
+import { buildDiagrams } from "./diagrams/build.mjs";
 
 const t = L.token;
 const write = (file, text) => fs.writeFileSync(new URL(file, import.meta.url), text);
@@ -68,4 +69,5 @@ write("capsule/library-logo-1280x720.svg", L.svg(1280, 720, put(st.svg, (1280 - 
 
 write("directions.html", directions({ stacked, put }));
 write("reference/main-screen.html", mainScreen({ route }));
+buildDiagrams();
 console.log("Built. All contrast rules pass.");
