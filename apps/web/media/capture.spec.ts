@@ -112,7 +112,7 @@ test("social artwork and icons", async ({ page }) => {
   const shot = readFileSync(join(DOCS, "planning-desktop.jpg")).toString("base64");
   const tokens = readFileSync(join(ROOT, "design/tokens.css"), "utf8");
 
-  const card = (w: number, h: number) => `<!doctype html><html><head><style>${tokens}
+  const card = (w: number, h: number) => `<!doctype html><html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=block"><style>${tokens}
     html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden;background:var(--gulf);font-family:var(--font),sans-serif;color:var(--lime)}
     .wrap{display:grid;grid-template-columns:${Math.round(w * 0.42)}px 1fr;height:100%}
     .copy{padding:${Math.round(h * 0.11)}px 0 0 ${Math.round(w * 0.05)}px;display:flex;flex-direction:column;gap:28px}
@@ -131,6 +131,7 @@ test("social artwork and icons", async ({ page }) => {
   ] as const) {
     await page.setViewportSize({ width: w, height: h });
     await page.setContent(card(w, h), { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: file });
   }
 
