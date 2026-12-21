@@ -17,6 +17,15 @@ export type PuzzleTemplateId =
 
 export type DifficultyTier = "easy" | "medium" | "hard";
 
+export type RejectionReason =
+  | "no_solution"
+  | "length_out_of_bounds"
+  | "not_multimodal"
+  | "no_alternative_route"
+  | "no_removable_stop"
+  | "difficulty_mismatch"
+  | "constrained_unsolvable";
+
 export interface PuzzleQualityMetrics {
   decisionPoints: number;
   alternativeRouteCount: number;
@@ -29,6 +38,7 @@ export interface PuzzleQualityMetrics {
 export interface GeneratedPuzzle {
   challenge: Challenge;
   templateId: PuzzleTemplateId;
+  requestedDifficulty?: DifficultyTier;
   difficulty: DifficultyTier;
   difficultyBasis: "heuristic";
   simulatedDisruption: boolean;
@@ -42,6 +52,7 @@ export interface GeneratePuzzleOptions {
   seed: string;
   mode?: ChallengeMode;
   templateId?: PuzzleTemplateId;
+  requestedDifficulty?: DifficultyTier;
   allowedModes?: readonly TransitMode[];
   minEdges?: number;
   maxEdges?: number;
@@ -52,15 +63,19 @@ export interface GeneratePuzzleOutcome {
   ok: boolean;
   puzzle: GeneratedPuzzle | null;
   failureReason?: string;
+  rejections: Partial<Record<RejectionReason, number>>;
 }
 
 export interface BenchmarkReport {
+  prefix: string;
   seedCount: number;
   succeeded: number;
   failed: number;
   solvabilityRate: number;
   fallbackCount: number;
   fallbackRate: number;
+  fallbackByTemplate: Record<PuzzleTemplateId, number>;
+  rejectionsByReason: Partial<Record<RejectionReason, number>>;
   uniqueSignatures: number;
   trivialCount: number;
   avgAttempts: number;
@@ -120,16 +135,46 @@ function classifyDifficulty(
   hasWaypoint: boolean,
   hasDisruption: boolean,
 ): DifficultyTier {
-  const complexityPoints =
+  // Calibrated heuristic: balances decision depth, transfers, mode diversity, and active constraints
+  const score =
     quality.transferComplexity * 2 +
-    (quality.modeCount >= 2 ? 2 : 0) +
-    (quality.decisionPoints >= 4 ? 1 : 0) +
-    (hasWaypoint ? 2 : 0) +
-    (hasDisruption ? 2 : 0);
+    (quality.modeCount >= 2 ? 1.5 : 0) +
+    (quality.decisionPoints >= 5 ? 1 : 0) +
+    (hasWaypoint ? 1.5 : 0) +
+    (hasDisruption ? 2.5 : 0);
 
-  if (complexityPoints >= 5) return "hard";
-  if (complexityPoints >= 2) return "medium";
+  if (score >= 5.5) return "hard";
+  if (score >= 2.5) return "medium";
   return "easy";
+}
+
+function findHubAdjacentStops(graph: TransportGraph, maxHops = 5): Set<string> {
+  const hubs = new Set<string>();
+  for (const edge of graph.edges) {
+    if (edge.kind === "transfer") {
+      hubs.add(edge.from);
+      hubs.add(edge.to);
+    }
+  }
+  const dist = new Map<string, number>();
+  const queue: string[] = [];
+  for (const h of hubs) {
+    dist.set(h, 0);
+    queue.push(h);
+  }
+  for (let head = 0; head < queue.length; head++) {
+    const cur = queue[head]!;
+    const d = dist.get(cur)!;
+    if (d >= maxHops) continue;
+    for (const edge of graph.incoming.get(cur) ?? []) {
+      if (edge.kind === "transfer" && edge.verificationStatus === "unverified_manual") continue;
+      if (!dist.has(edge.from)) {
+        dist.set(edge.from, d + 1);
+        queue.push(edge.from);
+      }
+    }
+  }
+  return new Set(dist.keys());
 }
 
 function findBoundedReachableTargets(
@@ -165,8 +210,9 @@ function findBoundedReachableTargets(
 }
 
 /**
- * Deterministic, bounded, constraint-aware puzzle generator with quality scoring,
- * heuristic difficulty tiers, and explicit fallback/failure reporting.
+ * Topology-aware, deterministic, bounded puzzle generator (v2.0.0).
+ * Uses hub-connected candidate pools for multimodal & disruption templates to minimize fallback
+ * without weakening any constraint or validation rule.
  */
 export function generatePuzzle(
   graph: TransportGraph,
@@ -176,6 +222,11 @@ export function generatePuzzle(
   const minEdges = options.minEdges ?? 2;
   const maxEdges = options.maxEdges ?? 14;
   const maxAttempts = options.maxAttempts ?? 40;
+  const rejections: Partial<Record<RejectionReason, number>> = {};
+
+  const recordRejection = (reason: RejectionReason) => {
+    rejections[reason] = (rejections[reason] ?? 0) + 1;
+  };
 
   const templates: readonly PuzzleTemplateId[] = [
     "direct_commute",
@@ -183,13 +234,19 @@ export function generatePuzzle(
     "waypoint_detour",
     "simulated_disruption",
   ];
-  const compositeSeed = `${graph.datasetVersion}|${RULESET_VERSION}|${CHALLENGE_GENERATOR_VERSION}|${mode}|${options.templateId ?? "auto"}|${options.seed}`;
+  const compositeSeed = `${graph.datasetVersion}|${RULESET_VERSION}|${CHALLENGE_GENERATOR_VERSION}|${mode}|${options.templateId ?? "auto"}|${options.requestedDifficulty ?? "auto"}|${options.seed}`;
   const rng = createSeededRng(compositeSeed);
 
   const templateId =
-    options.templateId ?? templates[Math.floor(rng() * templates.length)]!;
+    options.templateId ??
+    (options.requestedDifficulty === "easy"
+      ? "direct_commute"
+      : options.requestedDifficulty === "hard"
+        ? rng() < 0.5
+          ? "simulated_disruption"
+          : "waypoint_detour"
+        : templates[Math.floor(rng() * templates.length)]!);
 
-  // Exclude isolated/sink-only stops up front
   const eligibleStarts = Array.from(graph.nodes.keys())
     .filter((id) => (graph.outgoing.get(id)?.length ?? 0) > 0)
     .sort((a, b) => a.localeCompare(b));
@@ -199,18 +256,28 @@ export function generatePuzzle(
       ok: false,
       puzzle: null,
       failureReason: "Graph has fewer than 2 navigable stops",
+      rejections,
     };
   }
 
-  const shuffledStarts = seededShuffle(eligibleStarts, rng);
+  const hubNearStops = findHubAdjacentStops(graph, 6);
+  const hubStarts = eligibleStarts.filter((id) => hubNearStops.has(id));
+
   let attempts = 0;
 
   const tryBuild = (
     activeTemplate: PuzzleTemplateId,
     fallbackUsed: boolean,
+    enforceDifficulty: boolean,
   ): GeneratedPuzzle | null => {
+    const needsHubTopology =
+      activeTemplate === "multimodal_tradeoff" || activeTemplate === "simulated_disruption";
+    const startPool = needsHubTopology && hubStarts.length >= 2 ? hubStarts : eligibleStarts;
+    const shuffledStarts = seededShuffle(startPool, rng);
+
     for (const startStopId of shuffledStarts) {
       if (attempts >= maxAttempts) break;
+      const startMode = graph.nodes.get(startStopId)?.stop.mode;
       const reachable = findBoundedReachableTargets(
         graph,
         startStopId,
@@ -220,8 +287,21 @@ export function generatePuzzle(
       );
       if (reachable.length === 0) continue;
 
-      const targets = seededShuffle(reachable, rng);
-      for (const destinationStopId of targets) {
+      // For multimodal & disruption templates, prioritize cross-mode or hub-connected targets
+      const prioritizedTargets = needsHubTopology
+        ? [
+            ...seededShuffle(
+              reachable.filter((id) => graph.nodes.get(id)?.stop.mode !== startMode),
+              rng,
+            ),
+            ...seededShuffle(
+              reachable.filter((id) => graph.nodes.get(id)?.stop.mode === startMode),
+              rng,
+            ),
+          ]
+        : seededShuffle(reachable, rng);
+
+      for (const destinationStopId of prioritizedTargets) {
         if (attempts >= maxAttempts) break;
         attempts += 1;
 
@@ -236,8 +316,14 @@ export function generatePuzzle(
         );
 
         const baseBest = baseSearch.solutions[0];
-        if (!baseBest) continue;
-        if (baseBest.edges.length < minEdges || baseBest.edges.length > maxEdges) continue;
+        if (!baseBest) {
+          recordRejection("no_solution");
+          continue;
+        }
+        if (baseBest.edges.length < minEdges || baseBest.edges.length > maxEdges) {
+          recordRejection("length_out_of_bounds");
+          continue;
+        }
 
         let maxTransfers: number | undefined;
         let requiredStopIds: string[] | undefined;
@@ -248,22 +334,37 @@ export function generatePuzzle(
           maxTransfers = Math.max(1, baseBest.transferCount);
         } else if (activeTemplate === "multimodal_tradeoff") {
           if (baseBest.usedModes.length < 2 && baseBest.transferCount < 1) {
+            recordRejection("not_multimodal");
             continue;
           }
           maxTransfers = baseBest.transferCount + 1;
         } else if (activeTemplate === "waypoint_detour") {
-          if (baseBest.stopIds.length < 3) continue;
+          if (baseBest.stopIds.length < 3) {
+            recordRejection("length_out_of_bounds");
+            continue;
+          }
           const midStop = baseBest.stopIds[Math.floor(baseBest.stopIds.length / 2)]!;
           requiredStopIds = [midStop];
         } else if (activeTemplate === "simulated_disruption") {
-          // Pick an intermediate stop from an alternative or non-critical branch if possible
-          if (baseSearch.solutions.length < 2) continue;
-          const alt = baseSearch.solutions[1]!;
-          const altSet = new Set(alt.stopIds);
-          const removable = baseBest.stopIds.find(
-            (id) => id !== startStopId && id !== destinationStopId && !altSet.has(id),
-          );
-          if (!removable) continue;
+          if (baseSearch.solutions.length < 2) {
+            recordRejection("no_alternative_route");
+            continue;
+          }
+          let removable: string | undefined;
+          for (let s = 1; s < baseSearch.solutions.length; s++) {
+            const altSet = new Set(baseSearch.solutions[s]!.stopIds);
+            const candidate = baseBest.stopIds.find(
+              (id) => id !== startStopId && id !== destinationStopId && !altSet.has(id),
+            );
+            if (candidate) {
+              removable = candidate;
+              break;
+            }
+          }
+          if (!removable) {
+            recordRejection("no_removable_stop");
+            continue;
+          }
           forbiddenStopIds = [removable];
           simulatedDisruption = true;
         }
@@ -282,7 +383,10 @@ export function generatePuzzle(
         );
 
         const best = constrained.solutions[0];
-        if (!best) continue;
+        if (!best) {
+          recordRejection("constrained_unsolvable");
+          continue;
+        }
 
         const quality = evaluateQuality(
           graph,
@@ -295,6 +399,15 @@ export function generatePuzzle(
           Boolean(requiredStopIds?.length),
           simulatedDisruption,
         );
+
+        if (
+          enforceDifficulty &&
+          options.requestedDifficulty &&
+          difficulty !== options.requestedDifficulty
+        ) {
+          recordRejection("difficulty_mismatch");
+          continue;
+        }
 
         const challenge: Challenge = {
           id: `puzzle:${mode}:${activeTemplate}:${graph.datasetVersion}:${options.seed}`,
@@ -322,6 +435,7 @@ export function generatePuzzle(
         return {
           challenge,
           templateId: activeTemplate,
+          ...(options.requestedDifficulty ? { requestedDifficulty: options.requestedDifficulty } : {}),
           difficulty,
           difficultyBasis: "heuristic",
           simulatedDisruption,
@@ -335,24 +449,23 @@ export function generatePuzzle(
     return null;
   };
 
-  const primary = tryBuild(templateId, false);
+  const primary = tryBuild(templateId, false, Boolean(options.requestedDifficulty));
   if (primary) {
-    return { ok: true, puzzle: primary };
+    return { ok: true, puzzle: primary, rejections };
   }
 
-  // Deterministic fallback to direct_commute if strict template exhausted attempts
-  if (templateId !== "direct_commute") {
-    attempts = 0;
-    const fallback = tryBuild("direct_commute", true);
-    if (fallback) {
-      return { ok: true, puzzle: fallback };
-    }
+  // Deterministic fallback to direct_commute if strict template/difficulty exhausted attempts
+  attempts = 0;
+  const fallback = tryBuild("direct_commute", true, false);
+  if (fallback) {
+    return { ok: true, puzzle: fallback, rejections };
   }
 
   return {
     ok: false,
     puzzle: null,
     failureReason: `No solvable puzzle found within ${maxAttempts} attempts (template: ${templateId})`,
+    rejections,
   };
 }
 
@@ -363,7 +476,7 @@ function percentile(sorted: readonly number[], p: number): number {
 }
 
 /**
- * Offline statistical benchmark across N deterministic seeds.
+ * Offline statistical benchmark across N deterministic seeds with fallback & rejection diagnostics.
  */
 export function benchmarkPuzzleGeneration(
   graph: TransportGraph,
@@ -390,6 +503,13 @@ export function benchmarkPuzzleGeneration(
     waypoint_detour: 0,
     simulated_disruption: 0,
   };
+  const fallbackByTemplate: Record<PuzzleTemplateId, number> = {
+    direct_commute: 0,
+    multimodal_tradeoff: 0,
+    waypoint_detour: 0,
+    simulated_disruption: 0,
+  };
+  const rejectionsByReason: Partial<Record<RejectionReason, number>> = {};
 
   for (let i = 0; i < seedCount; i++) {
     const t0 = performance.now();
@@ -400,10 +520,18 @@ export function benchmarkPuzzleGeneration(
     });
     latencies.push(performance.now() - t0);
 
+    for (const [reason, count] of Object.entries(out.rejections)) {
+      const r = reason as RejectionReason;
+      rejectionsByReason[r] = (rejectionsByReason[r] ?? 0) + (count ?? 0);
+    }
+
     if (out.ok && out.puzzle) {
       const p = out.puzzle;
       succeeded += 1;
-      if (p.fallbackUsed) fallbackCount += 1;
+      if (p.fallbackUsed) {
+        fallbackCount += 1;
+        fallbackByTemplate[p.templateId] += 1;
+      }
       if (p.challenge.baseline.edgeCount < 2) trivialCount += 1;
       totalAttempts += p.attemptsUsed;
       totalRouteLength += p.challenge.baseline.edgeCount;
@@ -425,12 +553,15 @@ export function benchmarkPuzzleGeneration(
   const mean = latencies.length > 0 ? latencies.reduce((a, b) => a + b, 0) / latencies.length : 0;
 
   return {
+    prefix,
     seedCount,
     succeeded,
     failed,
     solvabilityRate: seedCount > 0 ? succeeded / seedCount : 0,
     fallbackCount,
     fallbackRate: succeeded > 0 ? fallbackCount / succeeded : 0,
+    fallbackByTemplate,
+    rejectionsByReason,
     uniqueSignatures: signatures.size,
     trivialCount,
     avgAttempts: succeeded > 0 ? totalAttempts / succeeded : 0,

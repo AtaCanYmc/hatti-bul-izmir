@@ -300,6 +300,16 @@ body,
   cursor: pointer;
 }
 
+.difficulty-pills {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.btn-tiny.is-active-tier {
+  background: var(--player);
+  color: var(--ink);
+}
+
 .rule-list {
   display: flex;
   flex-direction: column;

@@ -12,6 +12,7 @@ export type {
   GeneratePuzzleOutcome,
   PuzzleQualityMetrics,
   PuzzleTemplateId,
+  RejectionReason,
 } from "./puzzleEngine.js";
 export type { ConstrainedSearchOptions, ConstrainedSolution } from "./solver.js";
 export type {
