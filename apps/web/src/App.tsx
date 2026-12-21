@@ -404,7 +404,8 @@ export function App() {
       );
     }
     if (result.valid) {
-      soundEngine.playComplete();
+      if (mastery === 3) soundEngine.playMastery();
+      else soundEngine.playComplete();
     } else {
       soundEngine.playInvalid();
     }
@@ -544,9 +545,20 @@ export function App() {
 
       {/* HOME: Stacked geometric wordmark and menu directly over the plum gulf */}
       {screen === "home" && (
-        <aside className="home-gulf-menu" aria-label="Ana menü">
+        <aside className="home-gulf-menu panel-in" aria-label="Ana menü">
           <div className="wordmark-block">
-            <div className="wordmark-track" aria-hidden="true" />
+            <svg
+              className="wordmark-emblem"
+              viewBox="0 0 120 26"
+              width="120"
+              height="26"
+              aria-hidden="true"
+            >
+              <path d="M4 13 H42 L54 5 H116" fill="none" stroke="#ffc629" strokeWidth="6" strokeLinecap="square" />
+              <circle cx="12" cy="13" r="5" fill="#f2f6e9" stroke="#220c29" strokeWidth="2.5" />
+              <circle cx="54" cy="5" r="4.5" fill="#ffc629" stroke="#220c29" strokeWidth="2.5" />
+              <circle cx="108" cy="5" r="5" fill="#f2f6e9" stroke="#220c29" strokeWidth="2.5" />
+            </svg>
             <h1 className="wordmark">
               HATTI BUL
               <span>İZMİR</span>
@@ -559,21 +571,32 @@ export function App() {
           <nav className="menu-list">
             <button
               type="button"
-              className="btn-primary chamfer"
+              className="btn-primary chamfer menu-card"
               onClick={() => {
                 soundEngine.playStep();
                 setShowCampaign(true);
               }}
             >
-              <span>Seferberlik ({Object.values(progress.campaignLevels).filter((l) => l.completed).length}/{allCampaignLevels.length})</span>
-              <span className="menu-hint">5 bölüm · 30 el yapımı aşamalı görev</span>
+              <span className="menu-card-top">
+                <span className="menu-num">01</span>
+                <span className="menu-title">Seferberlik</span>
+                <span className="menu-pill">
+                  {Object.values(progress.campaignLevels).filter((l) => l.completed).length}/
+                  {allCampaignLevels.length}
+                </span>
+              </span>
+              <span className="menu-hint">5 İzmir bölgesi · 30 aşamalı görev</span>
             </button>
             <button
               type="button"
-              className="btn-gulf chamfer"
+              className="btn-gulf chamfer menu-card"
               onClick={() => startMode("daily")}
             >
-              <span>Günün Görevi ({todayKey})</span>
+              <span className="menu-card-top">
+                <span className="menu-num">02</span>
+                <span className="menu-title">Günün Görevi</span>
+                <span className="menu-pill">{todayKey}</span>
+              </span>
               <span className="menu-hint">
                 {progress.dailyHistory[todayKey]?.completed
                   ? `Tamamlandı · En iyi: ${progress.dailyHistory[todayKey]!.bestScore}`
@@ -582,18 +605,24 @@ export function App() {
             </button>
             <button
               type="button"
-              className="btn-gulf chamfer"
+              className="btn-gulf chamfer menu-card"
               onClick={() => startMode("free_journey")}
             >
-              <span>Serbest Yolculuk</span>
+              <span className="menu-card-top">
+                <span className="menu-num">03</span>
+                <span className="menu-title">Serbest Yolculuk</span>
+              </span>
               <span className="menu-hint">Zorluk seçimi ve sınırsız tohum</span>
             </button>
             <button
               type="button"
-              className="btn-gulf chamfer"
+              className="btn-gulf chamfer menu-card"
               onClick={() => startMode("scenario")}
             >
-              <span>Kesinti Görevleri</span>
+              <span className="menu-card-top">
+                <span className="menu-num">04</span>
+                <span className="menu-title">Kesinti Görevleri</span>
+              </span>
               <span className="menu-hint">Simüle hat kesintileri (oyun içi kurgu)</span>
             </button>
           </nav>
@@ -845,6 +874,7 @@ export function App() {
                   onClick={() => {
                     const nextLevel = Math.min(3, hintsUsed + 1) as 1 | 2 | 3;
                     setHintsUsed(nextLevel);
+                    soundEngine.playHint();
                     setActiveHintText(getProgressiveHint(graph, challenge, currentStopId, nextLevel));
                   }}
                 >
@@ -869,15 +899,36 @@ export function App() {
           {screen === "results" && scoreResult && (
             <div className="panel-body">
               <div className="result-header">
-                <span className="kicker">
-                  {scoreResult.valid ? MASTERY_LABELS_TR[lastMastery] : "Geçersiz rota"}
-                </span>
+                <div className="mastery-stamps" aria-label={MASTERY_LABELS_TR[lastMastery]}>
+                  {[1, 2, 3].map((tier) => (
+                    <span
+                      key={tier}
+                      className={`mastery-pip ${lastMastery >= tier ? "is-earned" : ""}`}
+                      style={{ animationDelay: `${(tier - 1) * 110}ms` }}
+                    >
+                      ◆
+                    </span>
+                  ))}
+                  <span className="kicker">
+                    {scoreResult.valid ? MASTERY_LABELS_TR[lastMastery] : "Geçersiz rota"}
+                  </span>
+                </div>
                 <div className="score-big">{scoreResult.totalScore}</div>
+                <div className="compare-strip">
+                  <div>
+                    <span className="kicker">Rotan</span>
+                    <strong>
+                      ~{scoreResult.validation.totalCost} sn · {scoreResult.validation.transferCount} aktarma
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="kicker">Referans</span>
+                    <strong>
+                      ~{challenge.baseline.totalCost} sn · {challenge.baseline.transferCount} aktarma
+                    </strong>
+                  </div>
+                </div>
                 <p className="muted-note">{lastTradeoffNote}</p>
-                <p className="muted-note">
-                  Referans rota haritada kesikli çizgiyle gösteriliyor (~
-                  {challenge.baseline.totalCost} sn, {challenge.baseline.transferCount} aktarma).
-                </p>
               </div>
 
               <ul className="breakdown">
@@ -949,38 +1000,53 @@ export function App() {
       {/* JOURNEY JOURNAL OVERLAY */}
       {showJournal && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Yolculuk Günlüğü">
-          <div className="modal-panel campaign-modal">
+          <div className="modal-panel campaign-modal panel-in">
             <div className="campaign-header">
-              <h2>Yolculuk Günlüğü</h2>
+              <div>
+                <span className="kicker">İzmir Sefer Defteri</span>
+                <h2>Yolculuk Günlüğü</h2>
+              </div>
               <button type="button" className="btn-tiny" onClick={() => setShowJournal(false)}>
                 Kapat
               </button>
             </div>
-            <div className="rule-list">
-              <div className="rule-row">
-                <span>Tamamlanan görev</span>
+            <div className="journal-hero-strip">
+              <div className="journal-stat">
                 <strong>{progress.totalCompletedMissions}</strong>
+                <span>Görev</span>
               </div>
-              <div className="rule-row">
-                <span>Ziyaret edilen benzersiz durak</span>
+              <div className="journal-stat">
                 <strong>{progress.visitedStopIds.length}</strong>
+                <span>Durak</span>
               </div>
-              <div className="rule-row">
-                <span>Günlük seri (mevcut / en iyi)</span>
+              <div className="journal-stat">
                 <strong>
-                  {progress.dailyStreak.current} / {progress.dailyStreak.best} gün
+                  {progress.dailyStreak.current}/{progress.dailyStreak.best}
                 </strong>
+                <span>Günlük Seri</span>
               </div>
             </div>
+            <div className="mode-usage-strip" aria-label="Ulaşım türü kullanımı">
+              {FILTER_MODES.map(({ mode, label }) => (
+                <div key={mode} className="mode-usage-chip">
+                  <ModeTag mode={mode} />
+                  <span>{label}</span>
+                  <strong>{progress.modeUsageCounts[mode] ?? 0}</strong>
+                </div>
+              ))}
+            </div>
             <h3 className="section-label">
-              Başarımlar ({progress.unlockedAchievements.length}/{ACHIEVEMENTS.length})
+              Başarım Damgaları ({progress.unlockedAchievements.length}/{ACHIEVEMENTS.length})
             </h3>
             <div className="level-grid">
               {ACHIEVEMENTS.map((ach) => {
                 const unlocked = progress.unlockedAchievements.includes(ach.id);
                 return (
                   <div key={ach.id} className={`level-tile ${unlocked ? "is-done" : ""}`}>
-                    <strong>{ach.title}</strong>
+                    <strong>
+                      {unlocked ? "◆ " : "◇ "}
+                      {ach.title}
+                    </strong>
                     <span className="muted-note">{ach.description}</span>
                     <span className="level-meta">{unlocked ? "Kazanıldı" : "Kilitli"}</span>
                   </div>
@@ -1002,18 +1068,24 @@ export function App() {
               </button>
             </div>
             <div className="chapter-tabs" role="tablist">
-              {campaign.chapters.map((ch) => (
-                <button
-                  key={ch.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeChapterId === ch.id}
-                  className={`btn-tiny ${activeChapterId === ch.id ? "is-active-tier" : ""}`}
-                  onClick={() => setActiveChapterId(ch.id)}
-                >
-                  {ch.title}
-                </button>
-              ))}
+              {campaign.chapters.map((ch) => {
+                const doneCount = ch.levels.filter((l) => progress.campaignLevels[l.id]?.completed).length;
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeChapterId === ch.id}
+                    className={`chapter-stop-btn ${activeChapterId === ch.id ? "is-active-tier" : ""}`}
+                    onClick={() => setActiveChapterId(ch.id)}
+                  >
+                    <span>{ch.title}</span>
+                    <span className="chapter-count">
+                      {doneCount}/{ch.levels.length}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
             {campaign.chapters
               .filter((ch) => ch.id === activeChapterId)
@@ -1038,9 +1110,9 @@ export function App() {
                           <span className="muted-note">{lvl.subtitle}</span>
                           <span className="level-meta">
                             {rec?.completed
-                              ? `Tamamlandı · ${rec.bestScore}`
+                              ? `${"◆".repeat(rec.bestMastery)}${"◇".repeat(3 - rec.bestMastery)} · ${rec.bestScore}`
                               : unlocked
-                                ? DIFFICULTY_TR[lvl.difficulty]
+                                ? `◇◇◇ · ${DIFFICULTY_TR[lvl.difficulty]}`
                                 : "Kilitli"}
                           </span>
                         </button>
