@@ -75,7 +75,7 @@ export function TransitMap({
           {
             id: "gulf-bg",
             type: "background",
-            paint: { "background-color": "#35173d" },
+            paint: { "background-color": "#123b40" }, // --sea
           },
           {
             id: "gulf-shelf",
@@ -83,7 +83,7 @@ export function TransitMap({
             source: "izmir-land",
             layout: { "line-join": "round" },
             paint: {
-              "line-color": "#47264f",
+              "line-color": "#24545a", // --sea-shallow
               "line-width": 16,
             },
           },
@@ -231,6 +231,18 @@ export function TransitMap({
       map.addSource("baseline-route", {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
+      });
+
+      // Limewash casing keeps the ink dash readable where ferry legs cross the sea (ink on sea is 1.5:1).
+      map.addLayer({
+        id: "baseline-route-casing",
+        type: "line",
+        source: "baseline-route",
+        paint: {
+          "line-color": "#f2f6e9",
+          "line-width": 7,
+          "line-offset": 8,
+        },
       });
 
       map.addLayer({

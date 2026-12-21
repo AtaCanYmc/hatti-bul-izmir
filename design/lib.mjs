@@ -96,8 +96,8 @@ export function geography({ id = "m", w = 1, fabric = true } = {}) {
   return `<defs><clipPath id="${id}-sea"><path d="${seaPath}" clip-rule="evenodd"/></clipPath></defs>
 <rect x="-200" y="-200" width="2400" height="1700" fill="${t.land}"/>
 ${fabric ? `<path d="${frame.busStops.map(([x, y]) => `M${x} ${y}h0`).join("")}" stroke="${t["land-fabric"]}" stroke-width="${3 * w}" stroke-linecap="round" fill="none"/>` : ""}
-<path d="${seaPath}" fill="${t.gulf}" fill-rule="evenodd"/>
-<g clip-path="url(#${id}-sea)"><path d="${seaPath}" fill="none" stroke="${t["gulf-shelf"]}" stroke-width="${26 * w}" stroke-linejoin="round"/></g>`;
+<path d="${seaPath}" fill="${t.sea}" fill-rule="evenodd"/>
+<g clip-path="url(#${id}-sea)"><path d="${seaPath}" fill="none" stroke="${t["sea-shallow"]}" stroke-width="${26 * w}" stroke-linejoin="round"/></g>`;
 }
 export { seaPath };
 

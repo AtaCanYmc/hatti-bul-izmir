@@ -120,7 +120,8 @@ The SVGs use strokes. Convert strokes to outlines before sending them to print o
 
 | Colour | Value | Source |
 |---|---|---|
-| Gulf | `#35173d` | The "wine-dark sea" of Homer, whom ancient Smyrna claimed as its own |
+| Plum | `#35173d` | The "wine-dark sea" of Homer, whom ancient Smyrna claimed as its own. Brand, menus and signature UI |
+| Aegean petrol | `#123b40` / `#24545a` | The deep and shallow water of the gulf on the map |
 | Olive leaf | `#cdd6bb` | The silver underside of an olive leaf |
 | Limewash | `#f2f6e9` | Whitewashed Aegean walls |
 | Daffodil | `#ffc629` | Nergis, the daffodil grown in Karaburun |

@@ -3,9 +3,11 @@
    Rationale: docs/VISUAL_DESIGN_SYSTEM.md */
 :root {
   /* Base */
-  --gulf: #35173d;          /* the gulf; also the darkest UI surface */
-  --gulf-shelf: #47264f;    /* shoreline band, raised surface on gulf */
-  --gulf-rule: #6b4a72;     /* hairlines and disabled on gulf */
+  --gulf: #35173d;          /* brand plum: menus, brand header, signature UI. Not water */
+  --gulf-shelf: #47264f;    /* raised surface on plum */
+  --gulf-rule: #6b4a72;     /* hairlines and disabled on plum */
+  --sea: #123b40;           /* Aegean petrol: the gulf water on the map */
+  --sea-shallow: #24545a;   /* shoreline shelf band along the coast */
   --land: #cdd6bb;          /* olive-leaf silver: all land */
   --land-fabric: #a3b08a;   /* real bus stops as city texture */
   --lime: #f2f6e9;          /* limewash: panels, station fill */

@@ -106,6 +106,15 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Cypress (no WebKit); seeding the campaign independently of the generator version (would change every current level).
 - **Consequences:** Shipping a generator change that alters puzzles requires a deliberate `CAMPAIGN_VERSION` bump and an updated fingerprint. No runtime dependency is added.
 
+## D-014 — Aegean Petrol water, plum reserved for brand
+
+- **Status:** Accepted
+- **Date:** 2026-12-21
+- **Context:** Plum (`#35173d`) served both as map water and as the brand/menu surface, so the board and the chrome read as one field.
+- **Decision:** Map water uses Aegean petrol: `--sea` `#123b40`, shore band `--sea-shallow` `#24545a`. Plum stays for branding, menus and signature UI. Land, panels, ink and player colours are unchanged. The results baseline route gets a limewash casing because ink on sea is 1.5:1.
+- **Alternatives:** Keep plum water (status quo).
+- **Consequences:** `design/build.mjs` checks land, lime, ferry and player against sea. Capsule SVGs and the main-screen reference were regenerated; PNG exports in `design/export/` predate this change.
+
 ## How to add a decision
 
 Use this format:
