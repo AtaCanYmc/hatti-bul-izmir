@@ -1,0 +1,17 @@
+name: Feature Request
+description: Propose a scope-aligned enhancement or transit data improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Solved
+      description: What player or engineering problem does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+    validations:
+      required: true

@@ -1,0 +1,22 @@
+name: Bug Report
+description: Report a bug in routing, transit data, puzzle generation, or the web UI.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Concise description of the defect.
+    validations:
+      required: true
+  - type: input
+    id: seed
+    attributes:
+      label: Challenge Seed & Dataset Version (if applicable)
+      placeholder: "2026-12-21-gunun-gorevi / 2026.12.21-izmir-m5"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+    validations:
+      required: true
