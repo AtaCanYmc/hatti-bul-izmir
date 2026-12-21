@@ -1,19 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ACHIEVEMENTS,
   buildDailyPuzzle,
   buildIzmirCampaign,
+  evaluateMasteryTier,
+  explainParetoTradeoffTr,
   formatShareableDailyResult,
   getIstanbulDailyDateKey,
+  getProgressiveHint,
   isCampaignLevelUnlocked,
+  LEGACY_V1_STORAGE_KEY,
+  MASTERY_LABELS_TR,
   parseProgressState,
   recordCampaignAttempt,
   recordDailyAttempt,
   STORAGE_KEY,
   type CampaignChapterId,
   type CampaignLevel,
+  type MasteryTier,
   type PlayerProgressState,
 } from "../../../src/campaign/index.js";
 import {
+  findConstrainedSolutions,
   generatePuzzle,
   scorePlayerRoute,
   type ChallengeMode,
@@ -148,15 +156,23 @@ export function App() {
 
   const [progress, setProgress] = useState<PlayerProgressState>(() => {
     try {
-      return parseProgressState(window.localStorage.getItem(STORAGE_KEY)).state;
+      const rawV2 = window.localStorage.getItem(STORAGE_KEY);
+      if (rawV2) return parseProgressState(rawV2).state;
+      const rawV1 = window.localStorage.getItem(LEGACY_V1_STORAGE_KEY);
+      return parseProgressState(rawV1).state;
     } catch {
       return parseProgressState(null).state;
     }
   });
   const [showCampaign, setShowCampaign] = useState(false);
+  const [showJournal, setShowJournal] = useState(false);
   const [activeChapterId, setActiveChapterId] = useState<CampaignChapterId>("konak");
   const [activeCampaignLevel, setActiveCampaignLevel] = useState<CampaignLevel | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const [activeHintText, setActiveHintText] = useState<string | null>(null);
+  const [lastMastery, setLastMastery] = useState<MasteryTier>(0);
+  const [lastTradeoffNote, setLastTradeoffNote] = useState("");
 
   const [screen, setScreen] = useState<ScreenMode>("home");
   const [challengeMode, setChallengeMode] = useState<ChallengeMode>("daily");
@@ -288,6 +304,8 @@ export function App() {
     setSelectedEdgeIds([]);
     setScoreResult(null);
     setCopiedShare(false);
+    setHintsUsed(0);
+    setActiveHintText(null);
     setConfirmReset(false);
     setReplayCount(null);
     setScreen("briefing");
@@ -301,6 +319,8 @@ export function App() {
     setSelectedEdgeIds([]);
     setScoreResult(null);
     setCopiedShare(false);
+    setHintsUsed(0);
+    setActiveHintText(null);
     setConfirmReset(false);
     setReplayCount(null);
     setScreen("briefing");
@@ -353,20 +373,42 @@ export function App() {
       return;
     }
     const result = scorePlayerRoute(graph, challenge, selectedEdgeIds);
+    const paretoFront = findConstrainedSolutions(graph, {
+      ...challenge.constraints,
+      startStopId: challenge.startStopId,
+      targetStopId: challenge.destinationStopId,
+    }).paretoFront;
+    const mastery = evaluateMasteryTier(result, paretoFront, hintsUsed);
+    setLastMastery(mastery);
+    setLastTradeoffNote(explainParetoTradeoffTr(result, paretoFront));
     setScoreResult(result);
     setCopiedShare(false);
     setScreen("results");
+
+    const ctx = {
+      valid: result.valid,
+      score: result.totalScore,
+      mastery,
+      visitedStops: result.validation.stopIds,
+      usedModes: result.validation.usedModes,
+      transferCount: result.validation.transferCount,
+      simulatedDisruption: Boolean(puzzle?.simulatedDisruption),
+    };
     if (activeCampaignLevel) {
-      persistProgress(recordCampaignAttempt(progress, activeCampaignLevel.id, result.valid, result.totalScore));
+      persistProgress(
+        recordCampaignAttempt(progress, activeCampaignLevel.id, result.valid, result.totalScore, mastery, ctx),
+      );
     } else if (challengeMode === "daily") {
-      persistProgress(recordDailyAttempt(progress, todayKey, result.valid, result.totalScore));
+      persistProgress(
+        recordDailyAttempt(progress, todayKey, result.valid, result.totalScore, mastery, ctx),
+      );
     }
     if (result.valid) {
       soundEngine.playComplete();
     } else {
       soundEngine.playInvalid();
     }
-  }, [challenge, atDestination, graph, selectedEdgeIds, activeCampaignLevel, challengeMode, persistProgress, progress, todayKey]);
+  }, [challenge, atDestination, graph, selectedEdgeIds, activeCampaignLevel, challengeMode, persistProgress, progress, todayKey, hintsUsed, puzzle]);
 
   const handleNextChallenge = useCallback(() => {
     setSeedIndex((i) => i + 1);
@@ -557,6 +599,9 @@ export function App() {
           </nav>
 
           <div className="menu-footer">
+            <button type="button" className="btn-link-gulf" onClick={() => setShowJournal(true)}>
+              Yolculuk Günlüğü ({progress.unlockedAchievements.length}/{ACHIEVEMENTS.length})
+            </button>
             <button type="button" className="btn-link-gulf" onClick={() => setShowAbout(true)}>
               Hakkında ve Veri
             </button>
@@ -775,6 +820,7 @@ export function App() {
 
               {/* Actions */}
               <div className="panel-footer-actions">
+                {activeHintText && <p className="tutorial-strip">{activeHintText}</p>}
                 <div className="action-row">
                   <button
                     type="button"
@@ -795,6 +841,17 @@ export function App() {
                 </div>
                 <button
                   type="button"
+                  className="btn-outline"
+                  onClick={() => {
+                    const nextLevel = Math.min(3, hintsUsed + 1) as 1 | 2 | 3;
+                    setHintsUsed(nextLevel);
+                    setActiveHintText(getProgressiveHint(graph, challenge, currentStopId, nextLevel));
+                  }}
+                >
+                  İpucu ({hintsUsed}/3)
+                </button>
+                <button
+                  type="button"
                   className={`btn-ink chamfer ${!atDestination ? "is-disabled-look" : ""} ${invalidPulse ? "is-shake" : ""}`}
                   aria-disabled={!atDestination}
                   onClick={handleSubmit}
@@ -813,9 +870,10 @@ export function App() {
             <div className="panel-body">
               <div className="result-header">
                 <span className="kicker">
-                  {scoreResult.valid ? "Görev tamamlandı" : "Geçersiz rota"}
+                  {scoreResult.valid ? MASTERY_LABELS_TR[lastMastery] : "Geçersiz rota"}
                 </span>
                 <div className="score-big">{scoreResult.totalScore}</div>
+                <p className="muted-note">{lastTradeoffNote}</p>
                 <p className="muted-note">
                   Referans rota haritada kesikli çizgiyle gösteriliyor (~
                   {challenge.baseline.totalCost} sn, {challenge.baseline.transferCount} aktarma).
@@ -886,6 +944,51 @@ export function App() {
             </div>
           )}
         </aside>
+      )}
+
+      {/* JOURNEY JOURNAL OVERLAY */}
+      {showJournal && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Yolculuk Günlüğü">
+          <div className="modal-panel campaign-modal">
+            <div className="campaign-header">
+              <h2>Yolculuk Günlüğü</h2>
+              <button type="button" className="btn-tiny" onClick={() => setShowJournal(false)}>
+                Kapat
+              </button>
+            </div>
+            <div className="rule-list">
+              <div className="rule-row">
+                <span>Tamamlanan görev</span>
+                <strong>{progress.totalCompletedMissions}</strong>
+              </div>
+              <div className="rule-row">
+                <span>Ziyaret edilen benzersiz durak</span>
+                <strong>{progress.visitedStopIds.length}</strong>
+              </div>
+              <div className="rule-row">
+                <span>Günlük seri (mevcut / en iyi)</span>
+                <strong>
+                  {progress.dailyStreak.current} / {progress.dailyStreak.best} gün
+                </strong>
+              </div>
+            </div>
+            <h3 className="section-label">
+              Başarımlar ({progress.unlockedAchievements.length}/{ACHIEVEMENTS.length})
+            </h3>
+            <div className="level-grid">
+              {ACHIEVEMENTS.map((ach) => {
+                const unlocked = progress.unlockedAchievements.includes(ach.id);
+                return (
+                  <div key={ach.id} className={`level-tile ${unlocked ? "is-done" : ""}`}>
+                    <strong>{ach.title}</strong>
+                    <span className="muted-note">{ach.description}</span>
+                    <span className="level-meta">{unlocked ? "Kazanıldı" : "Kilitli"}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
 
       {/* CAMPAIGN OVERLAY */}

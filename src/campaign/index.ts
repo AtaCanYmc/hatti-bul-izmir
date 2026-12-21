@@ -1,3 +1,5 @@
+export { ACHIEVEMENTS, evaluateUnlockedAchievements } from "./achievements.js";
+export type { AchievementDefinition } from "./achievements.js";
 export { buildIzmirCampaign } from "./buildCampaign.js";
 export {
   buildDailyPuzzle,
@@ -5,20 +7,31 @@ export {
   getIstanbulDailyDateKey,
 } from "./daily.js";
 export {
+  evaluateMasteryTier,
+  explainParetoTradeoffTr,
+  getProgressiveHint,
+  MASTERY_LABELS_TR,
+} from "./mastery.js";
+export type { MasteryTier } from "./mastery.js";
+export {
+  computeDailyStreak,
   createEmptyProgressState,
   isCampaignLevelUnlocked,
+  LEGACY_V1_STORAGE_KEY,
   parseProgressState,
   recordCampaignAttempt,
   recordDailyAttempt,
   STORAGE_KEY,
   STORAGE_SCHEMA_VERSION,
 } from "./storage.js";
-export { CAMPAIGN_VERSION } from "./types.js";
 export type {
   DailyProgressRecord,
+  DailyStreakState,
+  JourneyCompletionContext,
   LevelProgressRecord,
   PlayerProgressState,
 } from "./storage.js";
+export { CAMPAIGN_VERSION } from "./types.js";
 export type {
   CampaignChapter,
   CampaignChapterId,
