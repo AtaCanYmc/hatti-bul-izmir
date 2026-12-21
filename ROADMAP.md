@@ -87,12 +87,12 @@ A feature should not be labelled complete solely because a UI mock or code path 
 
 **Goal:** validate a real-data slice with players.
 
-- [ ] Activate only verified modes and network areas.
+- [x] Activate only verified modes and network areas.
 - [ ] Check confusing station/transfer cases manually.
-- [ ] Add daily challenge generation or a fixed daily task.
+- [x] Add daily challenge generation or a fixed daily task.
 - [ ] Tune difficulty and score using playtests.
-- [ ] Improve map legibility and accessibility.
-- [ ] Add source/accuracy/about screen.
+- [x] Improve map legibility and accessibility.
+- [x] Add source/accuracy/about screen.
 
 **Exit criteria:** players can complete and replay tasks; no known critical graph errors remain in active content.
 

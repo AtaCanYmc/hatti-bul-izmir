@@ -7,10 +7,12 @@ import {
 } from "../../../src/challenges/index.js";
 import { buildTransportGraph } from "../../../src/graph/index.js";
 import { countTransfers, findShortestPath } from "../../../src/routing/index.js";
-import type { TransitMode } from "../../../src/transit-schema/index.js";
+import type { TransitMode, TransitSnapshot } from "../../../src/transit-schema/index.js";
 import { soundEngine } from "./audio/soundEngine.js";
 import { TransitMap, type ScreenMode } from "./components/TransitMap.js";
-import { IZMIR_DEMO_SNAPSHOT } from "./data/demoSnapshot.js";
+import izmirBundleRaw from "./data/izmirBundle.json";
+
+const IZMIR_SNAPSHOT = (izmirBundleRaw as { snapshot: TransitSnapshot }).snapshot;
 
 const SEEDS_BY_MODE: Record<ChallengeMode, readonly string[]> = {
   daily: ["2026-12-21-gunun-gorevi", "2026-12-22-gunun-gorevi"],
@@ -67,22 +69,50 @@ function ModeTag({ mode, isTransfer = false }: { mode?: TransitMode; isTransfer?
       </span>
     );
   }
-  if (mode === "metro") {
-    return (
-      <span className="mode-tag mode-tag-metro" aria-hidden="true">
-        M
-      </span>
-    );
+  switch (mode) {
+    case "metro":
+      return (
+        <span className="mode-tag mode-tag-metro" aria-hidden="true">
+          M
+        </span>
+      );
+    case "rail":
+      return (
+        <span className="mode-tag mode-tag-rail" aria-hidden="true">
+          İ
+        </span>
+      );
+    case "ferry":
+      return (
+        <span className="mode-tag mode-tag-ferry" aria-hidden="true">
+          V
+        </span>
+      );
+    case "bus":
+      return (
+        <span className="mode-tag mode-tag-bus" aria-hidden="true">
+          O
+        </span>
+      );
+    default:
+      return (
+        <span className="mode-tag mode-tag-tram" aria-hidden="true">
+          T
+        </span>
+      );
   }
-  return (
-    <span className="mode-tag mode-tag-tram" aria-hidden="true">
-      T
-    </span>
-  );
 }
 
+const FILTER_MODES: readonly { mode: TransitMode; label: string }[] = [
+  { mode: "metro", label: "Metro" },
+  { mode: "rail", label: "İZBAN" },
+  { mode: "tram", label: "Tramvay" },
+  { mode: "ferry", label: "Vapur" },
+  { mode: "bus", label: "Otobüs" },
+];
+
 export function App() {
-  const graph = useMemo(() => buildTransportGraph(IZMIR_DEMO_SNAPSHOT), []);
+  const graph = useMemo(() => buildTransportGraph(IZMIR_SNAPSHOT), []);
   const edgeById = useMemo(() => new Map(graph.edges.map((e) => [e.id, e])), [graph]);
 
   const [screen, setScreen] = useState<ScreenMode>("home");
@@ -92,7 +122,7 @@ export function App() {
   const [scoreResult, setScoreResult] = useState<ScoreResult | null>(null);
   const [hoveredStopId, setHoveredStopId] = useState<string | null>(null);
   const [visibleModes, setVisibleModes] = useState<Set<TransitMode>>(
-    () => new Set<TransitMode>(["metro", "tram"]),
+    () => new Set<TransitMode>(["metro", "rail", "tram", "ferry"]),
   );
   const [muted, setMuted] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
@@ -334,7 +364,7 @@ export function App() {
         {/* Floating Mode Filters (top-right during play) */}
         {screen !== "home" && (
           <div className="map-filters" role="group" aria-label="Ulaşım türü filtreleri">
-            {(["metro", "tram"] as const).map((mode) => {
+            {FILTER_MODES.map(({ mode, label }) => {
               const active = visibleModes.has(mode);
               return (
                 <button
@@ -345,7 +375,7 @@ export function App() {
                   onClick={() => toggleModeFilter(mode)}
                 >
                   <ModeTag mode={mode} />
-                  <span>{mode === "metro" ? "Metro" : "Tramvay"}</span>
+                  <span>{label}</span>
                 </button>
               );
             })}
