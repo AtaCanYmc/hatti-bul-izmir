@@ -6,6 +6,10 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation diagrams (README pipeline, logical architecture, planning layout) are now standalone KÖRFEZ SVGs generated from `design/diagrams/`.
+
 ## [0.9.0-beta.1] - Not yet released
 
 First public beta candidate: browser game on GitHub Pages with the 5-mode İzmir dataset (`2026.12.21-izmir-m5`), 30-level campaign, Europe/Istanbul daily task, free journey and simulated disruption modes.

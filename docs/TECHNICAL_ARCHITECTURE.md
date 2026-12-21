@@ -27,40 +27,9 @@ This is a starting recommendation, not a requirement to add every tool on day on
 
 ## 3. Logical architecture
 
-```text
-Official / open transport sources
-              |
-              v
-      Open Data CS adapters
-              |
-              v
-       Source validation
-              |
-              v
-       Data normalization
-              |
-              v
-       Graph construction
-              |
-              v
-   Versioned İzmir game dataset
-              |
-       +------+-------+
-       |              |
-       v              v
- Transport graph   Challenge engine
-       |              |
-       v              v
-   Routing engine  Scoring engine
-       |              |
-       +------+-------+
-              |
-              v
-        React game UI
-              |
-              v
-       MapLibre renderer
-```
+![Logical architecture: open transport sources pass through adapters, validation and graph construction into a versioned dataset, then feed graph routing and challenge scoring before the React and MapLibre client.](diagrams/logical-architecture.svg)
+
+The diagram source is [`design/diagrams/logical-architecture.html`](../design/diagrams/logical-architecture.html).
 
 ## 4. Suggested repository structure
 

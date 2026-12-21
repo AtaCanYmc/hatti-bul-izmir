@@ -12,18 +12,9 @@ Open [`design/reference/main-screen.html`](../design/reference/main-screen.html)
 
 ## 2. Layout
 
-```text
-+-----------------+--------------------------------------+
-| Brand           |                        Mode filters  |
-| Task and rules  |                                      |
-|-----------------|                                      |
-| Rotan           |                 Map                  |
-| (route so far)  |                                      |
-|-----------------|                                      |
-| Sıradaki durak  |                                      |
-| Undo, finish    |                              Credits |
-+-----------------+--------------------------------------+
-```
+![Planning screen layout: a fixed 372 px left panel holds the brand, task, route, next stops and actions; the map fills the right side with floating mode filters and credits.](diagrams/ui-layout.svg)
+
+The diagram source is [`design/diagrams/ui-layout.html`](../design/diagrams/ui-layout.html).
 
 - The panel is 372 px, fixed on the left, so it covers the open gulf and not the dense east of the network.
 - It reads top to bottom in the order of play: what to do, what I did, what I can do, finish.

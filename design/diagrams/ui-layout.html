@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planning screen layout · HATTI BUL: İzmir</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f2f6e9;
+      --color-ink: #220c29;
+      --color-muted: #5d4a62;
+      --font-sans: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Interface · HATTI BUL: İzmir</p>
+    <h1>Planning screen layout</h1>
+    <div class="diagram-container">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="ui-layout-title ui-layout-desc">
+  <title id="ui-layout-title">Planning screen layout</title>
+  <desc id="ui-layout-desc">Planning screen wireframe with a fixed 372-pixel left panel holding the task, route, next stops and actions, and a flexible map on the right with floating mode filters and credits.</desc>
+  <defs>
+    <marker id="ui-layout-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5d4a62"/></marker>
+    <marker id="ui-layout-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#123b40"/></marker>
+    <marker id="ui-layout-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#243c8f"/></marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="600" fill="#f2f6e9"/>
+<rect x="40" y="80" width="880" height="440" fill="#f2f6e9"/>
+<rect x="280" y="80" width="640" height="440" fill="#cdd6bb"/>
+<rect x="280" y="80" width="56" height="440" fill="#123b40"/>
+<rect x="336" y="80" width="16" height="440" fill="#24545a"/>
+<rect x="40" y="80" width="880" height="440" fill="none" stroke="#220c29" stroke-width="1.5"/>
+<line x1="280" y1="80" x2="280" y2="520" stroke="#220c29" stroke-width="1.5"/>
+<text x="40" y="68" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.14em">PANEL · 372 PX</text>
+<text x="280" y="68" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.14em">MAP · FLEX</text>
+<text x="308" y="304" fill="#f2f6e9" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">GULF</text>
+<text x="636" y="304" fill="#5d4a62" font-size="14" font-style="italic" font-family="'Instrument Serif', Georgia, 'Times New Roman', serif" text-anchor="middle">map canvas</text>
+<rect x="56" y="96" width="208" height="96" rx="6" fill="#f2f6e9"/>
+<rect x="56" y="96" width="208" height="96" rx="6" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="1"/>
+<rect x="64" y="102" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="76" y="111" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+<text x="160" y="144" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Brand + task</text>
+<text x="160" y="162" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">rules · progress 1/3</text>
+<rect x="56" y="208" width="208" height="112" rx="6" fill="#f2f6e9"/>
+<rect x="56" y="208" width="208" height="112" rx="6" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="1"/>
+<rect x="64" y="214" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="76" y="223" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+<text x="160" y="264" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Rotan</text>
+<text x="160" y="282" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">route so far · scrolls</text>
+<rect x="56" y="336" width="208" height="96" rx="6" fill="#f2f6e9"/>
+<rect x="56" y="336" width="208" height="96" rx="6" fill="#123b40" fill-opacity="0.08" stroke="#123b40" stroke-opacity="1" stroke-width="1"/>
+<rect x="64" y="342" width="28" height="12" rx="2" fill="none" stroke="#123b40" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="78" y="351" fill="#123b40" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">NEXT</text>
+<text x="160" y="384" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Sıradaki durak</text>
+<text x="160" y="402" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">numbered 1–9 · mode tag</text>
+<rect x="56" y="448" width="208" height="64" rx="6" fill="#f2f6e9"/>
+<rect x="56" y="448" width="208" height="64" rx="6" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="1"/>
+<rect x="64" y="454" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="76" y="463" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">ACT</text>
+<text x="160" y="486" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Geri al · Rotayı bitir</text>
+<text x="160" y="504" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">finish stays focusable</text>
+<rect x="680" y="96" width="224" height="64" rx="6" fill="#f2f6e9"/>
+<rect x="680" y="96" width="224" height="64" rx="6" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="1"/>
+<rect x="688" y="102" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="700" y="111" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">MAP</text>
+<text x="792" y="134" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Mode filters</text>
+<text x="792" y="152" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">5 modes · tags + names</text>
+<rect x="680" y="440" width="224" height="64" rx="6" fill="#f2f6e9"/>
+<rect x="680" y="440" width="224" height="64" rx="6" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="1"/>
+<rect x="688" y="446" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="700" y="455" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">MAP</text>
+<text x="792" y="478" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Credits</text>
+<text x="792" y="496" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">sources · dataset date</text>
+<line x1="40" y1="532" x2="920" y2="532" stroke="#220c29" stroke-opacity="0.10" stroke-width="0.8"/>
+<text x="40" y="558" fill="#5d4a62" font-size="8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.14em">LEGEND</text>
+<rect x="140" y="546" width="16" height="12" rx="2" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="0.8"/>
+<text x="164" y="556" fill="#5d4a62" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.06em">PANEL SECTION</text>
+<rect x="330" y="546" width="16" height="12" rx="2" fill="#123b40" fill-opacity="0.08" stroke="#123b40" stroke-opacity="1" stroke-width="0.8"/>
+<text x="354" y="556" fill="#5d4a62" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.06em">FOCAL CONTROL</text>
+<rect x="520" y="546" width="16" height="12" rx="2" fill="#cdd6bb" fill-opacity="1" stroke="#220c29" stroke-opacity="0.2" stroke-width="0.8"/>
+<text x="544" y="556" fill="#5d4a62" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.06em">MAP SURFACE</text>
+<rect x="710" y="546" width="16" height="12" rx="2" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="0.8"/>
+<text x="734" y="556" fill="#5d4a62" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.06em">FLOATING CONTROL</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

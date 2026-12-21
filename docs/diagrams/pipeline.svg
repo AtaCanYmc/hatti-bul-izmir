@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="pipeline-title pipeline-desc">
+  <title id="pipeline-title">İzmir veri ve uygulama hattı</title>
+  <desc id="pipeline-desc">Çevrimdışı İzmir kaynak anlık görüntüsü beş modlu adaptörlerden ve doğrulama hattından geçerek sürümlü veri paketine dönüşür; paket graf yönlendirmesi, bulmaca motoru ve React MapLibre istemcisini besler.</desc>
+  <defs>
+    <marker id="pipeline-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5d4a62"/></marker>
+    <marker id="pipeline-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#123b40"/></marker>
+    <marker id="pipeline-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#243c8f"/></marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="600" fill="#f2f6e9"/>
+<rect x="40" y="96" width="240" height="424" rx="8" fill="#220c29" fill-opacity="0.02" stroke="#220c29" stroke-opacity="0.10" stroke-width="0.8"/>
+<rect x="52" y="100" width="40" height="12" rx="2" fill="#f2f6e9"/>
+<text x="72" y="109" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">KAYNAK</text>
+<rect x="320" y="96" width="280" height="424" rx="8" fill="#220c29" fill-opacity="0.02" stroke="#220c29" stroke-opacity="0.10" stroke-width="0.8"/>
+<rect x="332" y="100" width="40" height="12" rx="2" fill="#f2f6e9"/>
+<text x="352" y="109" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">ÜRETİM</text>
+<rect x="640" y="96" width="280" height="424" rx="8" fill="#220c29" fill-opacity="0.02" stroke="#220c29" stroke-opacity="0.10" stroke-width="0.8"/>
+<rect x="652" y="100" width="84" height="12" rx="2" fill="#f2f6e9"/>
+<text x="694" y="109" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">ÇALIŞMA ZAMANI</text>
+<path d="M 160,232 V 304" fill="none" stroke="#5d4a62" stroke-width="1.2" marker-end="url(#pipeline-arrow)"/>
+<path d="M 260,344 H 360" fill="none" stroke="#5d4a62" stroke-width="1.2" marker-end="url(#pipeline-arrow)"/>
+<path d="M 460,304 V 232" fill="none" stroke="#5d4a62" stroke-width="1.2" marker-end="url(#pipeline-arrow)"/>
+<path d="M 560,192 H 680" fill="none" stroke="#5d4a62" stroke-width="1.2" marker-end="url(#pipeline-arrow)"/>
+<path d="M 780,232 V 264" fill="none" stroke="#5d4a62" stroke-width="1.2" marker-end="url(#pipeline-arrow)"/>
+<path d="M 780,344 V 376" fill="none" stroke="#5d4a62" stroke-width="1.2" marker-end="url(#pipeline-arrow)"/>
+<rect x="60" y="152" width="200" height="80" rx="6" fill="#f2f6e9"/>
+<rect x="60" y="152" width="200" height="80" rx="6" fill="#220c29" fill-opacity="0.03" stroke="#220c29" stroke-opacity="0.3" stroke-width="1"/>
+<rect x="68" y="158" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="80" y="167" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">SRC</text>
+<text x="160" y="196" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Kaynak anlık görüntü</text>
+<text x="160" y="214" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">data/sources/izmir/</text>
+<rect x="60" y="304" width="200" height="80" rx="6" fill="#f2f6e9"/>
+<rect x="60" y="304" width="200" height="80" rx="6" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="1"/>
+<rect x="68" y="310" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="80" y="319" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">ADP</text>
+<text x="160" y="348" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">5 modlu adaptörler</text>
+<text x="160" y="366" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">src/adapters/</text>
+<rect x="360" y="304" width="200" height="80" rx="6" fill="#f2f6e9"/>
+<rect x="360" y="304" width="200" height="80" rx="6" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="1"/>
+<rect x="368" y="310" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="380" y="319" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">BLD</text>
+<text x="460" y="348" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Doğrula + normalize et</text>
+<text x="460" y="366" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">src/pipeline/ · transfers</text>
+<rect x="360" y="152" width="200" height="80" rx="6" fill="#f2f6e9"/>
+<rect x="360" y="152" width="200" height="80" rx="6" fill="#123b40" fill-opacity="0.08" stroke="#123b40" stroke-opacity="1" stroke-width="1"/>
+<rect x="368" y="158" width="28" height="12" rx="2" fill="none" stroke="#123b40" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="382" y="167" fill="#123b40" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">DATA</text>
+<text x="460" y="196" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Sürümlü İzmir paketi</text>
+<text x="460" y="214" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">SHA-256 · datasetVersion</text>
+<rect x="680" y="152" width="200" height="80" rx="6" fill="#f2f6e9"/>
+<rect x="680" y="152" width="200" height="80" rx="6" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="1"/>
+<rect x="688" y="158" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="700" y="167" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">RUN</text>
+<text x="780" y="196" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Graf + yönlendirme</text>
+<text x="780" y="214" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">yönlü kenarlar · Dijkstra</text>
+<rect x="680" y="264" width="200" height="80" rx="6" fill="#f2f6e9"/>
+<rect x="680" y="264" width="200" height="80" rx="6" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="1"/>
+<rect x="688" y="270" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="700" y="279" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">RUN</text>
+<text x="780" y="308" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Bulmaca motoru</text>
+<text x="780" y="326" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">tohumlu üretim · puanlama</text>
+<rect x="680" y="376" width="200" height="80" rx="6" fill="#f2f6e9"/>
+<rect x="680" y="376" width="200" height="80" rx="6" fill="#220c29" fill-opacity="0.03" stroke="#220c29" stroke-opacity="0.3" stroke-width="1"/>
+<rect x="688" y="382" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="700" y="391" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+<text x="780" y="420" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">React + MapLibre</text>
+<text x="780" y="438" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">apps/web/ · çevrimdışı</text>
+<line x1="40" y1="532" x2="920" y2="532" stroke="#220c29" stroke-opacity="0.10" stroke-width="0.8"/>
+<text x="40" y="558" fill="#5d4a62" font-size="8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.14em">LEGEND</text>
+<rect x="140" y="546" width="16" height="12" rx="2" fill="#220c29" fill-opacity="0.03" stroke="#220c29" stroke-opacity="0.3" stroke-width="0.8"/>
+<text x="164" y="556" fill="#5d4a62" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.06em">KAYNAK</text>
+<rect x="330" y="546" width="16" height="12" rx="2" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="0.8"/>
+<text x="354" y="556" fill="#5d4a62" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.06em">HAT</text>
+<rect x="520" y="546" width="16" height="12" rx="2" fill="#123b40" fill-opacity="0.08" stroke="#123b40" stroke-opacity="1" stroke-width="0.8"/>
+<text x="544" y="556" fill="#5d4a62" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.06em">SÜRÜMLÜ VERİ</text>
+<rect x="710" y="546" width="16" height="12" rx="2" fill="#220c29" fill-opacity="0.03" stroke="#220c29" stroke-opacity="0.3" stroke-width="0.8"/>
+<text x="734" y="556" fill="#5d4a62" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.06em">ÇALIŞMA / ARAYÜZ</text>
+</svg>
