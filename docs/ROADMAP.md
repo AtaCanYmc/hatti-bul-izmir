@@ -17,12 +17,12 @@ A feature should not be labelled complete solely because a UI mock or code path 
 
 **Goal:** establish a maintainable project skeleton and authoritative contracts.
 
-- [ ] Create repository and initial package structure.
-- [ ] Add README, AGENTS and project docs.
-- [ ] Select package manager and baseline tooling.
-- [ ] Add lint, type-check, test and build scripts.
-- [ ] Define domain and dataset schema versions.
-- [ ] Record architecture decisions.
+- [x] Create repository and initial package structure.
+- [x] Add README, AGENTS and project docs.
+- [x] Select package manager and baseline tooling.
+- [x] Add lint, type-check, test and build scripts.
+- [x] Define domain and dataset schema versions.
+- [x] Record architecture decisions.
 
 **Exit criteria:** local development commands and CI baseline work; agents can identify scope and conventions.
 
@@ -30,15 +30,15 @@ A feature should not be labelled complete solely because a UI mock or code path 
 
 **Goal:** know exactly which İzmir data can power a playable graph.
 
-- [ ] Inspect current Open Data CS version and endpoint contracts.
-- [ ] Inspect ESHOT data for stop IDs, line IDs, direction and ordered patterns.
-- [ ] Inspect Metro data for station order/direction and service detail.
-- [ ] Inspect Tram data for line/station order and direction.
-- [ ] Inspect İZBAN data for station sequence and direction.
-- [ ] Inspect Vapur data for piers, route/line sequence and sailing structure.
-- [ ] Record dataset licenses and attribution requirements.
-- [ ] Build small fixtures and source manifests.
-- [ ] Identify gaps and mark modes active/inactive.
+- [x] Inspect current Open Data CS version and endpoint contracts.
+- [x] Inspect ESHOT data for stop IDs, line IDs, direction and ordered patterns.
+- [x] Inspect Metro data for station order/direction and service detail.
+- [x] Inspect Tram data for line/station order and direction.
+- [x] Inspect İZBAN data for station sequence and direction.
+- [x] Inspect Vapur data for piers, route/line sequence and sailing structure.
+- [x] Record dataset licenses and attribution requirements.
+- [x] Build small fixtures and source manifests.
+- [x] Identify gaps and mark modes active/inactive.
 
 **Exit criteria:** at least one transport mode has an end-to-end, source-traceable graph; no invented edges.
 
@@ -60,9 +60,9 @@ A feature should not be labelled complete solely because a UI mock or code path 
 
 **Goal:** prove the network supports solvable puzzles.
 
-- [ ] Implement reachability and Dijkstra baseline.
-- [ ] Implement player-route validation.
-- [ ] Implement transfer counting policy.
+- [x] Implement reachability and Dijkstra baseline.
+- [x] Implement player-route validation.
+- [x] Implement transfer counting policy.
 - [ ] Generate seeded reachable start/target pairs.
 - [ ] Add challenge solvability checks.
 - [ ] Add score breakdown implementation.
