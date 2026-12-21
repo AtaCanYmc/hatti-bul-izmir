@@ -1,51 +1,46 @@
-# Contributing
+# Katkı Rehberi
 
-Thanks for considering a contribution to HATTI BUL: İzmir.
+Bu depo gerçek İzmir toplu taşıma verilerini doğrulayarak oynanabilir rota bulmacalarına dönüştürür. Katkılar veri doğruluğunu, deterministik davranışı ve mimari sınırları korumalıdır.
 
-## Before starting
+## Geliştirme Akışı
 
-- Read `PROJECT_BRIEF.md` and `AGENTS.md`.
-- Check `docs/MVP_SCOPE.md` to confirm the work belongs in the current release.
-- Search existing issues and the roadmap to avoid duplicate work.
-- For transport data changes, read `docs/TRANSPORT_DATA.md` and `docs/PRIVACY_LEGAL_AND_ATTRIBUTION.md`.
+1. `main` dalından yeni bir çalışma dalı açın (`feat/...`, `fix/...`, `docs/...`, `chore/...`).
+2. Değişiklikleri küçük ve tek amaçlı tutun.
+3. İlgili birim ve bütünleştirme testlerini ekleyin veya güncelleyin.
+4. PR açmadan önce tam doğrulama komutunu çalıştırın:
 
-## Contribution principles
+```bash
+make check
+```
 
-- Prefer small, focused changes.
-- Keep domain logic independent of UI and data-source adapters.
-- Add tests for new rules and edge cases.
-- Preserve provenance for imported data.
-- Avoid introducing new dependencies without explaining their purpose and maintenance cost.
-- Do not include live API responses, user secrets or personal data in fixtures.
+Veri kaynakları veya aktarma kayıtları değiştiyse veri paketini yeniden üretin:
 
-## Suggested workflow
+```bash
+make dataset-build
+```
 
-1. Create a focused branch.
-2. Implement one issue or coherent change.
-3. Add tests and update relevant documentation.
-4. Run lint, type-check and tests.
-5. Open a pull request with context, screenshots for visible UI changes, test results and known limitations.
+Bulmaca üretimi veya kısıtlı çözücü değiştiyse 1.000 tohumlu ölçümü çalıştırın:
 
-## Pull request checklist
+```bash
+make benchmark
+```
 
-- [ ] Scope matches the current roadmap/MVP.
-- [ ] Relevant tests were added or updated.
-- [ ] Lint and type-check pass.
-- [ ] Data-source assumptions are documented and verified.
-- [ ] Documentation and decision records are updated where necessary.
-- [ ] No keys, tokens, personal data or unlicensed datasets were committed.
-- [ ] UI changes include desktop and narrow-screen checks where applicable.
+## Commit Biçimi
 
-## Commit messages
+Conventional Commits biçimi kullanılır: `<type>(<scope>): <açıklama>`.
 
-Use clear, action-oriented messages. Conventional Commits are recommended, for example:
+| Tür | Kullanım |
+| :--- | :--- |
+| `feat` | Yeni özellik veya veri yeteneği |
+| `fix` | Hata düzeltmesi |
+| `docs` | Belge güncellemeleri |
+| `refactor` | Davranış değiştirmeyen kod düzenlemesi |
+| `test` | Test ekleme veya güncelleme |
+| `chore` | Derleme, CI veya bakım işleri |
 
-- `feat(game): add daily challenge seed`
-- `feat(routing): validate directed route segments`
-- `fix(data): reject invalid stop coordinates`
-- `docs(data): clarify ferry source limitations`
-- `test(scoring): cover transfer constraint failures`
+## Temel Kurallar
 
-## Data contributions
-
-A data contribution must identify the source, access date, license/terms, transformation process and validation method. A screenshot or map appearance is not sufficient proof that two stops are connected. If the source does not establish a fact, mark it as unresolved instead of guessing.
+- Çekirdek `src/` paketlerine React, MapLibre veya tarayıcı API bağımlılığı eklemeyin.
+- Doğrulanmamış ulaşım bağlantıları, aktarma süreleri veya sefer saatleri uydurmayın.
+- Oyuncu metinlerinde doğal Türkçe kullanın; kod ve API isimlerinde İngilizce kullanın.
+- Ayrıntılı mühendislik kuralları için [AGENTS.md](AGENTS.md) dosyasını okuyun.
