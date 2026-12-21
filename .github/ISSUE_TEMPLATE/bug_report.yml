@@ -1,22 +1,63 @@
-name: Bug Report
-description: Report a bug in routing, transit data, puzzle generation, or the web UI.
+name: Hata bildirimi / Bug report
+description: Oyunda, rotada, veride veya arayüzde hata. Report a bug in gameplay, routing, transit data or the UI.
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Teşekkürler! Sürümü oyunda **Hakkında ve Veri** ekranında bulabilirsiniz. Güvenlik açıklarını burada değil, [Security Advisories](https://github.com/AtaCanYmc/hatti-bul-izmir/security/advisories/new) üzerinden bildirin.
   - type: textarea
     id: summary
     attributes:
-      label: What happened?
-      description: Concise description of the defect.
+      label: Ne oldu? / What happened?
+      description: Kısa açıklama. Beklediğiniz davranış neydi?
     validations:
       required: true
-  - type: input
-    id: seed
-    attributes:
-      label: Challenge Seed & Dataset Version (if applicable)
-      placeholder: "2026-12-21-gunun-gorevi / 2026.12.21-izmir-m5"
   - type: textarea
     id: steps
     attributes:
-      label: Steps to Reproduce
+      label: Tekrar etme adımları / Steps to reproduce
+      placeholder: |
+        1. Günün Görevi → Başla
+        2. "Narlıdere İtfaiye"den 2. durağı seç
+        3. ...
     validations:
       required: true
+  - type: input
+    id: version
+    attributes:
+      label: Sürüm ve veri paketi / Version and dataset
+      placeholder: "Sürüm 0.9.0-beta.1 · Veri paketi 2026.12.21-izmir-m5"
+    validations:
+      required: true
+  - type: input
+    id: challenge
+    attributes:
+      label: Görev kodu / Challenge id (varsa)
+      placeholder: "daily-2026-12-21 veya Seferberlik Konak 3"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Alan / Area
+      options:
+        - Oynanış / Gameplay
+        - Ulaşım verisi (durak, hat, aktarma) / Transit data
+        - Puan veya ustalık / Scoring or mastery
+        - Harita / Map
+        - Mobil / Mobile
+        - Erişilebilirlik / Accessibility
+        - Diğer / Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Cihaz ve tarayıcı / Device and browser
+      placeholder: "iPhone 13, Safari 18 · Windows 11, Chrome 131"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Ekran görüntüsü veya konsol hatası / Screenshot or console error
+      description: Kişisel bilgi içermediğinden emin olun.

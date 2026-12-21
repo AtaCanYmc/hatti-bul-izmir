@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // Serves the production build under the GitHub Pages project sub-path so every
 // run also verifies relative asset loading (vite `base: "./"`).
 const BASE_PATH = "/hatti-bul-izmir/";
-const PORT = 4173;
+const PORT = Number(process.env.E2E_PORT ?? 4173);
 
 export default defineConfig({
   testDir: "./e2e",

@@ -106,6 +106,15 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Cypress (no WebKit); seeding the campaign independently of the generator version (would change every current level).
 - **Consequences:** Shipping a generator change that alters puzzles requires a deliberate `CAMPAIGN_VERSION` bump and an updated fingerprint. No runtime dependency is added.
 
+## D-014 — Public beta versioning and draft-only releases
+
+- **Status:** Accepted
+- **Date:** 2026-12-21
+- **Context:** M12 opens a public beta. Testers need a citable build, and releases must not go out without the maintainer.
+- **Decision:** Version the web app and root package `0.9.0-beta.N` (SemVer pre-release) until a stable `1.0.0`. Pushing a `v*` tag runs `make check`, builds the site and creates a **draft** GitHub release with the matching `CHANGELOG.md` section and a zipped build; the maintainer reviews and publishes it manually. The version is shown in "Hakkında ve Veri" and asked for in issue forms.
+- **Alternatives:** Calendar versions (do not signal stability); auto-published releases (no human gate).
+- **Consequences:** Every release needs a `## [x.y.z]` changelog section, or the workflow fails. The dataset keeps its own version string.
+
 ## How to add a decision
 
 Use this format:

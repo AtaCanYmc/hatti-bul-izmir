@@ -102,7 +102,7 @@ test("gameplay gif", async ({ browser }) => {
 
   const webm = join(videoDir, readdirSync(videoDir).find((f) => f.endsWith(".webm"))!);
   const gif = join(DOCS, "gameplay.gif");
-  const filters = "fps=10,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle";
+  const filters = "fps=6,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=48:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle";
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", "0.8", "-i", webm, "-vf", filters, "-loop", "0", gif]);
 });
 
