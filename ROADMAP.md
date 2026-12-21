@@ -46,13 +46,13 @@ A feature should not be labelled complete solely because a UI mock or code path 
 
 **Goal:** build a stable graph independent of source formats.
 
-- [ ] Implement canonical types.
-- [ ] Implement source adapters and normalization.
-- [ ] Build route-pattern directed edges.
-- [ ] Add explicit reviewed transfers.
-- [ ] Add graph validation report.
+- [x] Implement canonical types.
+- [x] Implement source adapters and normalization.
+- [x] Build route-pattern directed edges.
+- [x] Add explicit reviewed transfers.
+- [x] Add graph validation report.
 - [ ] Generate versioned İzmir dataset bundle.
-- [ ] Add graph integrity tests.
+- [x] Add graph integrity tests.
 
 **Exit criteria:** dataset builds reproducibly and graph invariants pass.
 
