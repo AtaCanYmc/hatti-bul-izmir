@@ -12,5 +12,5 @@
     "resolveJsonModule": true,
     "isolatedModules": true
   },
-  "include": ["src", "../../src/transit-schema", "../../src/graph", "../../src/routing", "../../src/challenges"]
+  "include": ["src", "../../src/transit-schema", "../../src/graph", "../../src/routing", "../../src/challenges", "../../src/campaign"]
 }

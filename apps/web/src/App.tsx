@@ -1,5 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  buildDailyPuzzle,
+  buildIzmirCampaign,
+  formatShareableDailyResult,
+  getIstanbulDailyDateKey,
+  isCampaignLevelUnlocked,
+  parseProgressState,
+  recordCampaignAttempt,
+  recordDailyAttempt,
+  STORAGE_KEY,
+  type CampaignChapterId,
+  type CampaignLevel,
+  type PlayerProgressState,
+} from "../../../src/campaign/index.js";
+import {
   generatePuzzle,
   scorePlayerRoute,
   type ChallengeMode,
@@ -121,6 +135,28 @@ const FILTER_MODES: readonly { mode: TransitMode; label: string }[] = [
 export function App() {
   const graph = useMemo(() => buildTransportGraph(IZMIR_SNAPSHOT), []);
   const edgeById = useMemo(() => new Map(graph.edges.map((e) => [e.id, e])), [graph]);
+  const campaign = useMemo(() => buildIzmirCampaign(graph), [graph]);
+  const allCampaignLevels = useMemo(
+    () => campaign.chapters.flatMap((c) => c.levels),
+    [campaign],
+  );
+  const allCampaignLevelIds = useMemo(
+    () => allCampaignLevels.map((l) => l.id),
+    [allCampaignLevels],
+  );
+  const todayKey = useMemo(() => getIstanbulDailyDateKey(), []);
+
+  const [progress, setProgress] = useState<PlayerProgressState>(() => {
+    try {
+      return parseProgressState(window.localStorage.getItem(STORAGE_KEY)).state;
+    } catch {
+      return parseProgressState(null).state;
+    }
+  });
+  const [showCampaign, setShowCampaign] = useState(false);
+  const [activeChapterId, setActiveChapterId] = useState<CampaignChapterId>("konak");
+  const [activeCampaignLevel, setActiveCampaignLevel] = useState<CampaignLevel | null>(null);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   const [screen, setScreen] = useState<ScreenMode>("home");
   const [challengeMode, setChallengeMode] = useState<ChallengeMode>("daily");
@@ -144,17 +180,43 @@ export function App() {
   const seedList = SEEDS_BY_MODE[challengeMode];
   const seed = seedList[seedIndex % seedList.length]!;
 
-  const puzzleOutcome = useMemo(
-    () =>
-      generatePuzzle(graph, {
-        seed,
-        mode: challengeMode,
-        templateId: challengeMode === "scenario" ? "multimodal_tradeoff" : undefined,
-        requestedDifficulty,
-        minEdges: 2,
-      }),
-    [graph, seed, challengeMode, requestedDifficulty],
-  );
+  const puzzleOutcome = useMemo(() => {
+    if (activeCampaignLevel) {
+      return {
+        ok: true,
+        puzzle: {
+          challenge: activeCampaignLevel.challenge,
+          templateId: activeCampaignLevel.templateId,
+          difficulty: activeCampaignLevel.difficulty,
+          difficultyBasis: "heuristic" as const,
+          simulatedDisruption: activeCampaignLevel.simulatedDisruption,
+          quality: {
+            decisionPoints: 0,
+            alternativeRouteCount: 1,
+            paretoTradeoffCount: 1,
+            transferComplexity: activeCampaignLevel.challenge.baseline.transferCount,
+            modeCount: 1,
+            qualityScore: 0,
+          },
+          paretoFront: [],
+          attemptsUsed: 1,
+          fallbackUsed: false,
+        },
+        rejections: {},
+      };
+    }
+    if (challengeMode === "daily" && requestedDifficulty === undefined) {
+      const dailyPuzzle = buildDailyPuzzle(graph, todayKey);
+      return { ok: Boolean(dailyPuzzle), puzzle: dailyPuzzle, rejections: {} };
+    }
+    return generatePuzzle(graph, {
+      seed,
+      mode: challengeMode,
+      templateId: challengeMode === "scenario" ? "simulated_disruption" : undefined,
+      requestedDifficulty,
+      minEdges: 2,
+    });
+  }, [graph, seed, challengeMode, requestedDifficulty, activeCampaignLevel, todayKey]);
   const puzzle = puzzleOutcome.puzzle;
   const challenge = puzzle?.challenge ?? null;
 
@@ -209,11 +271,36 @@ export function App() {
     });
   }, []);
 
+  const persistProgress = useCallback((next: PlayerProgressState) => {
+    setProgress(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors in private browsing
+    }
+  }, []);
+
   const startMode = useCallback((mode: ChallengeMode) => {
+    setActiveCampaignLevel(null);
+    setShowCampaign(false);
     setChallengeMode(mode);
     setSeedIndex(0);
     setSelectedEdgeIds([]);
     setScoreResult(null);
+    setCopiedShare(false);
+    setConfirmReset(false);
+    setReplayCount(null);
+    setScreen("briefing");
+    soundEngine.playStep();
+  }, []);
+
+  const startCampaignLevel = useCallback((level: CampaignLevel) => {
+    setActiveCampaignLevel(level);
+    setShowCampaign(false);
+    setChallengeMode("scenario");
+    setSelectedEdgeIds([]);
+    setScoreResult(null);
+    setCopiedShare(false);
     setConfirmReset(false);
     setReplayCount(null);
     setScreen("briefing");
@@ -267,13 +354,19 @@ export function App() {
     }
     const result = scorePlayerRoute(graph, challenge, selectedEdgeIds);
     setScoreResult(result);
+    setCopiedShare(false);
     setScreen("results");
+    if (activeCampaignLevel) {
+      persistProgress(recordCampaignAttempt(progress, activeCampaignLevel.id, result.valid, result.totalScore));
+    } else if (challengeMode === "daily") {
+      persistProgress(recordDailyAttempt(progress, todayKey, result.valid, result.totalScore));
+    }
     if (result.valid) {
       soundEngine.playComplete();
     } else {
       soundEngine.playInvalid();
     }
-  }, [challenge, atDestination, graph, selectedEdgeIds]);
+  }, [challenge, atDestination, graph, selectedEdgeIds, activeCampaignLevel, challengeMode, persistProgress, progress, todayKey]);
 
   const handleNextChallenge = useCallback(() => {
     setSeedIndex((i) => i + 1);
@@ -425,10 +518,25 @@ export function App() {
             <button
               type="button"
               className="btn-primary chamfer"
+              onClick={() => {
+                soundEngine.playStep();
+                setShowCampaign(true);
+              }}
+            >
+              <span>Seferberlik ({Object.values(progress.campaignLevels).filter((l) => l.completed).length}/{allCampaignLevels.length})</span>
+              <span className="menu-hint">5 bölüm · 30 el yapımı aşamalı görev</span>
+            </button>
+            <button
+              type="button"
+              className="btn-gulf chamfer"
               onClick={() => startMode("daily")}
             >
-              <span>Günün Görevi</span>
-              <span className="menu-hint">Tohumlu günlük bulmaca</span>
+              <span>Günün Görevi ({todayKey})</span>
+              <span className="menu-hint">
+                {progress.dailyHistory[todayKey]?.completed
+                  ? `Tamamlandı · En iyi: ${progress.dailyHistory[todayKey]!.bestScore}`
+                  : "Europe/Istanbul günlük bulmaca"}
+              </span>
             </button>
             <button
               type="button"
@@ -436,15 +544,15 @@ export function App() {
               onClick={() => startMode("free_journey")}
             >
               <span>Serbest Yolculuk</span>
-              <span className="menu-hint">Kısıtsız keşif rotaları</span>
+              <span className="menu-hint">Zorluk seçimi ve sınırsız tohum</span>
             </button>
             <button
               type="button"
               className="btn-gulf chamfer"
               onClick={() => startMode("scenario")}
             >
-              <span>Senaryo Görevi</span>
-              <span className="menu-hint">En fazla 1 aktarma</span>
+              <span>Kesinti Görevleri</span>
+              <span className="menu-hint">Simüle hat kesintileri (oyun içi kurgu)</span>
             </button>
           </nav>
 
@@ -736,12 +844,41 @@ export function App() {
               </ul>
 
               <div className="panel-actions-stack">
+                {challengeMode === "daily" && !activeCampaignLevel && (
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={() => {
+                      const text = formatShareableDailyResult(todayKey, scoreResult);
+                      void navigator.clipboard?.writeText(text);
+                      setCopiedShare(true);
+                    }}
+                  >
+                    {copiedShare ? "Sonuç Kopyalandı" : "Sonucu Paylaş (Sürprizsiz)"}
+                  </button>
+                )}
+                {activeCampaignLevel && (() => {
+                  const idx = allCampaignLevels.findIndex((l) => l.id === activeCampaignLevel.id);
+                  const nextLvl = idx >= 0 ? allCampaignLevels[idx + 1] : undefined;
+                  if (!nextLvl) return null;
+                  return (
+                    <button
+                      type="button"
+                      className="btn-ink chamfer"
+                      onClick={() => startCampaignLevel(nextLvl)}
+                    >
+                      Sonraki Bölüm: {nextLvl.title}
+                    </button>
+                  );
+                })()}
                 <button type="button" className="btn-outline" onClick={handleReplay}>
                   Rotayı Tekrar İzle
                 </button>
-                <button type="button" className="btn-ink chamfer" onClick={handleNextChallenge}>
-                  Yeni Görev
-                </button>
+                {!activeCampaignLevel && (
+                  <button type="button" className="btn-ink chamfer" onClick={handleNextChallenge}>
+                    Yeni Görev
+                  </button>
+                )}
                 <button type="button" className="btn-outline" onClick={() => setScreen("home")}>
                   Ana Menü
                 </button>
@@ -749,6 +886,68 @@ export function App() {
             </div>
           )}
         </aside>
+      )}
+
+      {/* CAMPAIGN OVERLAY */}
+      {showCampaign && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Seferberlik">
+          <div className="modal-panel campaign-modal">
+            <div className="campaign-header">
+              <h2>Seferberlik — 5 Bölüm</h2>
+              <button type="button" className="btn-tiny" onClick={() => setShowCampaign(false)}>
+                Kapat
+              </button>
+            </div>
+            <div className="chapter-tabs" role="tablist">
+              {campaign.chapters.map((ch) => (
+                <button
+                  key={ch.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeChapterId === ch.id}
+                  className={`btn-tiny ${activeChapterId === ch.id ? "is-active-tier" : ""}`}
+                  onClick={() => setActiveChapterId(ch.id)}
+                >
+                  {ch.title}
+                </button>
+              ))}
+            </div>
+            {campaign.chapters
+              .filter((ch) => ch.id === activeChapterId)
+              .map((ch) => (
+                <div key={ch.id} className="chapter-body">
+                  <p className="muted-note">{ch.description}</p>
+                  <div className="level-grid">
+                    {ch.levels.map((lvl) => {
+                      const unlocked = isCampaignLevelUnlocked(progress, allCampaignLevelIds, lvl.id);
+                      const rec = progress.campaignLevels[lvl.id];
+                      return (
+                        <button
+                          key={lvl.id}
+                          type="button"
+                          className={`level-tile ${rec?.completed ? "is-done" : ""}`}
+                          disabled={!unlocked}
+                          onClick={() => startCampaignLevel(lvl)}
+                        >
+                          <strong>
+                            {lvl.order}. {lvl.title}
+                          </strong>
+                          <span className="muted-note">{lvl.subtitle}</span>
+                          <span className="level-meta">
+                            {rec?.completed
+                              ? `Tamamlandı · ${rec.bestScore}`
+                              : unlocked
+                                ? DIFFICULTY_TR[lvl.difficulty]
+                                : "Kilitli"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+          </div>
+        </div>
       )}
 
       {/* PAUSE OVERLAY */}
