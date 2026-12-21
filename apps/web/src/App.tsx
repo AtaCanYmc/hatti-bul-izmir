@@ -124,6 +124,7 @@ export function App() {
 
   const [screen, setScreen] = useState<ScreenMode>("home");
   const [challengeMode, setChallengeMode] = useState<ChallengeMode>("daily");
+  const [requestedDifficulty, setRequestedDifficulty] = useState<DifficultyTier | undefined>(undefined);
   const [seedIndex, setSeedIndex] = useState(0);
   const [selectedEdgeIds, setSelectedEdgeIds] = useState<string[]>([]);
   const [scoreResult, setScoreResult] = useState<ScoreResult | null>(null);
@@ -149,9 +150,10 @@ export function App() {
         seed,
         mode: challengeMode,
         templateId: challengeMode === "scenario" ? "multimodal_tradeoff" : undefined,
+        requestedDifficulty,
         minEdges: 2,
       }),
-    [graph, seed, challengeMode],
+    [graph, seed, challengeMode, requestedDifficulty],
   );
   const puzzle = puzzleOutcome.puzzle;
   const challenge = puzzle?.challenge ?? null;
@@ -500,6 +502,25 @@ export function App() {
                     <strong>{DIFFICULTY_TR[puzzle.difficulty]}</strong>
                   </div>
                 )}
+                <div className="rule-row">
+                  <span>Zorluk seçimi</span>
+                  <div className="difficulty-pills" role="group" aria-label="Zorluk seçimi">
+                    {([undefined, "easy", "medium", "hard"] as const).map((tier) => (
+                      <button
+                        key={tier ?? "auto"}
+                        type="button"
+                        className={`btn-tiny ${requestedDifficulty === tier ? "is-active-tier" : ""}`}
+                        onClick={() => {
+                          setRequestedDifficulty(tier);
+                          setSelectedEdgeIds([]);
+                          setScoreResult(null);
+                        }}
+                      >
+                        {tier === undefined ? "Oto" : tier === "easy" ? "Kolay" : tier === "medium" ? "Orta" : "Zor"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 {puzzle?.simulatedDisruption && (
                   <div className="rule-row">
                     <span>Simüle kesinti</span>
