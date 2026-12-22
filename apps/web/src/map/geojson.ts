@@ -65,9 +65,51 @@ function edgeLine(graph: TransportGraph, edge: GraphEdge, props: EdgeProps): Fea
   };
 }
 
+/** Ground distance between two stops in metres, flat-earth: transfers are a few hundred metres. */
+function stopDistance(graph: TransportGraph, a: string, b: string): number {
+  const p = graph.nodes.get(a)!.stop;
+  const q = graph.nodes.get(b)!.stop;
+  const kx = 111_320 * Math.cos((((p.lat + q.lat) / 2) * Math.PI) / 180);
+  return Math.hypot((p.lat - q.lat) * 110_540, (p.lon - q.lon) * kx);
+}
+
+/**
+ * The walking transfers drawn as interchange plates: one link per stop pair, only the shortest
+ * links that still join every stop of a hub (a minimum spanning tree), so a hub of three or four
+ * stops reads as one bar instead of a ring of crossing links. Ties break on edge id.
+ */
+export function hubLinks(graph: TransportGraph, transfers: readonly GraphEdge[]): GraphEdge[] {
+  const byPair = new Map<string, GraphEdge>();
+  for (const edge of transfers) {
+    const key = edge.from < edge.to ? `${edge.from}|${edge.to}` : `${edge.to}|${edge.from}`;
+    const seen = byPair.get(key);
+    if (!seen || edge.id < seen.id) byPair.set(key, edge);
+  }
+  const ranked = [...byPair.values()]
+    .map((edge) => ({ edge, length: stopDistance(graph, edge.from, edge.to) }))
+    .sort((a, b) => a.length - b.length || (a.edge.id < b.edge.id ? -1 : 1));
+  const parent = new Map<string, string>();
+  const root = (id: string): string => {
+    let r = id;
+    while (parent.has(r)) r = parent.get(r)!;
+    return r;
+  };
+  const links: GraphEdge[] = [];
+  for (const { edge } of ranked) {
+    const a = root(edge.from);
+    const b = root(edge.to);
+    if (a === b) continue;
+    parent.set(a, b);
+    links.push(edge);
+  }
+  return links;
+}
+
 /**
  * The network layer. A hidden mode drops its route edges, except those on the
  * player's route or among the next choices: filters never hide the way forward.
+ * Walking transfers become interchange plates (see hubLinks) between stops whose
+ * modes are visible, or that the route or the next choices use.
  */
 export function networkFeatures(
   graph: TransportGraph,
@@ -75,13 +117,26 @@ export function networkFeatures(
   keepEdgeIds: ReadonlySet<string>,
 ): FeatureCollection<LineString, EdgeProps> {
   const features: Feature<LineString, EdgeProps>[] = [];
+  const shownStop = (id: string) => {
+    const node = graph.nodes.get(id);
+    return node !== undefined && visibleModes.has(node.stop.mode);
+  };
+  const transfers: GraphEdge[] = [];
   for (const edge of graph.edges) {
-    if (edge.kind === "route" && !visibleModes.has(edge.mode) && !keepEdgeIds.has(edge.id)) continue;
-    const f = edgeLine(graph, edge, {
-      id: edge.id,
-      kind: edge.kind,
-      mode: edge.kind === "route" ? edge.mode : "transfer",
-    });
+    if (edge.kind === "transfer") {
+      if (keepEdgeIds.has(edge.id) || (shownStop(edge.from) && shownStop(edge.to))) transfers.push(edge);
+      continue;
+    }
+    if (!visibleModes.has(edge.mode) && !keepEdgeIds.has(edge.id)) continue;
+    const f = edgeLine(graph, edge, { id: edge.id, kind: edge.kind, mode: edge.mode });
+    if (f) features.push(f);
+  }
+  // A transfer on the route or among the choices is drawn even where the tree skips it.
+  const links = hubLinks(graph, transfers);
+  const linked = new Set(links.map((e) => e.id));
+  for (const edge of transfers) if (keepEdgeIds.has(edge.id) && !linked.has(edge.id)) links.push(edge);
+  for (const edge of links) {
+    const f = edgeLine(graph, edge, { id: edge.id, kind: edge.kind, mode: "transfer" });
     if (f) features.push(f);
   }
   return collection(features);

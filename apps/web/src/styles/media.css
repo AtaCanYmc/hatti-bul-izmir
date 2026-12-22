@@ -125,6 +125,13 @@
 
 /* Touch: every control is at least 44×44 CSS px (F18). */
 @media (pointer: coarse) {
+  /* The OSM credit link keeps the credit line's look but gets a 44px tall tap area. */
+  .map-credits a {
+    display: inline-block;
+    padding: 15px 4px;
+    margin: -15px -4px;
+  }
+
   .btn-tiny,
   .btn-link-gulf,
   .btn-icon-gulf,

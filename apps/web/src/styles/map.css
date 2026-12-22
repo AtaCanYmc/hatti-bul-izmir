@@ -118,6 +118,10 @@
   font-size: var(--text-xs);
 }
 
+.map-credits a {
+  color: inherit;
+}
+
 .map-unavailable {
   position: absolute;
   inset: auto var(--space-4) var(--space-12) var(--space-4);

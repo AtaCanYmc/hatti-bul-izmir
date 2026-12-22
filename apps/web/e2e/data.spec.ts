@@ -10,6 +10,10 @@ test.describe("data credibility (M14 phase 5)", () => {
     const sources = dialog.locator(".source-list li");
     await expect(sources).toHaveCount(6);
     for (const text of await sources.allTextContents()) expect(text).toMatch(/Alındı: 21 Aralık 2026/);
+    // The coastline is map artwork, not a transit source: its own line, with its own OSM date.
+    await expect(dialog.locator(".map-source")).toContainText("© OpenStreetMap katkıcıları");
+    await expect(dialog.locator(".map-source")).toContainText("ODbL-1.0");
+    await expect(dialog.locator(".map-source")).toContainText("Alındı: 23 Aralık 2026");
     await expect(dialog.getByText(/İZBAN sürelerinin çoğu/)).toBeVisible();
     await expect(dialog.getByText(/2026\.12\.22-izmir-m14/)).toBeVisible();
     expect(errors).toEqual([]);

@@ -1,4 +1,5 @@
 import type { World } from "../game/world.js";
+import { IZMIR_LAND_OSM_TIMESTAMP } from "../data/izmirCoastline.js";
 import { Dialog } from "./Dialog.js";
 
 const retrievedDate = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "long" });
@@ -37,6 +38,17 @@ export function AboutDialog({ world, onClose }: { world: World; onClose: () => v
           </li>
         ))}
       </ul>
+      <p className="map-source">
+        Harita:{" "}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+          © OpenStreetMap katkıcıları
+        </a>{" "}
+        · Kıyı çizgisi · Lisans:{" "}
+        <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">
+          ODbL-1.0
+        </a>
+        {retrievedOn(IZMIR_LAND_OSM_TIMESTAMP) && <> · Alındı: {retrievedOn(IZMIR_LAND_OSM_TIMESTAMP)}</>}
+      </p>
       <p className="muted-note">
         İZBAN sürelerinin çoğu, kaynaktaki resmî istasyon mesafelerinden tahmin edilir. Alsancak, Halkapınar&apos;dan
         ayrılan kısa kol olarak gösterilir. Vapur süreleri yöne göre tarifeden alınır, bu yüzden gidiş ve dönüş farklı
