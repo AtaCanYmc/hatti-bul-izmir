@@ -345,7 +345,7 @@ test.describe("phone layout (M14 phase 3)", () => {
     const panel = page.locator(".play-panel");
     await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBe(0);
     await expect(page.getByText("1–9")).toHaveCount(0);
-    await expect(page.getByText(/haritadaki sarı durağa dokunarak/)).toBeVisible();
+    await expect(page.getByText(/haritadaki mavi durağa dokunarak/)).toBeVisible();
 
     const toggle = page.getByRole("button", { name: /^Hatlar/ });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");

@@ -1,4 +1,4 @@
-/* Shell, map stage and the play panel frame. */
+/* Shell, map wall and the signage column on its left edge. */
 
 .korfez-shell {
   position: relative;
@@ -17,63 +17,66 @@
   height: 100%;
 }
 
-/* LEFT 372px PLAY PANEL */
+/* The concourse column: a sign on top, the ticket and the departures board below it. */
 .play-panel {
   position: absolute;
   top: 0;
   left: 0;
   bottom: 0;
-  width: 372px;
-  background: var(--lime);
-  border-right: 2px solid var(--ink);
+  width: 400px;
+  background: var(--paper-warm);
+  border-right: 2px solid var(--type-ink);
   display: flex;
   flex-direction: column;
   z-index: 10;
 }
 
+/* The platform strip: menu, mode and task. Quiet so the sign below can be loud. */
 .panel-brand {
-  background: var(--gulf);
-  color: var(--lime);
-  padding: var(--space-3) var(--space-4);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 2px solid var(--ink);
-}
-
-.panel-brand-left {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  background: var(--type-ink);
+  color: var(--paper);
 }
 
 .btn-icon-gulf {
-  width: 36px;
-  height: 36px;
-  background: var(--gulf-shelf);
-  color: var(--lime);
-  border: 2px solid var(--gulf-rule);
-  font-size: 20px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  color: var(--paper);
+  border: 0;
+  border-radius: var(--radius-tag);
   cursor: pointer;
 }
 
+.btn-icon-gulf:hover {
+  background: #ffffff1f;
+}
+
 .panel-mode-label {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-title);
+  font: 800 var(--text-sm) / 1 var(--font-sign);
 }
 
 .panel-seed {
+  margin-left: auto;
   font-size: var(--text-xs);
-  color: var(--land);
+  color: #c5cbd3;
+  text-align: right;
 }
 
 .panel-body {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding: var(--space-4);
   gap: var(--space-4);
+  padding: var(--space-4);
 }
 
 .planning-body {

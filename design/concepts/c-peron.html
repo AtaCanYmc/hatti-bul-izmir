@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Konsept C: Peron</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet" />
+<style>
+  /* Concept C: station wayfinding. The map is the concourse wall; the UI is the signage hung on it. */
+  :root {
+    --sign: #164a6e;
+    --sign-deep: #0f3550;
+    --white: #fbfaf5;
+    --land: #ebe7dc;
+    --sea: #c9dee4;
+    --ink: #17202b;
+    --ink-soft: #546070;
+    --olive: #5f6b2c;
+    --terra: #b6492c;
+    --route: #ffc629;
+    --metro: #23408e; --rail: #b8202f; --tram: #0b6f69; --bus: #5a4632; --ferry: #2c7d95;
+    --body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --sig: Overpass, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { color: var(--ink); font: 400 16px/1.45 var(--body); background: var(--land); }
+  .wall { position: relative; height: 100vh; overflow: hidden; }
+  .mapbox > svg { position: absolute; inset: 0; display: block; }
+  .pl { font: 800 15px var(--sig); fill: var(--ink); paint-order: stroke; stroke: var(--land); stroke-width: 5px; }
+  .pl.big { font-size: 18px; }
+  .district { font: 700 12px var(--sig); letter-spacing: .24em; fill: #a39f92; }
+  .water { font: 700 18px var(--sig); fill: #7fa6b2; letter-spacing: .02em; }
+
+  .sign { position: absolute; left: 32px; top: 32px; background: var(--sign); color: var(--white); padding: 18px 26px 20px; min-width: 420px; box-shadow: 0 0 0 4px var(--white); border-radius: 4px; }
+  .sign .where { font: 900 64px/1 var(--sig); letter-spacing: -.01em; }
+  .bullets { display: flex; gap: 8px; margin: 12px 0 14px; }
+  .b { width: 30px; height: 30px; display: grid; place-items: center; font: 800 16px/1 var(--sig); color: #fff; border-radius: 5px; }
+  .b.metro { background: var(--metro); } .b.rail { background: var(--rail); } .b.tram { background: var(--tram); } .b.bus { background: var(--bus); } .b.ferry { background: var(--ferry); }
+  .b.round { border-radius: 50%; }
+  .goal { display: flex; align-items: center; gap: 12px; border-top: 2px solid #ffffff55; padding-top: 12px; font: 600 16px var(--body); }
+  .goal strong { font: 800 22px var(--sig); }
+  .goal .sq { width: 18px; height: 18px; background: var(--terra); box-shadow: 0 0 0 2px var(--white); }
+
+  .board { position: absolute; left: 32px; bottom: 32px; width: 560px; background: var(--white); border-radius: 4px; box-shadow: 0 0 0 2px var(--ink); }
+  .board h2 { display: flex; justify-content: space-between; align-items: baseline; font: 800 17px var(--sig); padding: 12px 18px 10px; border-bottom: 2px solid var(--ink); }
+  .board h2 span { font: 400 14px var(--body); color: var(--ink-soft); }
+  .dep { display: grid; grid-template-columns: 30px 1fr auto auto; gap: 14px; align-items: center; width: 100%; padding: 12px 18px; min-height: 58px; border: 0; border-bottom: 1px solid #d5d1c4; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .dep:last-child { border-bottom: 0; }
+  .dep:hover, .dep:focus-visible { background: #fff3c9; outline: none; box-shadow: inset 5px 0 0 var(--route); }
+  .dep strong { font: 800 19px/1.1 var(--sig); }
+  .dep small { display: block; font: 400 14px var(--body); color: var(--ink-soft); }
+  .dep .t { font: 800 17px var(--sig); }
+  .dep kbd { font: 700 13px var(--body); color: var(--ink-soft); border: 1.5px solid #bdb8a8; border-radius: 4px; padding: 1px 7px; }
+  .walk { width: 30px; height: 30px; display: grid; place-items: center; }
+  .tools { position: absolute; right: 32px; bottom: 32px; display: flex; gap: 10px; }
+  .btn { font: 800 16px var(--sig); padding: 12px 20px; min-height: 48px; background: var(--white); color: var(--ink); border: 0; box-shadow: 0 0 0 2px var(--ink); border-radius: 4px; cursor: pointer; }
+  .btn.go { background: var(--sign); color: var(--white); box-shadow: 0 0 0 2px var(--sign); }
+  .clock { position: absolute; right: 32px; top: 32px; background: var(--ink); color: var(--white); padding: 10px 16px; border-radius: 4px; font: 800 18px var(--sig); }
+  .clock span { font: 400 14px var(--body); color: #c9ced6; margin-left: 8px; }
+
+  /* home */
+  .home .sign { min-width: 520px; }
+  .title { font: 900 86px/.9 var(--sig); letter-spacing: -.02em; }
+  .title small { display: block; font: 700 22px var(--sig); letter-spacing: 0; margin-top: 8px; color: #cfe1ea; }
+  .ways { position: absolute; left: 32px; bottom: 32px; width: 520px; background: var(--white); box-shadow: 0 0 0 2px var(--ink); border-radius: 4px; }
+  .ways a { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 13px 18px; border-bottom: 1px solid #d5d1c4; color: var(--ink); text-decoration: none; min-height: 64px; }
+  .ways a:last-child { border-bottom: 0; }
+  .ways a strong { font: 800 21px var(--sig); }
+  .ways a small { display: block; font: 400 14px var(--body); color: var(--ink-soft); }
+  .ways .pict { width: 44px; height: 44px; border-radius: 5px; display: grid; place-items: center; font: 900 17px var(--sig); color: var(--white); background: var(--sign); }
+  .ways .pict.today { background: var(--route); color: var(--ink); }
+  .ways .pict.cut { background: var(--terra); }
+  .ways a span.meta { font: 700 15px var(--sig); color: var(--ink-soft); }
+
+  /* results */
+  .arrive .sign { background: var(--olive); }
+  .score { display: flex; align-items: baseline; gap: 12px; padding: 14px 18px; border-bottom: 2px solid var(--ink); }
+  .score b { font: 900 56px/1 var(--sig); }
+  .score .mastery { margin-left: auto; display: flex; gap: 6px; align-items: center; font: 700 14px var(--body); color: var(--ink-soft); }
+  .score .mastery i { width: 16px; height: 16px; border-radius: 50%; background: var(--olive); }
+  .leg { display: grid; grid-template-columns: 30px 1fr auto; gap: 14px; align-items: center; padding: 10px 18px; border-bottom: 1px solid #d5d1c4; }
+  .leg strong { font: 800 17px var(--sig); }
+  .leg small { display: block; color: var(--ink-soft); font-size: 14px; }
+  .pts { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 18px; font-size: 14px; }
+  .pts span:nth-child(even) { font: 800 15px var(--sig); text-align: right; }
+
+  @media (max-width: 760px) {
+    .wall { height: auto; min-height: 100vh; display: flex; flex-direction: column; overflow: visible; }
+    .mapbox { position: relative; height: 46vh; order: 2; }
+    .sign, .board, .ways { position: static; min-width: 0; width: auto; margin: 0; border-radius: 0; box-shadow: none; }
+    .sign { order: 1; padding: 14px 18px 16px; }
+    .sign .where { font-size: 46px; }
+    .board, .ways { order: 3; border-top: 3px solid var(--ink); }
+    .tools { position: static; order: 4; padding: 14px 18px 24px; background: var(--white); }
+    .clock { right: 12px; top: auto; bottom: 12px; font-size: 15px; z-index: 1; }
+    .title { font-size: 58px; }
+    .home .sign { min-width: 0; }
+    .home .mapbox { height: 38vh; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script>
+  const C = window.CONCEPT, T = C.task;
+  const screen = new URLSearchParams(location.search).get("s") || "plan";
+  const mobile = innerWidth <= 760;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const pal = { sea: css("--sea"), land: css("--land"), coast: "#9cb9c2", coastW: 2 };
+  const modeName = { metro: "Metro", rail: "İZBAN", tram: "Tramvay", bus: "Otobüs", ferry: "Vapur" };
+  const letter = { metro: "M", rail: "İ", tram: "T", bus: "O", ferry: "V" };
+  const bullet = (m) => `<i class="b ${m} ${m === "bus" ? "round" : ""}" aria-label="${modeName[m]}">${letter[m]}</i>`;
+  const walkIcon = `<span class="walk" aria-label="Yürüyüş"><svg width="22" height="26" viewBox="0 0 22 26"><circle cx="12" cy="3.5" r="3" fill="currentColor"/><path d="M11 8 L7 15 M11 8 L13 16 L9 25 M13 16 L17 24 M10 10 L15 13 M10 10 L5 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span>`;
+  const sq = (fill) => (x, y) => `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" fill="${fill}" stroke="${css("--white")}" stroke-width="3"/>`;
+  const here = (x, y) => `<g><circle cx="${x}" cy="${y}" r="16" fill="${css("--sign")}" opacity=".18"/><circle cx="${x}" cy="${y}" r="9" fill="${css("--route")}" stroke="${css("--ink")}" stroke-width="3"/></g>`;
+  const optDot = (m) => (x, y) => `<g><rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="${m === "bus" ? 12 : 4}" fill="${css("--" + m)}" stroke="${css("--white")}" stroke-width="2.5"/><text x="${x}" y="${y + 5}" text-anchor="middle" style="font:800 13px var(--sig);fill:#fff">${letter[m]}</text></g>`;
+
+  function wall(extra, dim) {
+    const box = document.querySelector(".mapbox");
+    const r = box.getBoundingClientRect();
+    const modes = {
+      bus: { c: "#a89a83", w: 1.6 }, ferry: { c: css("--ferry"), w: 3 }, rail: { c: css("--rail"), w: 5 }, tram: { c: css("--tram"), w: 5 }, metro: { c: css("--metro"), w: 6 },
+    };
+    box.insertAdjacentHTML("afterbegin", C.render({ w: Math.round(r.width), h: Math.round(r.height), pal, modes, ferryDash: "8 6", casing: { c: css("--white"), extra: 3 }, districtStyle: "district", dimExcept: dim, dimOpacity: 0.28, ...extra }));
+  }
+  const app = document.getElementById("app");
+  if (screen === "home") {
+    document.body.classList.add("home");
+    app.innerHTML = `<main class="wall"><div class="mapbox" style="${mobile ? "" : "position:absolute;inset:0"}"></div>
+      <header class="sign"><h1 class="title">Hattı Bul<small>İzmir’in hatlarıyla rota bulmacası</small></h1><div class="bullets">${["metro", "rail", "tram", "ferry", "bus"].map(bullet).join("")}</div></header>
+      <nav class="ways" aria-label="Oyun modları">
+        <a href="#"><span class="pict today">22</span><span><strong>Günün görevi</strong><small>Herkes aynı rotayı arar</small></span><span class="meta">Bugün</span></a>
+        <a href="#"><span class="pict">30</span><span><strong>Seferberlik</strong><small>Konak’tan Körfez’e beş bölüm</small></span><span class="meta">12 / 30</span></a>
+        <a href="#"><span class="pict">∞</span><span><strong>Serbest yolculuk</strong><small>Rastgele başlangıç ve hedef</small></span><span class="meta"></span></a>
+        <a href="#"><span class="pict cut">×</span><span><strong>Kesinti</strong><small>Kapalı duraklardan kaçın</small></span><span class="meta"></span></a>
+      </nav></main>`;
+    wall({ view: [38.36, 27.0, 38.5, 27.26], pad: 0.006, inset: mobile ? { l: 10, r: 10, t: 10, b: 10 } : { l: 600, r: 40, t: 40, b: 40 } });
+  } else if (screen === "plan") {
+    const at = T.ride[T.ride.length - 1];
+    app.innerHTML = `<main class="wall"><div class="mapbox" style="${mobile ? "" : "position:absolute;inset:0"}"><div class="clock">11 dk<span>aktarma 0 / 1</span></div></div>
+      <header class="sign" aria-label="Bulunduğun durak"><div class="where">Konak</div><div class="bullets">${["metro", "tram", "ferry", "bus"].map(bullet).join("")}</div>
+        <div class="goal"><i class="sq" aria-hidden="true"></i><span>Hedef</span><strong>Kavaflar</strong></div></header>
+      <section class="board" aria-label="Buradan gidilebilecek yerler"><h2>Buradan<span>${mobile ? "Haritadan da seçebilirsin" : "Haritada tıkla ya da 1–4"}</span></h2>
+        ${C.mid.map((m, i) => `<button class="dep" type="button">${m.walk ? walkIcon : bullet(m.mode)}<span><strong>${m.walk ? m.name + ", " + modeName[m.mode].toLowerCase() + " peronu" : m.name + " yönü"}</strong><small>${m.walk ? "Yürüyerek aktarma" : modeName[m.mode] + ", " + m.stops + " durak"}</small></span><span class="t">${m.walk ? "1 dk" : C.fmtMin(m.sec)}</span>${mobile ? "<span></span>" : `<kbd>${i + 1}</kbd>`}</button>`).join("")}
+      </section>
+      <div class="tools"><button class="btn">Geri al</button><button class="btn">İpucu</button></div></main>`;
+    wall({ focus: C.focusIds, pad: 0.004, inset: mobile ? { l: 20, r: 20, t: 20, b: 20 } : { l: 620, r: 60, t: 60, b: 60 }, route: T.ride, routeColor: css("--route"), routeW: 10, routeCasing: css("--ink"),
+      stopDots: { r: 3, fill: css("--white"), stroke: css("--ink"), sw: 1.5 }, busDots: true,
+      markers: [{ id: T.dest, svg: sq(css("--terra")) }, ...C.mid.map((m) => ({ id: m.to, svg: optDot(m.mode) })), { id: at, svg: here }],
+      labels: [{ id: T.dest, text: "Kavaflar", cls: "pl big", dx: 16, dy: -12 }, { id: T.start, text: "Poligon", cls: "pl", dx: 4, dy: 26 }, { id: C.mid[0].to, text: C.mid[0].name, cls: "pl", dx: 18, dy: 5 }] }, ["metro", "bus", "tram", "ferry"]);
+  } else {
+    const b = C.best;
+    document.body.classList.add("arrive");
+    app.innerHTML = `<main class="wall"><div class="mapbox" style="${mobile ? "" : "position:absolute;inset:0"}"></div>
+      <header class="sign" aria-label="Varış"><div class="where">Kavaflar</div><div class="goal"><span>Vardın: 16 dakika, bir aktarma</span></div></header>
+      <section class="board" aria-label="Sonuç">
+        <div class="score"><b>170</b><span>puan</span><span class="mastery" aria-label="Ustalık 3 üzerinden 3"><i></i><i></i><i></i>Usta</span></div>
+        <div class="leg">${bullet("metro")}<span><strong>Poligon, Konak</strong><small>Metro, 5 durak</small></span><span>11 dk</span></div>
+        <div class="leg">${walkIcon}<span><strong>Konak otobüs peronu</strong><small>Yürüyerek aktarma</small></span><span>1 dk</span></div>
+        <div class="leg">${bullet("bus")}<span><strong>Konak, Kavaflar</strong><small>Otobüs, 1 durak</small></span><span>4 dk</span></div>
+        <div class="pts"><span>Geçerli rota</span><span>100</span><span>Süre, en iyisiyle aynı</span><span>30</span><span>Aktarma, en iyisiyle aynı</span><span>20</span><span>Geri almadan bitirdin</span><span>20</span></div>
+      </section>
+      <div class="tools"><button class="btn">Rotayı izle</button><button class="btn go">Yeni görev</button></div></main>`;
+    wall({ focus: C.focusIds, pad: 0.004, inset: mobile ? { l: 20, r: 20, t: 20, b: 20 } : { l: 620, r: 60, t: 60, b: 60 }, route: b.stops, routeColor: css("--route"), routeW: 10, routeCasing: css("--ink"),
+      stopDots: { r: 2.6, fill: css("--white"), stroke: css("--ink"), sw: 1.3 }, busDots: true,
+      markers: [{ id: T.start, svg: sq(css("--ink")) }, { id: T.dest, svg: sq(css("--olive")) }],
+      labels: [{ id: T.dest, text: "Kavaflar", cls: "pl big", dx: 16, dy: -12 }, { id: T.start, text: "Poligon", cls: "pl", dx: 4, dy: 26 }, { id: T.ride[T.ride.length - 1], text: "Konak", cls: "pl", dx: -16, dy: -12, anchor: "end" }] }, ["metro", "bus"]);
+  }
+</script>
+</body>
+</html>

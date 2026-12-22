@@ -197,6 +197,21 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** An undo penalty of −5 per undo down to −20 (keeps the 150 maximum, but old best scores of 150 could then be matched only without undo); a move-count bonus (the time and transfer rows already score detours); bumping `RULESET_VERSION` (would change every generated puzzle).
 - **Consequences:** Best scores recorded under scoring 1.0.0 (at most 150) stay as they are and can be beaten by a planned run. Daily share text shows the new total. A hint that suggests going back costs planning points if the player follows it.
 
+## D-022 — Peron art direction for the game UI
+
+- **Status:** Accepted
+- **Date:** 2026-12-22
+- **Context:** The game UI read as a dashboard: numbered menu cards, badges, chamfered buttons, plum panels and a dark petrol sea that made the map a backdrop. Yellow marked the player and also every option. Three concepts were drawn from real game data (`design/concepts/`): A Kent Atlası (printed atlas), B Masa Oyunu (board game with tickets and pegs) and C Peron (station wayfinding).
+- **Decision:**
+  - The game UI uses C, Peron, with B's ticket: punch holes for the transfer allowance and a mastery stamp on the result.
+  - New tokens in `design/tokens.css`: paper, concourse, ink, sign blue, olive, terracotta, a printed map palette (pale sea, warm land) and new line colours. Overpass joins Atkinson for signs and numbers, through the existing font link.
+  - Yellow is the player only: options on the map become sign blue, the destination terracotta.
+  - Screens are recomposed, not reskinned: Planning is station sign, live ticket, departures board, itinerary; Briefing is a ticket; Results an arrival sign and stamped ticket; Campaign a line strip map per chapter; Journal a stamp page; Home a name sign and a departures board of modes.
+  - The desktop panel grows from 372 to 400 px; the map camera padding follows.
+  - The Körfez palette (D-014) stays for the logo, capsule art and diagrams. D-014's water colour no longer applies to the game map.
+- **Alternatives:** A alone (most original, least game-like); B alone (most tactile, but its board frame shrinks the map and its 2×2 move tokens repeat cards); a reskin of the existing layout.
+- **Consequences:** No engine, storage, scoring or rules change. Accessible names and test hooks are kept; one tutorial line changes from "sarı durağa" to "mavi durağa" because options are no longer yellow, and its test follows. The coarse coastline polygon and the overlapping Konak stops remain the largest visual limits.
+
 ## How to add a decision
 
 Use this format:

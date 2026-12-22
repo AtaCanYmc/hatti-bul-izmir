@@ -2,22 +2,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .panel-in,
-  .mastery-pip.is-earned {
-    animation: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
   .is-shake,
-  .reveal-row {
+  .reveal-row,
+  .mastery-stamps {
     animation: none;
   }
 }
 
-/* Narrow / fallback responsive layout (<900px and 390x844 mobile) */
+/* Narrow screens: the map is pinned above, the signage scrolls below it, so the
+   network stays visible and playable while choosing (M11). */
 @media (max-width: 900px) {
-  /* Map stays pinned above the panel; only the panel scrolls, so the
-     network remains visible and playable while choosing next stops. */
   .korfez-shell {
     display: flex;
     flex-direction: column;
@@ -32,6 +26,7 @@
     height: 42vh;
     height: 42dvh;
     min-height: 220px;
+    border-bottom: 2px solid var(--type-ink);
   }
 
   .map-filters {
@@ -69,37 +64,62 @@
     min-height: 0;
     overflow-y: auto;
     border-right: 0;
-    border-top: 2px solid var(--ink);
-    padding: var(--space-6) var(--space-4);
   }
 
-  /* Centered overflow would sit above the scroll origin and clip the
-     wordmark; start-align so the whole menu stays reachable. */
   .home-gulf-menu {
-    justify-content: flex-start;
+    padding: var(--space-4);
+    background: var(--paper-warm);
+    pointer-events: auto;
+  }
+
+  .menu-list {
+    margin-top: 0;
+    box-shadow: none;
+  }
+
+  .home-sign {
+    box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5px #ffffff3d;
+  }
+
+  .wordmark {
+    font-size: 52px;
+  }
+
+  .sign-where {
+    font-size: 36px;
   }
 
   /* Panel content keeps its natural height; the panel itself scrolls. */
   .play-panel .panel-body {
     flex: none;
+    overflow: visible;
   }
 
   .play-panel .panel-body > * {
     flex-shrink: 0;
   }
-
-  .menu-footer {
-    flex-wrap: wrap;
-  }
 }
 
 @media (max-width: 540px) {
-  .level-grid {
-    grid-template-columns: 1fr;
+  .wordmark {
+    font-size: 44px;
   }
 
-  .wordmark {
-    font-size: 36px;
+  .sign-where {
+    font-size: 32px;
+  }
+
+  .score-big {
+    font-size: 46px;
+  }
+
+  .mastery-stamps {
+    width: 92px;
+    height: 92px;
+  }
+
+  .modal-panel {
+    padding: var(--space-4);
   }
 }
 

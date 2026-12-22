@@ -8,6 +8,12 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Changed
 
+- New art direction, Peron (D-022): the interface is station signage hung on a printed map of İzmir.
+  - Planning shows where you are on a blue station sign, your trip on a ticket whose punch holes are the transfer allowance, and every way out on a departures board.
+  - Briefing is the task ticket; Results is an olive arrival sign with the mastery stamped on the ticket; the campaign is a line strip map per chapter; the journal is a stamp page.
+  - Yellow now marks only the player. Options on the map are sign blue, the destination terracotta.
+  - The map is printed paper and pale Aegean instead of dark petrol; Overpass joins Atkinson for signs and numbers.
+
 - Decision density (M14 Phase 6, from the AI playtest; D-020):
   - Every new daily (from 2026-12-23), Free Journey and Disruption task has at least two moves with a real choice. Before, about a quarter of daily seeds could be finished in one forced move (F02).
   - Nine campaign levels with fewer than two choices have new puzzles that match their titles: Konak 1 rides one tram line, Konak 2 has a transfer, Konak 3 makes the transfer limit matter (F02, F16). Saved progress keeps them completed, so later levels stay open, but their old scores and mastery are cleared and the tile says "Yeni bulmaca".

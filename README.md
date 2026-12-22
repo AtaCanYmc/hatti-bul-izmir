@@ -63,7 +63,7 @@ Toplu taşıma haritası okumak bir beceridir. HATTI BUL bu beceriyi kısa, tekr
 
 | Eylem | Fare / dokunma | Klavye |
 | :--- | :--- | :--- |
-| Sıradaki kavşağa geç | Haritadaki sarı durağa veya paneldeki satıra dokun | `1`–`9` |
+| Sıradaki kavşağa geç | Haritadaki mavi durağa veya paneldeki satıra dokun | `1`–`9` |
 | Son hamleyi geri al | **Geri al** | `Ctrl`/`Cmd` + `Z` |
 | Duraklat / menü | `≡` | `Esc` |
 | Rotayı bitir | **Rotayı bitir** | `Tab` ile odakla, `Enter` |

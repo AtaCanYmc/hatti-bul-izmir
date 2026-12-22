@@ -8,7 +8,7 @@ HATTI BUL: İzmir'de amaç, başlangıç durağından hedef durağa İzmir'in ge
 
 1. Ana menüden **Günün Görevi**'ni seç.
 2. Görev kartında başlangıç, hedef, aktarma sınırı, varsa kapalı duraklar ve hedef süreyi oku. **Başla**'ya bas.
-3. Haritada numaralı sarı duraklar ve paneldeki **Sıradaki durak** listesi gidebileceğin kavşakları gösterir. Birine dokun veya `1`–`9` tuşuna bas.
+3. Haritada numaralı mavi duraklar ve paneldeki **Sıradaki durak** listesi gidebileceğin kavşakları gösterir. Birine dokun veya `1`–`9` tuşuna bas.
 4. Hedefe ulaşınca **Rotayı bitir**. Puan kırılımı, ustalık damgası ve en iyi rotayla karşılaştırma açılır.
 
 ## 2. Harita dili

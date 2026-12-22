@@ -1,4 +1,4 @@
-/* Reset, document, motion keyframes and focus. */
+/* Reset, document, motion and focus. Peron direction (D-022). */
 
 @import "../../../../design/tokens.css";
 
@@ -12,8 +12,17 @@ body,
   margin: 0;
   height: 100%;
   font-family: var(--font);
-  color: var(--ink);
-  background: var(--gulf);
+  color: var(--type-ink);
+  background: var(--map-land);
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
 }
 
 .sr-only {
@@ -25,43 +34,48 @@ body,
   white-space: nowrap;
 }
 
-@keyframes korfez-panel-in {
-  from { opacity: 0; transform: translateX(-8px); }
+/* One orchestrated entrance per view: the panel slides in from the map edge. */
+@keyframes peron-panel-in {
+  from { opacity: 0; transform: translateX(-10px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
-@keyframes korfez-stamp {
-  from { opacity: 0; transform: scale(0.6); }
-  to { opacity: 1; transform: scale(1); }
+/* The mastery stamp lands on the ticket once, on arrival. */
+@keyframes peron-stamp {
+  0% { opacity: 0; transform: rotate(-8deg) scale(1.5); }
+  60% { opacity: 1; transform: rotate(-8deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-8deg) scale(1); }
 }
 
-.panel-in {
-  animation: korfez-panel-in var(--move-panel) var(--ease) both;
-}
-
-@keyframes korfez-shake {
+/* A refused move: the control shakes, as a turnstile that will not turn. */
+@keyframes peron-shake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-5px); }
   75% { transform: translateX(5px); }
 }
 
-.is-shake {
-  animation: korfez-shake 220ms var(--ease);
-}
-
-@keyframes korfez-reveal {
-  from { opacity: 0; transform: translateY(6px); }
+@keyframes peron-reveal {
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.reveal-row {
-  animation: korfez-reveal var(--move-panel) var(--ease) both;
+.panel-in {
+  animation: peron-panel-in var(--move-panel) var(--ease) both;
 }
 
-/* Focus visibility */
-button:focus-visible {
-  outline: 3px solid var(--player);
+.is-shake {
+  animation: peron-shake 220ms var(--ease);
+}
+
+.reveal-row {
+  animation: peron-reveal var(--move-panel) var(--ease) both;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--sign);
   outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--paper);
 }
 
 /* View headings receive focus on view changes (F10) for screen readers; they are not controls. */

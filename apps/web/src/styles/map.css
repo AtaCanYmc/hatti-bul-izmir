@@ -1,13 +1,9 @@
-/* Map DOM labels and floating map controls. */
+/* Map labels and the controls hung on the map wall. */
 
-/* Map DOM labels (KÖRFEZ typography, zero external glyph server) */
 .map-district-label {
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: var(--weight-label);
-  letter-spacing: 0.14em;
-  color: var(--ink-soft);
-  opacity: 0.65;
+  font: 800 12px / 1 var(--font-sign);
+  letter-spacing: 0.2em;
+  color: var(--map-district);
   pointer-events: none;
   user-select: none;
 }
@@ -16,50 +12,52 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 7px;
-  background: var(--lime);
-  border: 2px solid var(--ink);
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: var(--weight-title);
+  padding: 3px 8px;
+  background: var(--paper);
+  border: 2px solid var(--type-ink);
+  border-radius: 3px;
+  color: var(--type-ink);
+  font: 800 14px / 1.1 var(--font-sign);
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
 }
 
 .map-stop-label.is-dest {
-  background: var(--ink);
-  color: var(--player);
-  border-color: var(--player);
+  background: var(--terra);
+  color: var(--paper);
+  border-color: var(--paper);
+  box-shadow: 0 0 0 2px var(--terra);
 }
 
+/* Choices are sign blue, matching the departures board; yellow stays the player's. */
 .map-stop-label.is-next {
-  background: var(--player);
-  color: var(--ink);
-  border-color: var(--ink);
+  background: var(--sign);
+  color: var(--paper);
+  border-color: var(--paper);
+  box-shadow: 0 0 0 2px var(--sign);
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .map-key-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
   width: 18px;
   height: 18px;
-  background: var(--ink);
-  color: var(--player);
-  font-size: 11px;
-  font-weight: var(--weight-title);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--sign);
+  font: 800 11px / 1 var(--font-sign);
 }
 
-/* Map floating controls */
 .map-filters {
   position: absolute;
   top: var(--space-4);
   right: var(--space-4);
+  z-index: 10;
   display: flex;
   gap: var(--space-2);
-  z-index: 10;
   /* On phones the row spans the map's width; only the buttons take taps, not the gaps between them. */
   pointer-events: none;
 }
@@ -69,21 +67,26 @@
 }
 
 .filter-btn {
-  min-height: 38px;
-  padding: var(--space-1) var(--space-3);
-  background: var(--lime);
-  color: var(--ink);
-  border: 2px solid var(--ink);
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-title);
+  min-height: 38px;
+  padding: var(--space-1) var(--space-3);
+  background: var(--paper);
+  color: var(--type-ink);
+  border: 2px solid var(--type-ink);
+  border-radius: var(--radius-tag);
+  font: 800 var(--text-xs) / 1 var(--font-sign);
   cursor: pointer;
 }
 
-/* Wide screens: the mode buttons sit in the row; the fold toggle is not needed. */
+.filter-btn .mode-tag {
+  margin-left: -6px;
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+}
+
 .mode-filter-set {
   display: contents;
 }
@@ -93,20 +96,26 @@
 }
 
 .filter-btn.is-off {
-  background: var(--land);
+  background: var(--paper-warm);
+  color: var(--type-soft);
+  border-style: dashed;
   text-decoration: line-through;
-  opacity: 0.75;
+}
+
+.filter-btn.is-off .mode-tag {
+  opacity: 0.4;
 }
 
 .map-credits {
   position: absolute;
-  bottom: var(--space-2);
   right: var(--space-12);
-  background: var(--gulf);
-  color: var(--lime);
-  padding: 2px 8px;
-  font-size: var(--text-xs);
+  bottom: var(--space-2);
   z-index: 5;
+  padding: 2px 8px;
+  background: var(--paper);
+  color: var(--type-soft);
+  border-radius: 3px;
+  font-size: var(--text-xs);
 }
 
 .map-unavailable {
@@ -114,14 +123,16 @@
   inset: auto var(--space-4) var(--space-12) var(--space-4);
   max-width: 420px;
   margin: 0 auto;
-  background: var(--lime);
-  color: var(--ink);
-  border: 2px solid var(--ink);
   padding: var(--space-3) var(--space-4);
+  background: var(--paper);
+  color: var(--type-ink);
+  border: 2px solid var(--type-ink);
+  border-left: 6px solid var(--terra);
+  border-radius: var(--radius-tag);
 }
 
-/* Option labels can be tapped (F14); other labels let taps through to the map. */
-.map-stop-label.is-next {
-  pointer-events: auto;
-  cursor: pointer;
+.maplibregl-ctrl-group {
+  border: 2px solid var(--type-ink) !important;
+  border-radius: var(--radius-tag) !important;
+  box-shadow: none !important;
 }
