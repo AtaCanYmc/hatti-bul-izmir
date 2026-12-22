@@ -2,7 +2,16 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useMemo, useRef } from "react";
 import type { GraphEdge, TransitMode, TransportGraph } from "../domain.js";
-import { cameraPadding, HOME_BOUNDS, HOME_MAX_ZOOM, overlayBottom, TASK_MAX_ZOOM, taskBounds } from "./camera.js";
+import {
+  cameraPadding,
+  HOME_BOUNDS,
+  HOME_MAX_ZOOM,
+  LABEL_GAP,
+  overlayBottom,
+  TASK_MAX_ZOOM,
+  taskBounds,
+  type LabelExtent,
+} from "./camera.js";
 import {
   hoverFeatures,
   interchangeStopIds,
@@ -14,7 +23,7 @@ import {
   visitedStopIds,
   type ScreenMode,
 } from "./geojson.js";
-import { LabelLayer } from "./labels.js";
+import { LabelLayer, placeLabels, type Side } from "./labels.js";
 import { SOURCES } from "./style.js";
 import { decorative, useMapLifecycle } from "./useMapLifecycle.js";
 
@@ -32,6 +41,47 @@ interface TransitMapProps {
   visibleModes: ReadonlySet<TransitMode>;
   onHoverStop: (stopId: string | null) => void;
   onSelectEdge: (edgeId: string) => void;
+}
+
+/** Marker offsets (anchor "bottom") that put a label of size w×h on each side of its stop. */
+const SIDE_OFFSET: Record<Side, (w: number, h: number, dx: number) => [number, number]> = {
+  top: (_w, _h, dx) => [dx, -LABEL_GAP],
+  bottom: (_w, h, dx) => [dx, LABEL_GAP + h],
+  right: (w, h) => [LABEL_GAP + w / 2, h / 2],
+  left: (w, h) => [-(LABEL_GAP + w / 2), h / 2],
+};
+
+/** Places every label clear of the others and of the map overlays, in priority order. */
+function layoutLabels(map: maplibregl.Map, layer: LabelLayer): void {
+  const container = map.getContainer();
+  const origin = container.getBoundingClientRect();
+  const obstacles = [...(container.parentElement?.querySelectorAll<HTMLElement>(OVERLAYS) ?? [])].map((el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left - origin.left, top: r.top - origin.top, right: r.right - origin.left, bottom: r.bottom - origin.top };
+  });
+  const entries = [...layer.entries()].sort((a, b) => a.spec.priority - b.spec.priority);
+  const items = entries.map(({ spec, handle }) => {
+    const p = map.project(spec.lngLat);
+    return { key: spec.key, x: p.x, y: p.y, ...handle.size() };
+  });
+  const sides = placeLabels(items, { width: container.clientWidth, height: container.clientHeight }, obstacles, LABEL_GAP);
+  for (const { spec, handle } of entries) handle.place(sides.get(spec.key) ?? { side: "top", dx: 0 });
+  // The most important label ends on top wherever labels still touch.
+  for (const { handle } of [...entries].reverse()) handle.raise();
+}
+
+/** Controls drawn over the map that labels must not hide under. */
+const OVERLAYS = ".map-filters, .maplibregl-ctrl-group, .map-credits";
+
+/** The widest and tallest stop label on the map right now (labels are synced before framing). */
+function labelExtent(container: HTMLElement): LabelExtent {
+  let halfWidth = 0;
+  let height = 0;
+  for (const el of container.querySelectorAll<HTMLElement>(".map-stop-label")) {
+    halfWidth = Math.max(halfWidth, el.offsetWidth / 2);
+    height = Math.max(height, el.offsetHeight);
+  }
+  return { halfWidth, height };
 }
 
 function setData(map: maplibregl.Map, sourceId: string, data: object): void {
@@ -59,7 +109,11 @@ export function TransitMap({
   onHoverStop,
   onSelectEdge,
 }: TransitMapProps) {
-  const { containerRef, map, unavailable } = useMapLifecycle(graph, { nextRides, onSelectEdge, onHoverStop });
+  const { containerRef, map, unavailable, selectStop } = useMapLifecycle(graph, {
+    nextRides,
+    onSelectEdge,
+    onHoverStop,
+  });
 
   const edgeById = useMemo(() => new Map(graph.edges.map((e) => [e.id, e])), [graph]);
   const interchanges = useMemo(() => interchangeStopIds(graph), [graph]);
@@ -146,22 +200,36 @@ export function TransitMap({
       const text = document.createElement("span");
       text.textContent = spec.name;
       el.appendChild(text);
-      const marker = new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -13] })
+      // A tap on an option's label picks it (F14); the panel list stays the accessible path.
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectStop(spec.stopId);
+      });
+      const marker = new maplibregl.Marker({ element: el, anchor: "bottom", offset: SIDE_OFFSET.top(0, 0, 0) })
         .setLngLat(spec.lngLat)
         .addTo(map);
-      return { remove: () => marker.remove(), raise: () => el.parentElement?.appendChild(el) };
+      return {
+        remove: () => marker.remove(),
+        raise: () => el.parentElement?.appendChild(el),
+        size: () => ({ width: el.offsetWidth, height: el.offsetHeight }),
+        place: ({ side, dx }) => marker.setOffset(SIDE_OFFSET[side](el.offsetWidth, el.offsetHeight, dx)),
+      };
     });
     labels.current = layer;
+    const layout = () => layoutLabels(map, layer);
+    map.on("moveend", layout);
     return () => {
+      map.off("moveend", layout);
       layer.clear();
       labels.current = null;
     };
-  }, [map]);
+  }, [map, selectStop]);
 
   useEffect(() => {
-    labels.current?.sync(
-      labelSpecs(graph, { screen, startStopId, destinationStopId, currentStopId, nextRides, hoveredStopId }),
-    );
+    const layer = labels.current;
+    if (!map || !layer) return;
+    layer.sync(labelSpecs(graph, { screen, startStopId, destinationStopId, currentStopId, nextRides, hoveredStopId }));
+    layoutLabels(map, layer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
   }, [map, graph, screen, startStopId, destinationStopId, currentStopId, nextKey, hoveredStopId]);
 
@@ -176,6 +244,7 @@ export function TransitMap({
         { width: container.clientWidth, height: container.clientHeight },
         window.innerWidth,
         overlayBottom(container.parentElement, ".map-filters"),
+        labelExtent(container),
       );
       if (screen === "home") {
         map.fitBounds(HOME_BOUNDS, { padding, maxZoom: HOME_MAX_ZOOM, duration });

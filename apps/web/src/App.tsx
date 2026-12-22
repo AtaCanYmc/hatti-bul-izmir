@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useReducer, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { MapFilters } from "./components/MapFilters.js";
 import { PanelHeader } from "./components/PanelHeader.js";
 import { TransitMap } from "./map/TransitMap.js";
@@ -8,7 +8,7 @@ import { CampaignDialog } from "./dialogs/CampaignDialog.js";
 import { JournalDialog } from "./dialogs/JournalDialog.js";
 import { PauseDialog } from "./dialogs/PauseDialog.js";
 import { getIstanbulDailyDateKey, solveChallenge, type ConstrainedSolution, type GraphEdge } from "./domain.js";
-import { resolvePuzzle } from "./game/puzzle.js";
+import { resolvePuzzle, taskKey } from "./game/puzzle.js";
 import { createInitialState, gameReducer } from "./game/reducer.js";
 import {
   selectAttempt,
@@ -44,7 +44,7 @@ export function App() {
   const world = WORLD;
   const [state, dispatch] = useReducer(gameReducer, undefined, () => createInitialState(getIstanbulDailyDateKey()));
   const { progress, introDone, commitProgress, markIntroDone } = useProgress();
-  const [hoveredStopId, setHoveredStopId] = useState<string | null>(null);
+  const [hover, setHover] = useState<{ stopId: string | null; viewKey: string }>({ stopId: null, viewKey: "" });
   const { screen, overlay } = state;
 
   // Derived from the task alone: same task object, same puzzle, solution and route.
@@ -76,7 +76,17 @@ export function App() {
     onPause: actions.togglePause,
   });
 
-  useViewFocus(`${screen.name}:${moves.length}`);
+  // One key per view: screen, task and route length. Hover and focus belong to the view they happened in.
+  const viewKey = `${screen.name}:${task ? taskKey(task) : ""}:${moves.length}`;
+  useViewFocus(viewKey);
+  // Each screen opens at its top: briefing, planning and the result never inherit the last scroll (F19).
+  const panelRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    panelRef.current?.scrollTo({ top: 0 });
+  }, [screen.name, task]);
+  // A hover from the previous view (the row left the DOM before mouseleave) never reaches the next map (F07).
+  const hoveredStopId = hover.viewKey === viewKey ? hover.stopId : null;
+  const setHoveredStopId = useCallback((stopId: string | null) => setHover({ stopId, viewKey }), [viewKey]);
   // While a dialog is open, everything behind it is inert: no focus, no clicks, hidden from screen readers.
   const behindDialog = overlay !== "none";
 
@@ -153,7 +163,7 @@ export function App() {
       )}
 
       {screen.name !== "home" && puzzle && challenge && route && (
-        <aside className="play-panel" aria-label="Görev paneli" inert={behindDialog}>
+        <aside ref={panelRef} className="play-panel" aria-label="Görev paneli" inert={behindDialog}>
           <PanelHeader
             modeLabel={selectModeLabel(screen.task)}
             taskLabel={selectTaskLabel(world, screen.task)}

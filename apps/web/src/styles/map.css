@@ -77,6 +77,15 @@
   cursor: pointer;
 }
 
+/* Wide screens: the mode buttons sit in the row; the fold toggle is not needed. */
+.mode-filter-set {
+  display: contents;
+}
+
+.filter-toggle {
+  display: none;
+}
+
 .filter-btn.is-off {
   background: var(--land);
   text-decoration: line-through;
@@ -103,4 +112,10 @@
   color: var(--ink);
   border: 2px solid var(--ink);
   padding: var(--space-3) var(--space-4);
+}
+
+/* Option labels can be tapped (F14); other labels let taps through to the map. */
+.map-stop-label.is-next {
+  pointer-events: auto;
+  cursor: pointer;
 }

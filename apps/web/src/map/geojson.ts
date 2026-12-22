@@ -174,6 +174,9 @@ export function hoverFeatures(graph: TransportGraph, stopId: string | null): Fea
 /** One HTML stop label. `key` changes whenever anything visible about the label changes. */
 export interface LabelSpec {
   key: string;
+  stopId: string;
+  /** Lower places first when labels compete for space: destination, numbered options, current/start, hover. */
+  priority: number;
   lngLat: Position;
   className: string;
   /** 1–9 keyboard number shown as a badge, when the stop is a next choice. */
@@ -210,6 +213,8 @@ export function labelSpecs(graph: TransportGraph, ctx: LabelContext): LabelSpec[
     const num = nextNum !== undefined && nextNum <= 9 ? nextNum : undefined;
     specs.push({
       key: `${node.id}|${className}|${num ?? ""}`,
+      stopId: node.id,
+      priority: isDest ? 0 : nextNum !== undefined ? nextNum : isStart || isCurrent ? 10 : 20,
       lngLat: [node.stop.lon, node.stop.lat],
       className,
       num,

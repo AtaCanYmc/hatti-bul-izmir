@@ -1,8 +1,9 @@
 import maplibregl from "maplibre-gl";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { GraphEdge, TransportGraph } from "../domain.js";
 import { IZMIR_DISTRICTS_GEOJSON } from "../data/izmirCoastline.js";
 import { networkFeatures, rideEnd } from "./geojson.js";
+import { HIT_RADIUS, nearestWithin } from "./hitTest.js";
 import { addGameLayers, BASE_STYLE, INITIAL_VIEW, MAP_LOCALE, SOURCES } from "./style.js";
 
 interface Interaction {
@@ -60,10 +61,17 @@ export function useMapLifecycle(graph: TransportGraph, interaction: Interaction)
       );
 
       const stopIdAt = (e: maplibregl.MapLayerMouseEvent) => e.features?.[0]?.properties?.id as string | undefined;
-      instance.on("click", "stops-circle", (e) => {
-        const stopId = stopIdAt(e);
-        const ride = stopId ? latest.current.nextRides.find((r) => rideEnd(r) === stopId) : undefined;
-        if (ride) latest.current.onSelectEdge(ride[0]!.id);
+      // A tap selects the nearest next stop within a finger's reach, not only a hit on the 9px circle (F14).
+      instance.on("click", (e) => {
+        const coarse = window.matchMedia("(pointer: coarse)").matches;
+        const candidates = latest.current.nextRides.flatMap((ride) => {
+          const node = graph.nodes.get(rideEnd(ride));
+          if (!node) return [];
+          const p = instance.project([node.stop.lon, node.stop.lat]);
+          return [{ x: p.x, y: p.y, ride }];
+        });
+        const hit = nearestWithin(e.point, candidates, coarse ? HIT_RADIUS.coarse : HIT_RADIUS.fine);
+        if (hit) latest.current.onSelectEdge(hit.ride[0]!.id);
       });
       instance.on("mouseenter", "stops-circle", (e) => {
         const stopId = stopIdAt(e);
@@ -99,7 +107,13 @@ export function useMapLifecycle(graph: TransportGraph, interaction: Interaction)
     };
   }, [graph]);
 
-  return { containerRef, map, unavailable };
+  /** Selects the option that ends at this stop, if there is one (used by clickable labels). */
+  const selectStop = useCallback((stopId: string) => {
+    const ride = latest.current.nextRides.find((r) => rideEnd(r) === stopId);
+    if (ride) latest.current.onSelectEdge(ride[0]!.id);
+  }, []);
+
+  return { containerRef, map, unavailable, selectStop };
 }
 
 /**

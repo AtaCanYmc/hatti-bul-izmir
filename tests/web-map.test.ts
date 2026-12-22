@@ -14,7 +14,8 @@ import {
   visitedStopIds,
   type StopContext,
 } from "../apps/web/src/map/geojson.js";
-import { LabelLayer } from "../apps/web/src/map/labels.js";
+import { labelRect, LabelLayer, placeLabels } from "../apps/web/src/map/labels.js";
+import { HIT_RADIUS, nearestWithin } from "../apps/web/src/map/hitTest.js";
 
 const world = createWorld(buildIzmirMultiModalBundle().snapshot);
 const { graph } = world;
@@ -105,11 +106,23 @@ describe("map label layer", () => {
     let created = 0;
     const layer = new LabelLayer((spec) => {
       created++;
-      return { remove: () => log.push(`remove ${spec.key}`), raise: () => log.push(`raise ${spec.key}`) };
+      return {
+        remove: () => log.push(`remove ${spec.key}`),
+        raise: () => log.push(`raise ${spec.key}`),
+        size: () => ({ width: 0, height: 0 }),
+        place: () => undefined,
+      };
     });
     return { layer, log, created: () => created };
   }
-  const spec = (key: string) => ({ key, lngLat: [0, 0] as [number, number], className: "", name: key });
+  const spec = (key: string) => ({
+    key,
+    stopId: key,
+    priority: 0,
+    lngLat: [0, 0] as [number, number],
+    className: "",
+    name: key,
+  });
 
   it("creates only new labels and removes only stale ones", () => {
     const { layer, log, created } = fakeFactory();
@@ -159,5 +172,58 @@ describe("map camera", () => {
     const tiny = cameraPadding({ width: 360, height: 200 }, 360, 180);
     expect(tiny.left + tiny.right).toBeLessThanOrEqual(360 * 0.85 + 1);
     expect(tiny.top + tiny.bottom).toBeLessThanOrEqual(200 * 0.85 + 1);
+  });
+});
+
+describe("mobile map (M14 phase 3)", () => {
+  const bounds = { width: 390, height: 350 };
+  const item = (key: string, x: number, y: number) => ({ key, x, y, width: 120, height: 24 });
+
+  it("places labels above their stop when there is room", () => {
+    expect(placeLabels([item("a", 200, 200)], bounds, [], 13).get("a")).toEqual({ side: "top", dx: 0 });
+  });
+
+  it("moves a label off a covering overlay and off an earlier label", () => {
+    const filters = { left: 180, top: 0, right: 390, bottom: 60 };
+    const sides = placeLabels([item("dest", 260, 90), item("opt", 262, 100)], bounds, [filters], 13);
+    const placed = [...sides].map(([key, { side, dx }]) =>
+      labelRect(item(key, key === "dest" ? 260 : 262, key === "dest" ? 90 : 100), side, 13, dx),
+    );
+    const hit = (a: typeof filters, b: typeof filters) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    for (const r of placed) expect(hit(r, filters)).toBe(false);
+    expect(hit(placed[0]!, placed[1]!)).toBe(false);
+  });
+
+  it("near the edge a label slides inside the map instead of jumping beside its stop", () => {
+    const { side, dx } = placeLabels([item("edge", 20, 200)], bounds, [], 13).get("edge")!;
+    expect(side).toBe("top");
+    const r = labelRect(item("edge", 20, 200), side, 13, dx);
+    expect(r.left).toBeGreaterThanOrEqual(0);
+    expect(r.right).toBeLessThanOrEqual(bounds.width);
+    expect(r.left).toBeLessThanOrEqual(20);
+  });
+
+  it("two options at almost the same stop do not cover each other near the edge", () => {
+    const a = { key: "1", x: 64, y: 216, width: 216, height: 28 };
+    const b = { key: "2", x: 73, y: 226, width: 147, height: 28 };
+    const sides = placeLabels([a, b], bounds, [], 13);
+    const ra = labelRect(a, sides.get("1")!.side, 13, sides.get("1")!.dx);
+    const rb = labelRect(b, sides.get("2")!.side, 13, sides.get("2")!.dx);
+    expect(ra.left < rb.right && ra.right > rb.left && ra.top < rb.bottom && ra.bottom > rb.top).toBe(false);
+  });
+
+  it("a tap near a choice selects it; a tap far away selects nothing", () => {
+    const stops = [{ x: 100, y: 100, id: "a" }, { x: 140, y: 100, id: "b" }];
+    expect(nearestWithin({ x: 116, y: 100 }, stops, HIT_RADIUS.coarse)?.id).toBe("a");
+    expect(nearestWithin({ x: 125, y: 100 }, stops, HIT_RADIUS.coarse)?.id).toBe("b");
+    expect(nearestWithin({ x: 116, y: 100 }, stops, HIT_RADIUS.fine)).toBeUndefined();
+    expect(nearestWithin({ x: 100, y: 160 }, stops, HIT_RADIUS.coarse)).toBeUndefined();
+  });
+
+  it("camera padding reserves room for the label above the top stop", () => {
+    const plain = cameraPadding({ width: 390, height: 360 }, 390, 50);
+    const withLabels = cameraPadding({ width: 390, height: 360 }, 390, 50, { halfWidth: 90, height: 24 });
+    expect(withLabels.top).toBeGreaterThan(plain.top);
+    expect(withLabels.left - plain.left).toBeLessThanOrEqual(48);
   });
 });
