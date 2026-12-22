@@ -143,3 +143,9 @@ Possible options:
 - Online leaderboard or user-created challenges.
 
 No option is automatically accepted. Each requires an explicit scope and architecture review.
+
+## Proposals (not accepted)
+
+Proposals are written up for maintainer review. They are not milestones, carry no status above and start nothing until a decision accepts them.
+
+- [İzmir'in Bir Günü — procedural people and story journeys](roadmaps/IZMIR_BIR_GUN.md): an optional character-driven journey mode, planned as phases STORY-00 to STORY-08. Its decisions S-D01 to S-D10 are open; S-D01 would lift the feature freeze for it.
