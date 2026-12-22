@@ -36,6 +36,15 @@ export function AboutDialog({ world, onClose }: { world: World; onClose: () => v
             {retrievedOn(src.fetchedAt) && <> · Alındı: {retrievedOn(src.fetchedAt)}</>}
           </li>
         ))}
+        <li>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+            © OpenStreetMap katkıcıları
+          </a>{" "}
+          · Kıyı çizgisi · Lisans:{" "}
+          <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">
+            ODbL-1.0
+          </a>
+        </li>
       </ul>
       <p className="muted-note">
         İZBAN sürelerinin çoğu, kaynaktaki resmî istasyon mesafelerinden tahmin edilir. Alsancak, Halkapınar&apos;dan

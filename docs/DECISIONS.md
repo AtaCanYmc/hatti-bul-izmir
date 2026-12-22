@@ -212,6 +212,19 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** A alone (most original, least game-like); B alone (most tactile, but its board frame shrinks the map and its 2×2 move tokens repeat cards); a reskin of the existing layout.
 - **Consequences:** No engine, storage, scoring or rules change. Accessible names and test hooks are kept; one tutorial line changes from "sarı durağa" to "mavi durağa" because options are no longer yellow, and its test follows. The coarse coastline polygon and the overlapping Konak stops remain the largest visual limits.
 
+## D-023 — OpenStreetMap coastline and interchange plates
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Context:** D-022 left two visual limits. The coastline was about 25 hand-placed points inside a fixed box: shores were straight lines, coastal tram stops sat in the sea, and 20 far İZBAN and bus stops (Aliağa, Menemen, Cumaovası) lay outside the box, drawn on water. At Konak, Halkapınar, Fahrettin Altay and the other interchanges, each stop drew its own double ring and a dashed walk, so a hub of three or four stops read as a pile of overlapping circles.
+- **Decision:**
+  - The land and shoreline come from OpenStreetMap `natural=coastline`, downloaded once for the box that holds every stop and simplified to about 20 m by `scripts/build-coastline.py`. The result, `apps/web/src/data/izmirLand.json` (40 land polygons plus a shoreline feature, 245 KB, 71 KB gzipped), is committed; the build has no network step and no new dependency.
+  - The shoreline is drawn from its own feature, so the clip box edges never show as a line.
+  - Attribution "© OpenStreetMap" links to the OSM copyright page on the map and in "Hakkında ve Veri"; the land file stays under ODbL 1.0.
+  - Every verified walking transfer is at most 300 m, so its stops are one station complex. Transfers are drawn as an interchange plate, a paper bar with an ink rim, instead of separate rings and dashed walks. Only the shortest links that join a hub's stops are drawn (a minimum spanning tree): Konak's four stops are three links, not a ring. A transfer to a stop whose mode is filtered off is not drawn, unless it is on the player's route or among the next choices.
+- **Alternatives:** Natural Earth 10m land (public domain, but about 1 km accurate: the inner gulf and the piers stay rough); redrawing the shape by hand around the ferry piers; merging hub stops into one node (changes the graph, routing and scores).
+- **Consequences:** No change to the dataset, graph, routing, scoring or storage. Coastal stops now sit on land; the Karşıyaka ferry pier sits at the water's edge. The JS bundle grows by about 70 KB gzipped. The map credit line is longer and wraps on narrow phones.
+
 ## How to add a decision
 
 Use this format:

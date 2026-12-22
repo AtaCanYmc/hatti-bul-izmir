@@ -8,6 +8,9 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Changed
 
+- The map's land and shoreline now come from OpenStreetMap (© OpenStreetMap contributors, ODbL), simplified to about 20 m (D-023). Coastal stops no longer sit in the sea, and the far İZBAN and bus stops are on land.
+- Interchanges are drawn as one paper station plate joining their stops, instead of overlapping rings and dashed walks; Konak reads as one hub.
+
 - New art direction, Peron (D-022): the interface is station signage hung on a printed map of İzmir.
   - Planning shows where you are on a blue station sign, your trip on a ticket whose punch holes are the transfer allowance, and every way out on a departures board.
   - Briefing is the task ticket; Results is an olive arrival sign with the mastery stamped on the ticket; the campaign is a line strip map per chapter; the journal is a stamp page.

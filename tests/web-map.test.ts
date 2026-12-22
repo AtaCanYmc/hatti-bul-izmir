@@ -5,6 +5,7 @@ import { selectRoute } from "../apps/web/src/game/selectors.js";
 import { createWorld } from "../apps/web/src/game/world.js";
 import { cameraPadding, HOME_BOUNDS, taskBounds } from "../apps/web/src/map/camera.js";
 import {
+  hubLinks,
   interchangeStopIds,
   labelSpecs,
   networkFeatures,
@@ -32,9 +33,35 @@ describe("map GeoJSON builders", () => {
     expect(ids(networkFeatures(graph, ALL, new Set())).has(busEdge.id)).toBe(true);
     expect(ids(networkFeatures(graph, noBus, new Set())).has(busEdge.id)).toBe(false);
     expect(ids(networkFeatures(graph, noBus, new Set([busEdge.id]))).has(busEdge.id)).toBe(true);
-    // Walking transfers are never filtered.
-    const walks = graph.edges.filter((e) => e.kind === "transfer").length;
-    expect(networkFeatures(graph, new Set(), new Set()).features).toHaveLength(walks);
+    // With every mode hidden, only a kept walking transfer is drawn.
+    const walk = graph.edges.find((e) => e.kind === "transfer")!;
+    expect(networkFeatures(graph, new Set(), new Set()).features).toHaveLength(0);
+    expect(ids(networkFeatures(graph, new Set(), new Set([walk.id])))).toEqual(new Set([walk.id]));
+  });
+
+  it("walking transfers become interchange plates without loops (Konak is one bar)", () => {
+    const transfers = graph.edges.filter((e) => e.kind === "transfer");
+    const links = hubLinks(graph, transfers);
+    // A spanning forest: links = stops - hubs, so no hub draws a closed ring.
+    const stops = new Set(transfers.flatMap((e) => [e.from, e.to]));
+    const parent = new Map<string, string>();
+    const root = (id: string): string => (parent.has(id) ? root(parent.get(id)!) : id);
+    for (const e of links) {
+      expect(root(e.from)).not.toBe(root(e.to));
+      parent.set(root(e.from), root(e.to));
+    }
+    const hubs = new Set([...stops].map(root)).size;
+    expect(links).toHaveLength(stops.size - hubs);
+    // Konak: metro, tram, ferry and bus stops joined by three links, not four.
+    const konak = [...graph.nodes.values()]
+      .filter((n) => /^Konak( İskele)?$/.test(n.stop.name))
+      .map((n) => n.id);
+    expect(konak).toHaveLength(4);
+    expect(new Set(konak.map(root)).size).toBe(1);
+    expect(links.filter((e) => konak.includes(e.from) && konak.includes(e.to))).toHaveLength(3);
+    // Every plate is drawn once, whichever direction the transfer edges run.
+    const drawn = networkFeatures(graph, ALL, new Set()).features.filter((f) => f.properties.mode === "transfer");
+    expect(drawn).toHaveLength(links.length);
   });
 
   it("route lines keep the player's order and skip unknown ids", () => {

@@ -73,6 +73,8 @@ Yellow on land has almost no contrast, so the route always has its ink casing an
 | Ticket | Briefing, Planning, Results | The task: start and destination, target time, difficulty, closed stops. Punch holes are the transfer allowance: printed ring = unused, ink = used, terracotta = over the limit. The torn stub carries the mastery rule |
 | Departures board | Planning, Home | One row per way out: bullet, destination, line and stop count, minutes, key. Hover and focus mark the row with sign blue, matching the blue stop on the map |
 | Itinerary strip | Planning | The route so far as a yellow strip with stations; transfers dashed |
+| Interchange plate | Map | A paper bar with an ink rim joining the stops of one verified transfer hub, drawn as the shortest links that join them (no loops). Replaces per-stop rings and dashed walks (D-023) |
+| Coastline | Map | OpenStreetMap shoreline simplified to about 20 m, pale sea, warm land, a coast band and a thin shore rule. Credited "© OpenStreetMap" on the map (D-023) |
 | Mastery stamp | Results | Olive ring with three pips and the tier word, struck once at an angle; terracotta when invalid |
 | Line strip map | Campaign | A chapter is one line; each level a station: filled olive = done, ink ring = open, grey = locked |
 | Stamp page | Journal | Achievements as stamps: inked olive when earned, a dashed blank when not |

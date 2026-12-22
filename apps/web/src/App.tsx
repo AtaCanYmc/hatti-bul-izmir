@@ -167,7 +167,13 @@ export function App() {
             onToggleMute={map.toggleMute}
           />
         )}
-        <div className="map-credits">Veri: {world.graph.datasetVersion} · Bağımsız prototip</div>
+        <div className="map-credits">
+          Veri: {world.graph.datasetVersion} · Kıyı:{" "}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+            © OpenStreetMap
+          </a>{" "}
+          · Bağımsız prototip
+        </div>
       </div>
 
       {screen.name === "home" && (
