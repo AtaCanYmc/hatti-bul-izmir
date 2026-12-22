@@ -220,6 +220,12 @@ describe("mobile map (M14 phase 3)", () => {
     expect(nearestWithin({ x: 100, y: 160 }, stops, HIT_RADIUS.coarse)).toBeUndefined();
   });
 
+  it("two options ending at the same stop: a tap picks the first, like its numbered label", () => {
+    const same = [{ x: 100, y: 100, id: "line-72" }, { x: 100, y: 100, id: "line-9022" }];
+    expect(nearestWithin({ x: 104, y: 100 }, same, HIT_RADIUS.coarse)?.id).toBe("line-72");
+    expect(nearestWithin({ x: 100, y: 124 }, same, HIT_RADIUS.coarse)?.id).toBe("line-72");
+  });
+
   it("camera padding reserves room for the label above the top stop", () => {
     const plain = cameraPadding({ width: 390, height: 360 }, 390, 50);
     const withLabels = cameraPadding({ width: 390, height: 360 }, 390, 50, { halfWidth: 90, height: 24 });

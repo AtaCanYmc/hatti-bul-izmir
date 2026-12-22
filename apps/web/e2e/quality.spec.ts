@@ -350,6 +350,18 @@ test.describe("phone layout (M14 phase 3)", () => {
     await expect(page.getByRole("button", { name: "Metro", exact: true })).toBeHidden();
     await toggle.tap();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    // The opened legend is bigger: option and destination labels move out from under it without the map moving.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const buttons = [...document.querySelectorAll(".map-filters button")].map((b) => b.getBoundingClientRect());
+          return [...document.querySelectorAll(".map-stop-label.is-next, .map-stop-label.is-dest")].filter((el) => {
+            const r = el.getBoundingClientRect();
+            return buttons.some((b) => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top);
+          }).length;
+        }),
+      )
+      .toBe(0);
     await page.getByRole("button", { name: "Otobüs", exact: true }).tap();
     await expect(page.getByRole("button", { name: "Otobüs", exact: true })).toHaveAttribute("aria-pressed", "false");
     await expect(toggle).toHaveText("Hatlar (4/5)");

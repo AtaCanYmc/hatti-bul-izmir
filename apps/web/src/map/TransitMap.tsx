@@ -70,8 +70,8 @@ function layoutLabels(map: maplibregl.Map, layer: LabelLayer): void {
   for (const { handle } of [...entries].reverse()) handle.raise();
 }
 
-/** Controls drawn over the map that labels must not hide under. */
-const OVERLAYS = ".map-filters, .maplibregl-ctrl-group, .map-credits";
+/** Controls drawn over the map that labels must not hide under: the legend's buttons, not its wider box. */
+const OVERLAYS = ".map-filters button, .maplibregl-ctrl-group, .map-credits";
 
 /** The widest and tallest stop label on the map right now (labels are synced before framing). */
 function labelExtent(container: HTMLElement): LabelExtent {
@@ -218,7 +218,12 @@ export function TransitMap({
     labels.current = layer;
     const layout = () => layoutLabels(map, layer);
     map.on("moveend", layout);
+    // Opening or closing "Hatlar" changes the legend's size without moving the map: place the labels again.
+    const legend = map.getContainer().parentElement?.querySelector(".map-filters");
+    const legendObserver = new ResizeObserver(layout);
+    if (legend) legendObserver.observe(legend);
     return () => {
+      legendObserver.disconnect();
       map.off("moveend", layout);
       layer.clear();
       labels.current = null;
