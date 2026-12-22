@@ -1,0 +1,40 @@
+import type { World } from "../game/world.js";
+import { Dialog } from "./Dialog.js";
+
+export function AboutDialog({ world, onClose }: { world: World; onClose: () => void }) {
+  return (
+    <Dialog label="Hakkında ve Veri" onClose={onClose}>
+      <h2>Hakkında ve Veri</h2>
+      <p>
+        <strong>HATTI BUL: İzmir</strong>, İzmir toplu taşıma ağını rota bulmacasına dönüştüren bağımsız bir açık
+        kaynak prototiptir.
+      </p>
+      <p>
+        İzmir Büyükşehir Belediyesi, ESHOT, İzmir Metro A.Ş., Tram İzmir, İZBAN veya İZDENİZ&apos;in resmî
+        uygulaması değildir.
+      </p>
+      <p>Kullanılan açık veriler ilgili kaynak kurumlara aittir; veriler eksik, gecikmeli veya değişmiş olabilir.</p>
+      <h3>Veri kaynakları</h3>
+      <ul className="source-list">
+        {world.snapshot.provenance.map((src) => (
+          <li key={src.sourceId}>
+            <a href={src.url} target="_blank" rel="noopener noreferrer">
+              {src.publisher}
+            </a>{" "}
+            · Lisans:{" "}
+            <a href={src.licenseUrl} target="_blank" rel="noopener noreferrer">
+              {src.licenseId}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="muted-note">
+        Sürüm {__APP_VERSION__} · Veri paketi: {world.graph.datasetVersion} · Süreler tahmini oyun maliyetidir; canlı
+        sefer veya navigasyon verisi değildir. Harita oluşturucu: MapLibre GL JS (BSD-3-Clause).
+      </p>
+      <button type="button" className="btn-ink chamfer" onClick={onClose}>
+        Kapat
+      </button>
+    </Dialog>
+  );
+}

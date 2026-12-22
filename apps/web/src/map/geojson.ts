@@ -1,0 +1,220 @@
+import type { GraphEdge, TransitMode, TransportGraph } from "../domain.js";
+
+/**
+ * Pure GeoJSON builders for the map sources. No MapLibre, no DOM: the same
+ * inputs always give the same features, so they are unit-tested directly.
+ */
+
+type Position = [number, number];
+
+export interface Feature<G, P> {
+  type: "Feature";
+  properties: P;
+  geometry: G;
+}
+export interface FeatureCollection<G, P> {
+  type: "FeatureCollection";
+  features: Feature<G, P>[];
+}
+export interface LineString {
+  type: "LineString";
+  coordinates: Position[];
+}
+export interface Point {
+  type: "Point";
+  coordinates: Position;
+}
+
+export type ScreenMode = "home" | "briefing" | "planning" | "results";
+export type StopRole = "current" | "start" | "destination" | "next" | "visited" | "interchange" | "regular";
+
+export interface EdgeProps {
+  id: string;
+  kind?: GraphEdge["kind"];
+  mode?: TransitMode | "transfer";
+}
+export interface StopProps {
+  id: string;
+  name: string;
+  role: StopRole;
+}
+
+export function collection<G, P>(features: Feature<G, P>[]): FeatureCollection<G, P> {
+  return { type: "FeatureCollection", features };
+}
+
+/** A ride's target stop: where the player lands after choosing it. */
+export function rideEnd(ride: readonly GraphEdge[]): string {
+  return ride[ride.length - 1]!.to;
+}
+
+function edgeLine(graph: TransportGraph, edge: GraphEdge, props: EdgeProps): Feature<LineString, EdgeProps> | null {
+  const from = graph.nodes.get(edge.from);
+  const to = graph.nodes.get(edge.to);
+  if (!from || !to) return null;
+  return {
+    type: "Feature",
+    properties: props,
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [from.stop.lon, from.stop.lat],
+        [to.stop.lon, to.stop.lat],
+      ],
+    },
+  };
+}
+
+/**
+ * The network layer. A hidden mode drops its route edges, except those on the
+ * player's route or among the next choices: filters never hide the way forward.
+ */
+export function networkFeatures(
+  graph: TransportGraph,
+  visibleModes: ReadonlySet<TransitMode>,
+  keepEdgeIds: ReadonlySet<string>,
+): FeatureCollection<LineString, EdgeProps> {
+  const features: Feature<LineString, EdgeProps>[] = [];
+  for (const edge of graph.edges) {
+    if (edge.kind === "route" && !visibleModes.has(edge.mode) && !keepEdgeIds.has(edge.id)) continue;
+    const f = edgeLine(graph, edge, {
+      id: edge.id,
+      kind: edge.kind,
+      mode: edge.kind === "route" ? edge.mode : "transfer",
+    });
+    if (f) features.push(f);
+  }
+  return collection(features);
+}
+
+/** A list of edges (the player's route, the reference route) as line features, in order. */
+export function routeFeatures(
+  graph: TransportGraph,
+  edgeById: ReadonlyMap<string, GraphEdge>,
+  edgeIds: readonly string[],
+): FeatureCollection<LineString, EdgeProps> {
+  const features: Feature<LineString, EdgeProps>[] = [];
+  for (const id of edgeIds) {
+    const edge = edgeById.get(id);
+    const f = edge ? edgeLine(graph, edge, { id }) : null;
+    if (f) features.push(f);
+  }
+  return collection(features);
+}
+
+/** Every stop touched by the given edges (both ends). */
+export function visitedStopIds(edgeById: ReadonlyMap<string, GraphEdge>, edgeIds: readonly string[]): Set<string> {
+  const visited = new Set<string>();
+  for (const id of edgeIds) {
+    const edge = edgeById.get(id);
+    if (!edge) continue;
+    visited.add(edge.from);
+    visited.add(edge.to);
+  }
+  return visited;
+}
+
+/** Stops with a verified walking transfer: drawn with the interchange halo. */
+export function interchangeStopIds(graph: TransportGraph): Set<string> {
+  return new Set(graph.edges.filter((e) => e.kind === "transfer").flatMap((e) => [e.from, e.to]));
+}
+
+export interface StopContext {
+  screen: ScreenMode;
+  startStopId: string;
+  destinationStopId: string;
+  currentStopId: string;
+  visited: ReadonlySet<string>;
+  nextStopIds: ReadonlySet<string>;
+  interchanges: ReadonlySet<string>;
+  visibleModes: ReadonlySet<TransitMode>;
+}
+
+export function stopRole(id: string, ctx: StopContext): StopRole {
+  if (ctx.screen === "home") return ctx.interchanges.has(id) ? "interchange" : "regular";
+  if (id === ctx.destinationStopId) return "destination";
+  if (id === ctx.currentStopId) return "current";
+  if (id === ctx.startStopId) return "start";
+  if (ctx.screen === "planning" && ctx.nextStopIds.has(id)) return "next";
+  if (ctx.visited.has(id)) return "visited";
+  if (ctx.interchanges.has(id)) return "interchange";
+  return "regular";
+}
+
+/** Stops on visible modes, plus every stop the task needs whatever the filters say. */
+export function stopFeatures(graph: TransportGraph, ctx: StopContext): FeatureCollection<Point, StopProps> {
+  const features: Feature<Point, StopProps>[] = [];
+  for (const node of graph.nodes.values()) {
+    const shown =
+      ctx.visibleModes.has(node.stop.mode) ||
+      node.id === ctx.startStopId ||
+      node.id === ctx.destinationStopId ||
+      node.id === ctx.currentStopId ||
+      ctx.visited.has(node.id) ||
+      ctx.nextStopIds.has(node.id);
+    if (!shown) continue;
+    features.push({
+      type: "Feature",
+      properties: { id: node.id, name: node.stop.name, role: stopRole(node.id, ctx) },
+      geometry: { type: "Point", coordinates: [node.stop.lon, node.stop.lat] },
+    });
+  }
+  return collection(features);
+}
+
+/** The single hovered stop, drawn as a ring; empty when nothing is hovered. */
+export function hoverFeatures(graph: TransportGraph, stopId: string | null): FeatureCollection<Point, { id: string }> {
+  const node = stopId ? graph.nodes.get(stopId) : undefined;
+  if (!node) return collection([]);
+  return collection([
+    { type: "Feature", properties: { id: node.id }, geometry: { type: "Point", coordinates: [node.stop.lon, node.stop.lat] } },
+  ]);
+}
+
+/** One HTML stop label. `key` changes whenever anything visible about the label changes. */
+export interface LabelSpec {
+  key: string;
+  lngLat: Position;
+  className: string;
+  /** 1–9 keyboard number shown as a badge, when the stop is a next choice. */
+  num?: number;
+  name: string;
+}
+
+export interface LabelContext {
+  screen: ScreenMode;
+  startStopId: string;
+  destinationStopId: string;
+  currentStopId: string;
+  nextRides: readonly (readonly GraphEdge[])[];
+  hoveredStopId: string | null;
+}
+
+/** Labels for start, destination, current, hovered and numbered next stops. None on the home screen. */
+export function labelSpecs(graph: TransportGraph, ctx: LabelContext): LabelSpec[] {
+  if (ctx.screen === "home") return [];
+  const nextIndexByStop = new Map<string, number>();
+  ctx.nextRides.forEach((ride, idx) => {
+    const end = rideEnd(ride);
+    if (!nextIndexByStop.has(end)) nextIndexByStop.set(end, idx + 1);
+  });
+  const specs: LabelSpec[] = [];
+  for (const node of graph.nodes.values()) {
+    const isStart = node.id === ctx.startStopId;
+    const isDest = node.id === ctx.destinationStopId;
+    const isCurrent = node.id === ctx.currentStopId;
+    const nextNum = ctx.screen === "planning" ? nextIndexByStop.get(node.id) : undefined;
+    const isHovered = node.id === ctx.hoveredStopId;
+    if (!isStart && !isDest && !isCurrent && nextNum === undefined && !isHovered) continue;
+    const className = `map-stop-label ${isDest ? "is-dest" : ""} ${isStart || isCurrent ? "is-key" : ""} ${nextNum !== undefined ? "is-next" : ""}`;
+    const num = nextNum !== undefined && nextNum <= 9 ? nextNum : undefined;
+    specs.push({
+      key: `${node.id}|${className}|${num ?? ""}`,
+      lngLat: [node.stop.lon, node.stop.lat],
+      className,
+      num,
+      name: node.stop.name,
+    });
+  }
+  return specs;
+}

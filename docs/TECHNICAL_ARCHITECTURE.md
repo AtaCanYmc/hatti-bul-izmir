@@ -82,6 +82,25 @@ Forbidden direction:
 - Map components implementing route validity or scoring rules.
 - Raw API responses being used as persisted game entities.
 
+### Web app structure (as built, D-017)
+
+```text
+apps/web/src/
+├── App.tsx            # composition root: state, derived puzzle data, effects, screens
+├── domain.ts          # the only import path into /src
+├── game/              # pure: types, reducer, selectors, puzzle resolution, outcome
+├── hooks/             # side effects: progress, completion, replay, daily date, keyboard, sound + clipboard controller
+├── persistence/       # localStorage access behind an injectable KeyValueStore
+├── screens/           # Home, Briefing, Planning, Results (render only)
+├── dialogs/           # Dialog shell (focus trap, Escape) + Journal, Campaign, Pause, About
+├── components/        # ModeTag, MapFilters, PanelHeader
+├── map/               # MapLibre: style, lifecycle, pure GeoJSON builders, camera, label layer
+├── ui/                # Turkish copy helpers, clipboard
+└── styles/            # CSS by responsibility; index.css fixes the cascade order
+```
+
+ESLint enforces these boundaries in CI (`make lint`): `/src` has no React, MapLibre, app or browser imports; web code imports domain code only via `domain.ts`; MapLibre only under `map/`; `game/`, `ui/copy.ts` and the pure map modules use no React, MapLibre or browser globals. React Hooks rules apply to all web code.
+
 ## 6. Data pipeline
 
 1. Read a source manifest describing endpoint, source institution, license and expected fields.

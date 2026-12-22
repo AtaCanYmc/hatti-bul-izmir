@@ -1,0 +1,209 @@
+/* Briefing and planning: task, rules, route track, next-stop list, actions. */
+
+.task-title {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-title);
+  line-height: 1.15;
+}
+
+.task-block.compact {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: var(--space-3);
+}
+
+.task-inline {
+  font-size: var(--text-md);
+}
+
+.metrics-strip {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  color: var(--ink-soft);
+}
+
+.rule-error {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  color: var(--status-fail);
+}
+
+.difficulty-pills {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.rule-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--ink);
+}
+
+.rule-row {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--land-fabric);
+  font-size: var(--text-sm);
+}
+
+/* Straightened yellow player route list */
+.route-track-section {
+  flex: 0 1 auto;
+  max-height: 220px;
+  overflow-y: auto;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: var(--space-2);
+}
+
+.route-track {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--space-3);
+  border-left: 6px solid var(--player);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.route-node {
+  position: relative;
+  font-size: var(--text-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.track-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.route-node.is-transfer .track-dot {
+  background: var(--lime);
+}
+
+.route-node.is-current .track-dot {
+  background: var(--player);
+}
+
+/* Next stops */
+/* Grows into the panel's free height so every option is visible when it
+   fits; scrolls only when the panel is genuinely short. */
+.next-stops-section {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow-y: auto;
+}
+
+.next-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.next-row {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  background: var(--land);
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.next-row:hover,
+.next-row:focus-visible,
+.next-row.is-hovered {
+  background: var(--player);
+  outline: 3px solid var(--ink);
+}
+
+.key-badge {
+  width: 24px;
+  height: 24px;
+  background: var(--ink);
+  color: var(--player);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-title);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.next-name {
+  flex: 1;
+  font-weight: var(--weight-label);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.transfer-note {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-title);
+  color: var(--ink);
+  background: var(--lime);
+  border: 1px solid var(--ink);
+  padding: 0 4px;
+}
+
+.next-cost {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+/* Actions */
+.panel-footer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 2px solid var(--ink);
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.intro-steps {
+  margin: 0 0 var(--space-3);
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.ride-count {
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  font-weight: normal;
+  color: var(--ink-soft);
+}
+
+.next-row.is-closed {
+  background: var(--land);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}

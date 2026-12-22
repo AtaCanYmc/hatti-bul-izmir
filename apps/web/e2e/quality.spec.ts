@@ -244,4 +244,23 @@ test.describe("map lifecycle", () => {
     expect(grown).toBeLessThan(5 * 1024 * 1024);
     expect(errors).toEqual([]);
   });
+
+  test("hovering and moving keep unchanged map labels instead of rebuilding them", async ({ page }) => {
+    const errors = trackErrors(page);
+    await openApp(page);
+    await page.getByRole("button", { name: /Günün Görevi/ }).click();
+    await page.getByRole("button", { name: "Başla", exact: true }).click();
+    const destination = page.locator(".map-stop-label.is-dest");
+    await expect(destination).toHaveCount(1);
+    await destination.evaluate((el) => el.setAttribute("data-probe", "kept"));
+
+    const firstOption = page.locator(".next-row").first();
+    await firstOption.hover();
+    await page.mouse.move(0, 0);
+    await expect(page.locator('.map-stop-label[data-probe="kept"]')).toHaveCount(1);
+
+    await firstOption.click();
+    await expect(page.locator('.map-stop-label[data-probe="kept"]')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
 });

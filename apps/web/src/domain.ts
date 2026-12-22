@@ -1,0 +1,44 @@
+/**
+ * The web app's only door into the framework-free domain core (`/src`).
+ * ESLint enforces that every other web module imports domain code from here.
+ */
+export {
+  ACHIEVEMENTS,
+  buildDailyPuzzle,
+  buildIntroPuzzle,
+  buildIzmirCampaign,
+  evaluateMasteryTier,
+  explainMasteryTr,
+  explainParetoTradeoffTr,
+  formatShareableDailyResult,
+  getIstanbulDailyDateKey,
+  getProgressiveHint,
+  isCampaignLevelUnlocked,
+  LEGACY_V1_STORAGE_KEY,
+  MASTERY_LABELS_TR,
+  parseProgressState,
+  recordCampaignAttempt,
+  recordDailyAttempt,
+  STORAGE_KEY,
+} from "../../../src/campaign/index.js";
+export type {
+  CampaignChapter,
+  CampaignChapterId,
+  CampaignLevel,
+  MasteryTier,
+  PlayerProgressState,
+} from "../../../src/campaign/index.js";
+export { generatePuzzle, scorePlayerRoute, solveChallenge } from "../../../src/challenges/index.js";
+export type {
+  Challenge,
+  ChallengeMode,
+  ConstrainedSolution,
+  DifficultyTier,
+  GeneratedPuzzle,
+  ScoreResult,
+} from "../../../src/challenges/index.js";
+export { buildTransportGraph } from "../../../src/graph/index.js";
+export type { GraphEdge, TransportGraph } from "../../../src/graph/index.js";
+export { countTransfers, listMoveOptions } from "../../../src/routing/index.js";
+export type { MoveOption, RouteValidationError } from "../../../src/routing/index.js";
+export type { TransitMode, TransitSnapshot } from "../../../src/transit-schema/index.js";

@@ -24,6 +24,8 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Changed
 
+- Web app restructured (D-017): pure game reducer with discriminated screens and selectors; side effects in hooks; screens, dialogs and components split out of `App.tsx`; `TransitMap` split into style, lifecycle, GeoJSON, camera and label modules that update only changed sources and labels; CSS split by responsibility. ESLint now covers the web app with React Hooks rules and layer boundaries. Gameplay, scoring and visuals unchanged.
+- The home map no longer keeps the previous task's route after returning to the menu.
 - Moves are decisions: runs without a choice are ridden in one move, duplicate rows merged, visited stops hidden, transfer rows show the target mode, closed stops named and marked.
 - Natural Turkish copy: minutes instead of seconds, no seed IDs, no "Referans/tahmini" jargon, Turkish rule errors with stop names.
 
