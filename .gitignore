@@ -1,3 +1,8 @@
+# Soundtrack renders: rebuilt from design/audio/compose.py
+design/audio/*.wav
+design/audio/*.mp3
+design/audio/*.opus
+
 # Dependencies
 node_modules/
 .pnpm-store/

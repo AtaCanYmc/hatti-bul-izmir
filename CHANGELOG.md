@@ -6,6 +6,10 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ## [Unreleased]
 
+### Added
+
+- Soundtrack "Vapur" (D-024): an original 120 s loop at 85 BPM (vibraphone, Rhodes, guitar, brushes), composed and synthesized in `design/audio/compose.py`. It starts on the first click or key, loops without a gap, sits under the effects, fades on mute and pauses while the tab is hidden. The sound toggle covers it; a muted player downloads nothing.
+
 ### Changed
 
 - The map's land and shoreline now come from OpenStreetMap (© OpenStreetMap contributors, ODbL), simplified to about 20 m (D-023). Coastal stops no longer sit in the sea, and the far İZBAN and bus stops are on land.

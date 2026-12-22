@@ -1,12 +1,24 @@
+/** The soundtrack: "Vapur", a 120 s loop (design/audio). Opus first, AAC for browsers without Ogg Opus. */
+const MUSIC_SOURCES = ["audio/vapur.opus", "audio/vapur.m4a"] as const;
+const MUSIC_LOOP_SECONDS = 120;
+/** Music sits under the effects: their peaks are about 0.08, the music master peaks at -6 dBFS. */
+const MUSIC_LEVEL = 0.32;
+const MUSIC_FADE_SECONDS = 1.5;
+
 /**
- * Lightweight Web Audio API tactile sound synthesizer for KÖRFEZ.
- * Zero external audio assets; respects mute state and browser autoplay policies.
+ * Lightweight Web Audio API sound for the game: synthesized tactile effects and the looping
+ * soundtrack. Respects the mute toggle and browser autoplay policies; any audio failure is silent.
  */
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
   private lastPlayedAt = 0;
   private unavailable = false;
+  private music: { gain: GainNode; source: AudioBufferSourceNode } | null = null;
+  private musicLoading = false;
+  private musicFailed = false;
+  /** False while the tab is hidden: nothing may resume the context then (background timers). */
+  private pageVisible = true;
 
   public isMuted(): boolean {
     return this.muted;
@@ -14,6 +26,85 @@ class SoundEngine {
 
   public setMuted(muted: boolean): void {
     this.muted = muted;
+    if (muted) this.fadeMusic(0);
+    else if (this.music) this.fadeMusic(MUSIC_LEVEL);
+  }
+
+  /**
+   * Starts the soundtrack once, after a user gesture (autoplay policy) and only while sound is on:
+   * nothing is downloaded for a muted player. The decoded buffer loops sample-exact, so the
+   * 120 s piece has no gap at the seam.
+   */
+  public startMusic(baseUrl: string): void {
+    if (this.music || this.musicLoading || this.musicFailed) {
+      if (this.music && !this.muted) this.fadeMusic(MUSIC_LEVEL);
+      return;
+    }
+    const ctx = this.getContext();
+    if (!ctx) return;
+    this.musicLoading = true;
+    void this.loadMusic(ctx, baseUrl).then(
+      (buffer) => {
+        this.musicLoading = false;
+        if (!buffer) {
+          this.musicFailed = true;
+          return;
+        }
+        try {
+          const gain = ctx.createGain();
+          gain.gain.value = 0.0001;
+          gain.connect(ctx.destination);
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          source.loopStart = 0;
+          source.loopEnd = Math.min(MUSIC_LOOP_SECONDS, buffer.duration);
+          source.connect(gain);
+          source.start();
+          this.music = { gain, source };
+          if (!this.muted) this.fadeMusic(MUSIC_LEVEL);
+        } catch {
+          this.musicFailed = true;
+        }
+      },
+      () => {
+        this.musicLoading = false;
+        this.musicFailed = true;
+      },
+    );
+  }
+
+  /** Pauses everything while the page is hidden and picks up where it was when it returns. */
+  public setPageVisible(visible: boolean): void {
+    this.pageVisible = visible;
+    if (!this.ctx) return;
+    (visible ? this.ctx.resume() : this.ctx.suspend()).catch(() => undefined);
+  }
+
+  private async loadMusic(ctx: AudioContext, baseUrl: string): Promise<AudioBuffer | null> {
+    for (const path of MUSIC_SOURCES) {
+      try {
+        const response = await fetch(`${baseUrl}${path}`);
+        if (!response.ok) continue;
+        return await ctx.decodeAudioData(await response.arrayBuffer());
+      } catch {
+        // This browser cannot decode the format (or the request failed): try the next one.
+      }
+    }
+    return null;
+  }
+
+  private fadeMusic(level: number): void {
+    if (!this.music || !this.ctx) return;
+    try {
+      const g = this.music.gain.gain;
+      const now = this.ctx.currentTime;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(Math.max(g.value, 0.0001), now);
+      g.exponentialRampToValueAtTime(Math.max(level, 0.0001), now + MUSIC_FADE_SECONDS);
+    } catch {
+      // A closed AudioContext must never break gameplay.
+    }
   }
 
   private canPlay(minGapMs = 55): boolean {
@@ -24,7 +115,9 @@ class SoundEngine {
   }
 
   private getContext(): AudioContext | null {
-    if (this.muted || typeof window === "undefined") {
+    // A hidden page plays nothing: a replay tick in a background tab must not resume the
+    // suspended context and with it the soundtrack.
+    if (this.muted || !this.pageVisible || typeof window === "undefined") {
       return null;
     }
     if (this.unavailable) return null;

@@ -35,6 +35,7 @@ The portal license page (checked 2026-12-21) states that all portal material is 
 | District labels | Project-authored points in `apps/web/src/data/izmirCoastline.ts` |
 | Logo, favicon, app icon, capsule art | Project-authored (`design/`), MIT with the repository |
 | Sound effects | Synthesized at runtime with Web Audio; no audio files |
+| Soundtrack "Vapur" (`apps/web/public/audio/vapur.opus`, `vapur.m4a`) | Project-authored: composed and synthesized by `design/audio/compose.py` (no samples, recordings or AI audio models), MIT with the repository (D-024) |
 | README screenshots, GIF, Open Graph and social art | Captured from the real build by `apps/web/media/capture.spec.ts` |
 
 ## Privacy

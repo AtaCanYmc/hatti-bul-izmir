@@ -224,6 +224,18 @@ This file records accepted project decisions. Update it when a decision is mater
   - Every verified walking transfer is at most 300 m, so its stops are one station complex. Transfers are drawn as an interchange plate, a paper bar with an ink rim, instead of separate rings and dashed walks. Only the shortest links that join a hub's stops are drawn (a minimum spanning tree): Konak's four stops are three links, not a ring. A transfer to a stop whose mode is filtered off is not drawn, unless it is on the player's route or among the next choices.
 - **Alternatives:** Natural Earth 10m land (public domain, but about 1 km accurate: the inner gulf and the piers stay rough); redrawing the shape by hand around the ferry piers; merging hub stops into one node (changes the graph, routing and scores).
 - **Consequences:** No change to the dataset, graph, routing, scoring or storage. Coastal stops now sit on land; the Karşıyaka ferry pier sits at the water's edge. The JS bundle grows by about 70 KB gzipped. The map credit line is longer and wraps on narrow phones.
+## D-024 — Soundtrack "Vapur"
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Context:** The game had synthesized effects only. A calm background loop for route planning was asked for: warm, 85 BPM, about 120 s, seamless, no vocals or build-ups.
+- **Decision:**
+  - "Vapur" is composed note by note and synthesized in `design/audio/compose.py` (FM Rhodes, additive vibraphone, Karplus–Strong guitar, noise brushes and sea). No samples, recordings or AI audio models, so it is project-authored under the repository licence. It lasts exactly 120.000 s: 42 bars of 4/4 and one 2/4 bar.
+  - The game ships it as `apps/web/public/audio/vapur.opus` (96 kb/s, 1.6 MB), with `vapur.m4a` (AAC, 1.9 MB) for browsers that cannot decode Ogg Opus. Both decode to exactly 5,292,000 samples. The WAV master is not committed; the script rebuilds it deterministically.
+  - The sound engine fetches and decodes it on the first click or key press, never before, and only while sound is on. It loops the decoded buffer sample-exact, about 10 dB under the effects. Mute fades it out, and a hidden tab suspends the audio context.
+  - The existing sound toggle covers effects and music; there is no separate music switch.
+- **Alternatives:** A generative Web Audio score at runtime (no download, but more CPU and code on every device); an `<audio loop>` element (gaps at the loop point in several browsers); a separate music toggle (more UI for a single loop).
+- **Consequences:** A player with sound on downloads 1.6 MB once, after their first action, so startup and Lighthouse are unchanged. Where only the AAC fallback decodes, the encoder's priming may shift the loop point by a few milliseconds.
 
 ## How to add a decision
 
