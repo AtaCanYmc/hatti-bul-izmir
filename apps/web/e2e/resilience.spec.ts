@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { challenges, openApp, playEdges, readProgress, solve, STORAGE_KEY, trackErrors } from "./helpers.js";
+import { challenges, openApp, playEdges, readProgress, STORAGE_KEY, trackErrors } from "./helpers.js";
 
 async function solveDaily(page: Page, testInfo: Parameters<typeof playEdges>[1]) {
   await page.getByRole("button", { name: /Günün Görevi/ }).click();
   await page.getByRole("button", { name: "Başla", exact: true }).click();
-  await playEdges(page, testInfo, solve(challenges.daily()));
+  await playEdges(page, testInfo, challenges.daily());
   await page.getByRole("button", { name: "Rotayı bitir" }).click();
   await expect(page.locator(".mastery-stamps")).toBeVisible();
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { challenges, nextIndex, openApp, solve, stopName, trackErrors } from "./helpers.js";
+import { challenges, openApp, planMoves, stopName, trackErrors } from "./helpers.js";
 
 // Deployment smoke: runs against the local production build in `make e2e` and
 // against the live GitHub Pages site via `npm run smoke:prod` (PROD_URL).
@@ -30,12 +30,13 @@ test.describe("deployment smoke", () => {
       expect.soft(res.status(), asset).toBe(200);
     }
 
-    const route = solve(challenges.daily());
+    const routeChallenge = challenges.daily();
     await page.getByRole("button", { name: /Günün Görevi/ }).click();
     await page.getByRole("button", { name: "Başla", exact: true }).click();
-    await page.locator(".next-row").nth(nextIndex(route[0]!)).click();
+    const firstMove = planMoves(routeChallenge)[0]!;
+    await page.locator(".next-row").nth(firstMove.index).click();
     await expect(page.getByRole("heading", { name: "Rotan (1 adım)" })).toBeVisible();
-    await expect(page.locator(".route-track")).toContainText(stopName(route[0]!.to));
+    await expect(page.locator(".route-track")).toContainText(stopName(firstMove.edges[firstMove.edges.length - 1]!.to));
 
     expect(failed).toEqual([]);
     expect(errors).toEqual([]);

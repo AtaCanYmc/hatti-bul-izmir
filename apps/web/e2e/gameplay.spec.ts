@@ -6,7 +6,6 @@ import {
   playEdges,
   press,
   readProgress,
-  solve,
   stopName,
   trackErrors,
 } from "./helpers.js";
@@ -23,8 +22,6 @@ test.describe("gameplay loops", () => {
 
   test("daily: hint, undo, solve, mastery, share, replay, persistence after reload", async ({ page }, testInfo) => {
     const challenge = challenges.daily();
-    const route = solve(challenge);
-
     await press(page, testInfo, page.getByRole("button", { name: /Günün Görevi/ }));
     await expect(page.locator(".task-title")).toContainText(stopName(challenge.destinationStopId));
     await press(page, testInfo, page.getByRole("button", { name: "Başla", exact: true }));
@@ -37,11 +34,11 @@ test.describe("gameplay loops", () => {
     await expect(page.locator("[aria-live=polite]")).toHaveText("Henüz hedef durağa ulaşmadınız.");
 
     // Undo returns to the start.
-    await playEdges(page, testInfo, route.slice(0, 1));
+    await playEdges(page, testInfo, challenge, 1);
     await press(page, testInfo, page.getByRole("button", { name: "Geri al" }));
     await expect(page.getByRole("button", { name: "Geri al" })).toBeDisabled();
 
-    await playEdges(page, testInfo, route);
+    await playEdges(page, testInfo, challenge);
     await press(page, testInfo, page.getByRole("button", { name: "Rotayı bitir" }));
 
     const stamps = page.locator(".mastery-stamps");
@@ -67,7 +64,7 @@ test.describe("gameplay loops", () => {
   });
 
   test("hints cap mastery at tier 2", async ({ page }, testInfo) => {
-    const route = solve(challenges.daily());
+    const routeChallenge = challenges.daily();
     await press(page, testInfo, page.getByRole("button", { name: /Günün Görevi/ }));
     await press(page, testInfo, page.getByRole("button", { name: "Başla", exact: true }));
     for (let i = 1; i <= 3; i++) {
@@ -75,20 +72,20 @@ test.describe("gameplay loops", () => {
       await expect(page.getByRole("button", { name: `İpucu (${i}/3)` })).toBeVisible();
       await expect(page.locator(".panel-footer-actions .tutorial-strip")).not.toBeEmpty();
     }
-    await playEdges(page, testInfo, route);
+    await playEdges(page, testInfo, routeChallenge);
     await press(page, testInfo, page.getByRole("button", { name: "Rotayı bitir" }));
     await expect(page.locator(".mastery-stamps")).toHaveAttribute("aria-label", "Verimli (2/3)");
   });
 
   test("campaign: solve level 1, unlock level 2, persist after reload", async ({ page }, testInfo) => {
-    const route = solve(challenges.campaign(0));
+    const routeChallenge = challenges.campaign(0);
     await press(page, testInfo, page.getByRole("button", { name: /Seferberlik/ }));
     const dialog = page.getByRole("dialog", { name: "Seferberlik" });
     await expect(dialog).toBeVisible();
     await press(page, testInfo, dialog.locator(".level-tile").first());
     const start = page.getByRole("button", { name: "Başla", exact: true });
     if (await start.isVisible()) await press(page, testInfo, start);
-    await playEdges(page, testInfo, route);
+    await playEdges(page, testInfo, routeChallenge);
     await press(page, testInfo, page.getByRole("button", { name: "Rotayı bitir" }));
     await expect(page.locator(".mastery-stamps")).toHaveAttribute("aria-label", /\(\d\/3\)/);
     await expect(page.getByRole("button", { name: /Sonraki Bölüm/ })).toBeVisible();
@@ -102,10 +99,10 @@ test.describe("gameplay loops", () => {
   });
 
   test("free journey: solve and start a new task", async ({ page }, testInfo) => {
-    const route = solve(challenges.free());
+    const routeChallenge = challenges.free();
     await press(page, testInfo, page.getByRole("button", { name: /Serbest Yolculuk/ }));
     await press(page, testInfo, page.getByRole("button", { name: "Başla", exact: true }));
-    await playEdges(page, testInfo, route);
+    await playEdges(page, testInfo, routeChallenge);
     await press(page, testInfo, page.getByRole("button", { name: "Rotayı bitir" }));
     await expect(page.locator(".mastery-stamps")).toHaveAttribute("aria-label", /\(\d\/3\)/);
     await press(page, testInfo, page.getByRole("button", { name: "Yeni Görev" }));
@@ -114,11 +111,10 @@ test.describe("gameplay loops", () => {
 
   test("disruption: solve around the simulated closure", async ({ page }, testInfo) => {
     const challenge = challenges.disruption();
-    const route = solve(challenge);
     await press(page, testInfo, page.getByRole("button", { name: /Kesinti Görevleri/ }));
     await expect(page.locator(".task-title")).toContainText(stopName(challenge.destinationStopId));
     await press(page, testInfo, page.getByRole("button", { name: "Başla", exact: true }));
-    await playEdges(page, testInfo, route);
+    await playEdges(page, testInfo, challenge);
     await press(page, testInfo, page.getByRole("button", { name: "Rotayı bitir" }));
     await expect(page.locator(".mastery-stamps")).toHaveAttribute("aria-label", /\(\d\/3\)/);
   });

@@ -255,3 +255,24 @@ export function findConstrainedSolutions(
 
   return { solutions, paretoFront };
 }
+
+/**
+ * Solves a challenge under all of its constraints (modes, waypoints, closures,
+ * transfer limit). `reference` is the route the generator used for
+ * `challenge.baseline`, so the drawn reference always matches the scored one.
+ */
+export function solveChallenge(
+  graph: TransportGraph,
+  challenge: {
+    startStopId: string;
+    destinationStopId: string;
+    constraints: Omit<RouteConstraintSet, "startStopId" | "targetStopId">;
+  },
+): { reference: ConstrainedSolution | null; paretoFront: ConstrainedSolution[] } {
+  const { solutions, paretoFront } = findConstrainedSolutions(graph, {
+    ...challenge.constraints,
+    startStopId: challenge.startStopId,
+    targetStopId: challenge.destinationStopId,
+  });
+  return { reference: solutions[0] ?? null, paretoFront };
+}

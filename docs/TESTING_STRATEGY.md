@@ -43,13 +43,16 @@ The highest-risk areas are data normalization, graph integrity, route direction,
 Implemented in M11 with Playwright (`apps/web/e2e`, `make e2e`). The suite builds the
 production bundle, serves it under `/hatti-bul-izmir/` (GitHub Pages path) and fixes the
 clock to 2026-12-21 Europe/Istanbul. Routes are solved in Node with the same engine and
-played through the panel (tap on touch projects).
+played through the panel (tap on touch projects). Since M13 the panel offers one row per
+decision (forced runs along a line are ridden in one move), so `planMoves` maps the solved
+route onto the same `listMoveOptions` list the app renders.
 
 | Spec | Covers |
 | --- | --- |
 | `gameplay.spec.ts` | Daily, Campaign, Free Journey, Disruption loops; hints capping mastery; undo; premature finish; share text; replay; unlock; persistence after reload |
 | `resilience.spec.ts` | Corrupted, unavailable (SecurityError) and quota-exceeded storage; WebGL failure fallback; AudioContext failure |
 | `quality.spec.ts` | 6-viewport layout matrix (no horizontal overflow, map visible, key stops framed); axe WCAG 2.1 AA; keyboard shortcuts, dialog focus trap and Escape; mobile touch targets ≥24px; reduced motion; map marker/listener/heap leak check over 8 cycles |
+| `integrity.spec.ts` | M13 regressions (Chromium): free journey never repeats in 8 tasks, fresh hints per task, daily ignores difficulty, daily date rolls over at Istanbul midnight. Player experience (all projects): first-time intro and its reload state, disruption closed stops named and marked, spoiler-free daily share card |
 
 Every test fails on any uncaught exception or console error. Set `SCREENSHOT_DIR` to
 capture the layout matrix.
@@ -94,6 +97,8 @@ Record fixture retrieval dates and source references. Refresh fixtures deliberat
 - Forbidden modes are absent.
 - Seeded generation is repeatable.
 - Dataset/ruleset version mismatch is handled explicitly.
+- The reference route drawn on the map is the constrained reference (`solveChallenge`), so it obeys waypoints, closures and the transfer limit (M13).
+- Every campaign level and the pinned daily stay solvable through the option list, with the baseline cost (M13).
 
 ## 7. Scoring tests
 

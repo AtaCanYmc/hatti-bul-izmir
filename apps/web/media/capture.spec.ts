@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
-import { challenges, nextIndex, openApp, solve, stopName } from "../e2e/helpers.js";
+import { challenges, openApp, planMoves, stopName } from "../e2e/helpers.js";
 
 /**
  * Captures README screenshots, the gameplay GIF, Open Graph / GitHub social
@@ -17,14 +17,14 @@ const PUBLIC = join(here, "../public");
 mkdirSync(DOCS, { recursive: true });
 
 async function playDaily(page: Page, pauseMs: number) {
-  const route = solve(challenges.daily());
+  const route = planMoves(challenges.daily());
   await page.getByRole("button", { name: /Günün Görevi/ }).click();
   await page.waitForTimeout(pauseMs * 2);
   await page.getByRole("button", { name: "Başla", exact: true }).click();
   await page.waitForTimeout(pauseMs * 2);
-  for (const edge of route) {
-    const row = page.locator(".next-row").nth(nextIndex(edge));
-    await expect(row).toContainText(stopName(edge.to));
+  for (const move of route) {
+    const row = page.locator(".next-row").nth(move.index);
+    await expect(row).toContainText(stopName(move.edges[move.edges.length - 1]!.to));
     await row.hover();
     await page.waitForTimeout(pauseMs / 2);
     await row.click();
@@ -45,17 +45,17 @@ test("screenshots", async ({ page }) => {
   await settle(page);
   await jpg(page, "home-desktop");
 
-  const route = solve(challenges.daily());
+  const route = planMoves(challenges.daily());
   await page.getByRole("button", { name: /Günün Görevi/ }).click();
   await page.getByRole("button", { name: "Başla", exact: true }).click();
   await page.getByRole("button", { name: "Kapat" }).click();
-  for (const edge of route.slice(0, Math.ceil(route.length / 2))) {
-    await page.locator(".next-row").nth(nextIndex(edge)).click();
+  for (const move of route.slice(0, Math.ceil(route.length / 2))) {
+    await page.locator(".next-row").nth(move.index).click();
   }
   await settle(page);
   await jpg(page, "planning-desktop");
-  for (const edge of route.slice(Math.ceil(route.length / 2))) {
-    await page.locator(".next-row").nth(nextIndex(edge)).click();
+  for (const move of route.slice(Math.ceil(route.length / 2))) {
+    await page.locator(".next-row").nth(move.index).click();
   }
   await page.getByRole("button", { name: "Rotayı bitir" }).click();
   await settle(page);
@@ -80,8 +80,8 @@ test("mobile screenshots", async ({ browser }) => {
   await jpg(page, "home-mobile");
   await page.getByRole("button", { name: /Günün Görevi/ }).tap();
   await page.getByRole("button", { name: "Başla", exact: true }).tap();
-  const route = solve(challenges.daily());
-  await page.locator(".next-row").nth(nextIndex(route[0]!)).tap();
+  const route = planMoves(challenges.daily());
+  await page.locator(".next-row").nth(route[0]!.index).tap();
   await page.locator(".play-panel").evaluate((el) => el.scrollTo(0, 0));
   await settle(page);
   await jpg(page, "planning-mobile");

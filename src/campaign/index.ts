@@ -6,6 +6,7 @@ export {
   formatShareableDailyResult,
   getIstanbulDailyDateKey,
 } from "./daily.js";
+export { buildIntroPuzzle, INTRO_SEED } from "./intro.js";
 export {
   evaluateMasteryTier,
   explainParetoTradeoffTr,
