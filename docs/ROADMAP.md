@@ -116,7 +116,7 @@ Milestones M8–M13 (campaign, progression, production hardening, public beta, g
 **Goal:** fix what the 2026-12-22 AI playtest found, without new features. The findings (F01…F27) and phase plan are in `docs/playtests/AI_PLAYTEST_REPORT.md` and `docs/playtests/M14_ROADMAP.md`.
 
 - [x] Phase 1: results that explain themselves. Mastery reason line, gap-based trade-off copy, hint limit and wording, consistent transfer labels, multi-tap guard (F01, F05, F08, F09, F12, F13). Scoring rules unchanged.
-- [ ] Phase 2: accessibility. Pause dialog focus, focus on view change, result and hint announcements (F04, F10, F18, F24).
+- [x] Phase 2: accessibility. Pause dialog focus, focus on view change, result and hint announcements (F04, F10, F18, F24).
 - [ ] Phase 3: mobile map. Legend overlap, label clipping and collisions, touch targets (F07, F14, F17, F19).
 - [ ] Phase 4: progress integrity. Journal counts, Back button, route kept across reload, share feedback (F03, F11, F21, F22).
 - [ ] Phase 5: data credibility. Check İZBAN costs and the Alsancak branch against the source (F06, F25). Needs a decision and a dataset version bump.

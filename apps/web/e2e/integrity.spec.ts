@@ -51,7 +51,7 @@ test.describe("gameplay integrity", () => {
     // A difficulty picked in another mode must not leak into the daily task.
     await page.getByRole("button", { name: /Serbest Yolculuk/ }).click();
     await page.getByRole("group", { name: "Zorluk seçimi" }).getByRole("button", { name: "Zor" }).click();
-    await page.getByRole("button", { name: "Ana Menüye Dön" }).click();
+    await page.getByRole("button", { name: "Ana Menüye Dön", exact: true }).click();
     await page.getByRole("button", { name: /Günün Görevi/ }).click();
     await expect(page.locator(".task-title")).toContainText(stopName(challenges.daily().destinationStopId));
     await expect(page.getByRole("group", { name: "Zorluk seçimi" })).toHaveCount(0);

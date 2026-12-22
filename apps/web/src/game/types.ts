@@ -68,7 +68,7 @@ export type GameAction =
   | { type: "undo" }
   | { type: "reset" }
   | { type: "hint"; text: string }
-  | { type: "complete"; outcome: Outcome }
+  | { type: "complete"; outcome: Outcome; announcement: string }
   | { type: "nextTask" }
   | { type: "goHome" }
   | { type: "openOverlay"; overlay: Exclude<Overlay, "none"> }

@@ -22,7 +22,7 @@ export function BriefingScreen({ task, puzzle, kicker, startName, destName, clos
     <div className="panel-body">
       <div className="task-block">
         <span className="kicker">{kicker}</span>
-        <h2 className="task-title">
+        <h2 className="task-title" tabIndex={-1} data-view-focus>
           {startName} → {destName}
         </h2>
       </div>
@@ -63,6 +63,7 @@ export function BriefingScreen({ task, puzzle, kicker, startName, destName, clos
                   key={tier ?? "auto"}
                   type="button"
                   className={`btn-tiny ${task.difficulty === tier ? "is-active-tier" : ""}`}
+                  aria-pressed={task.difficulty === tier}
                   onClick={() => actions.setDifficulty(tier)}
                 >
                   {tier === undefined ? "Karışık" : DIFFICULTY_TR[tier]}

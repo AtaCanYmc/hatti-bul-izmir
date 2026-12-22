@@ -18,7 +18,7 @@ describe("web game reducer: screen transitions", () => {
       { type: "startTask", task: DAILY },
       { type: "begin" },
       move("e1"),
-      { type: "complete", outcome: OUTCOME },
+      { type: "complete", outcome: OUTCOME, announcement: "Sonuç: 140 puan." },
       { type: "goHome" },
     );
     expect(s.screen).toEqual({ name: "home" });
@@ -31,7 +31,7 @@ describe("web game reducer: screen transitions", () => {
 
   it("every task starts with a fresh attempt: no moves, hints or hint text carried over", () => {
     let s = planning(FREE);
-    s = [move("a"), { type: "hint", text: "İpucu 1" } as GameAction, { type: "complete", outcome: OUTCOME } as GameAction].reduce(
+    s = [move("a"), { type: "hint", text: "İpucu 1" } as GameAction, { type: "complete", outcome: OUTCOME, announcement: "Sonuç: 140 puan." } as GameAction].reduce(
       gameReducer,
       s,
     );
@@ -48,7 +48,7 @@ describe("web game reducer: screen transitions", () => {
       { type: "undo" },
       { type: "reset" },
       { type: "hint", text: "x" },
-      { type: "complete", outcome: OUTCOME },
+      { type: "complete", outcome: OUTCOME, announcement: "Sonuç: 140 puan." },
       { type: "nextTask" },
       { type: "togglePause" },
       { type: "openOverlay", overlay: "pause" },
@@ -70,7 +70,7 @@ describe("web game reducer: screen transitions", () => {
   });
 
   it("'Yeni Görev' exists only after a generated task", () => {
-    const done = (task: Task) => gameReducer(planning(task), { type: "complete", outcome: OUTCOME });
+    const done = (task: Task) => gameReducer(planning(task), { type: "complete", outcome: OUTCOME, announcement: "Sonuç: 140 puan." });
     for (const task of [DAILY, { kind: "intro" } as Task, { kind: "campaign", levelId: "konak-1" } as Task]) {
       const s = done(task);
       expect(gameReducer(s, { type: "nextTask" })).toBe(s);
@@ -80,15 +80,15 @@ describe("web game reducer: screen transitions", () => {
 
 describe("web game reducer: completion", () => {
   it("completes once: a second finish (double tap, replayed event) is ignored", () => {
-    const once = gameReducer(gameReducer(planning(), move("e1")), { type: "complete", outcome: OUTCOME });
-    const twice = gameReducer(once, { type: "complete", outcome: OUTCOME });
+    const once = gameReducer(gameReducer(planning(), move("e1")), { type: "complete", outcome: OUTCOME, announcement: "Sonuç: 140 puan." });
+    const twice = gameReducer(once, { type: "complete", outcome: OUTCOME, announcement: "Sonuç: 140 puan." });
     expect(twice).toBe(once);
     expect(once.completions).toBe(1);
     expect(once.screen.name === "results" && once.screen.completionId).toBe(1);
   });
 
   it("each completion gets a new id, so its side effects can run exactly once", () => {
-    let s = gameReducer(planning(FREE), { type: "complete", outcome: OUTCOME });
+    let s = gameReducer(planning(FREE), { type: "complete", outcome: OUTCOME, announcement: "Sonuç: 140 puan." });
     s = gameReducer(gameReducer(gameReducer(s, { type: "nextTask" }), { type: "begin" }), {
       type: "complete",
       outcome: OUTCOME,
@@ -97,7 +97,7 @@ describe("web game reducer: completion", () => {
   });
 
   it("the result screen freezes the attempt: no moves, undo or hints", () => {
-    const results = gameReducer(gameReducer(planning(), move("e1")), { type: "complete", outcome: OUTCOME });
+    const results = gameReducer(gameReducer(planning(), move("e1")), { type: "complete", outcome: OUTCOME, announcement: "Sonuç: 140 puan." });
     for (const action of [move("e2"), { type: "undo" }, { type: "reset" }, { type: "hint", text: "x" }] as GameAction[]) {
       expect(gameReducer(results, action)).toBe(results);
     }
@@ -163,7 +163,7 @@ describe("web game reducer: results", () => {
     { type: "begin" },
     { type: "move", edgeIds: ["a", "b"], announcement: "" },
     move("c"),
-    { type: "complete", outcome: OUTCOME },
+    { type: "complete", outcome: OUTCOME, announcement: "Sonuç: 140 puan." },
   );
 
   it("replay walks every edge once, then shows the whole route again", () => {
@@ -186,5 +186,21 @@ describe("web game reducer: results", () => {
     const s = run();
     expect(gameReducer(s, { type: "setToday", dateKey: s.todayKey })).toBe(s);
     expect(gameReducer(s, { type: "setToday", dateKey: "2026-12-22" }).todayKey).toBe("2026-12-22");
+  });
+});
+
+describe("web game reducer: live region (M14 phase 2)", () => {
+  it("announces hints and the result, and clears when leaving play", () => {
+    let s = gameReducer(planning(), { type: "hint", text: "İpucu 1: Buradan hedefe 1 aktarma daha gerekiyor." });
+    expect(s.announcement).toBe("İpucu 1: Buradan hedefe 1 aktarma daha gerekiyor.");
+    s = gameReducer(s, { type: "complete", outcome: OUTCOME, announcement: "Sonuç: 140 puan. Verimli (2/3)." });
+    expect(s.announcement).toBe("Sonuç: 140 puan. Verimli (2/3).");
+    expect(gameReducer(s, { type: "goHome" }).announcement).toBe("");
+  });
+
+  it("a fourth hint changes nothing, not even the announcement", () => {
+    let s = planning();
+    for (let i = 1; i <= 3; i++) s = gameReducer(s, { type: "hint", text: `İpucu ${i}` });
+    expect(gameReducer(s, { type: "hint", text: "İpucu 4" }).announcement).toBe("İpucu 3");
   });
 });

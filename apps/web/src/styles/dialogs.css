@@ -137,9 +137,16 @@
   border-color: var(--status-ok);
 }
 
+/* Locked stages: explicit muted colours instead of opacity, so text keeps ≥ 4.5:1 (F24). */
 .level-tile:disabled {
-  opacity: 0.55;
+  background: #e3e8d6;
+  border-color: #8a8290;
+  color: #5e5263;
   cursor: not-allowed;
+}
+
+.level-tile:disabled .muted-note {
+  color: #5e5263;
 }
 
 .level-meta {

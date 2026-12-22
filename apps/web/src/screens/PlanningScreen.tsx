@@ -103,7 +103,9 @@ export function PlanningScreen({
       </section>
 
       <section className="next-stops-section" aria-label="Sıradaki durak">
-        <h3 className="section-label">Sıradaki durak</h3>
+        <h3 className="section-label" tabIndex={-1} data-view-focus>
+          Sıradaki durak
+        </h3>
         {moveOptions.length === 0 ? (
           <p className="muted-note">Buradan yeni bir yöne gidilemiyor. Geri al ile bir önceki kavşağa dön.</p>
         ) : (
@@ -127,6 +129,12 @@ export function PlanningScreen({
                   >
                     <span className="key-badge">{idx < 9 ? idx + 1 : "·"}</span>
                     <ModeTag mode={edge.kind === "route" ? edge.mode : undefined} isTransfer={edge.kind === "transfer"} />
+                    {/* The mode letter is decorative; screen readers get the mode and line in words. */}
+                    <span className="sr-only">
+                      {edge.kind === "route"
+                        ? `${modeLabel(edge.mode)}, ${lineLabel(world, edge.routeId)}: `
+                        : "Yürüyerek aktarma: "}
+                    </span>
                     <span className="next-name">
                       {stopName(world, rideEnd.to)}
                       {option.closed ? (

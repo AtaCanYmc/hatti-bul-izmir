@@ -2,6 +2,7 @@ import { ACHIEVEMENTS, type PlayerProgressState } from "../domain.js";
 import type { GameActions } from "../hooks/useGameActions.js";
 
 interface Props {
+  inert: boolean;
   progress: PlayerProgressState;
   levelCount: number;
   todayKey: string;
@@ -12,11 +13,11 @@ interface Props {
 }
 
 /** Stacked geometric wordmark and menu directly over the plum gulf. */
-export function HomeScreen({ progress, levelCount, todayKey, introDone, muted, onToggleMute, actions }: Props) {
+export function HomeScreen({ inert, progress, levelCount, todayKey, introDone, muted, onToggleMute, actions }: Props) {
   const today = progress.dailyHistory[todayKey];
   const completedLevels = Object.values(progress.campaignLevels).filter((l) => l.completed).length;
   return (
-    <aside className="home-gulf-menu panel-in" aria-label="Ana menü">
+    <aside className="home-gulf-menu panel-in" aria-label="Ana menü" inert={inert}>
       <div className="wordmark-block">
         <svg className="wordmark-emblem" viewBox="0 0 120 26" width="120" height="26" aria-hidden="true">
           <path d="M4 13 H42 L54 5 H116" fill="none" stroke="#ffc629" strokeWidth="6" strokeLinecap="square" />
@@ -24,7 +25,7 @@ export function HomeScreen({ progress, levelCount, todayKey, introDone, muted, o
           <circle cx="54" cy="5" r="4.5" fill="#ffc629" stroke="#220c29" strokeWidth="2.5" />
           <circle cx="108" cy="5" r="5" fill="#f2f6e9" stroke="#220c29" strokeWidth="2.5" />
         </svg>
-        <h1 className="wordmark">
+        <h1 className="wordmark" tabIndex={-1} data-view-focus>
           HATTI BUL
           <span>İZMİR</span>
         </h1>

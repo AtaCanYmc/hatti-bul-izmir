@@ -103,7 +103,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         const { attempt } = screen;
         if (attempt.hintsUsed >= 3) return state;
         const hintsUsed = (attempt.hintsUsed + 1) as Attempt["hintsUsed"];
-        return withAttempt(state, screen, { ...attempt, hintsUsed, hintText: action.text });
+        return withAttempt(state, screen, { ...attempt, hintsUsed, hintText: action.text }, action.text);
       });
 
     case "complete":
@@ -113,6 +113,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           ...state,
           completions: completionId,
           overlay: "none",
+          announcement: action.announcement,
           screen: {
             name: "results",
             task: screen.task,
@@ -131,8 +132,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return toBriefing(state, { ...screen.task, seedIndex: screen.task.seedIndex + 1 });
     }
 
+    // Leaving play also clears the live region, so no stale "… durağına geçildi." remains.
     case "goHome":
-      return { ...state, screen: { name: "home" }, overlay: "none" };
+      return { ...state, screen: { name: "home" }, overlay: "none", announcement: "" };
 
     case "openOverlay":
       if (action.overlay === "pause" && state.screen.name !== "planning") return state;

@@ -49,7 +49,7 @@ export function JournalDialog({ progress, onClose }: { progress: PlayerProgressS
           return (
             <div key={ach.id} className={`level-tile ${unlocked ? "is-done" : ""}`}>
               <strong>
-                {unlocked ? "◆ " : "◇ "}
+                <span aria-hidden="true">{unlocked ? "◆ " : "◇ "}</span>
                 {ach.title}
               </strong>
               <span className="muted-note">{ach.description}</span>

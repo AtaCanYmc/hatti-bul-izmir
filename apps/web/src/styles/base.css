@@ -63,3 +63,8 @@ button:focus-visible {
   outline: 3px solid var(--player);
   outline-offset: 2px;
 }
+
+/* View headings receive focus on view changes (F10) for screen readers; they are not controls. */
+[data-view-focus]:focus {
+  outline: none;
+}
