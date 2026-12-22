@@ -4,6 +4,7 @@ import {
   explainParetoTradeoffTr,
   recordCampaignAttempt,
   recordDailyAttempt,
+  recordJourneyCompletion,
   scorePlayerRoute,
   type Challenge,
   type ConstrainedSolution,
@@ -54,7 +55,11 @@ export function applyCompletion(
       return recordCampaignAttempt(progress, task.levelId, score.valid, score.totalScore, mastery, ctx);
     case "daily":
       return recordDailyAttempt(progress, task.dateKey, score.valid, score.totalScore, mastery, ctx);
-    default:
+    // Free Journey and Disruption count toward the journal and achievements (D-018).
+    case "generated":
+      return recordJourneyCompletion(progress, ctx);
+    // The intro tour is a tutorial: it records nothing.
+    case "intro":
       return progress;
   }
 }

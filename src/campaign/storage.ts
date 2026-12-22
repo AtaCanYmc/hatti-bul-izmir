@@ -259,6 +259,18 @@ function applyJourneyStats(
   return next;
 }
 
+/**
+ * A finished task outside the campaign and the daily (Free Journey,
+ * Disruption): only the journal stats and achievements change. Invalid routes
+ * change nothing. The intro tour is not recorded at all (D-018).
+ */
+export function recordJourneyCompletion(
+  state: PlayerProgressState,
+  ctx: JourneyCompletionContext,
+): PlayerProgressState {
+  return applyJourneyStats(state, ctx);
+}
+
 export function recordCampaignAttempt(
   state: PlayerProgressState,
   levelId: string,

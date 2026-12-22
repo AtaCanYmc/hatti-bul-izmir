@@ -179,7 +179,11 @@ describe("web game reducer: results", () => {
 
   it("share state belongs to the result screen", () => {
     const s = gameReducer(results, { type: "shareCopied", copied: true });
-    expect(s.screen.name === "results" && s.screen.shareCopied).toBe(true);
+    expect(s.screen.name === "results" && s.screen.shareStatus).toBe("copied");
+    expect(s.announcement).toBe("Sonuç panoya kopyalandı.");
+    const failed = gameReducer(results, { type: "shareCopied", copied: false });
+    expect(failed.screen.name === "results" && failed.screen.shareStatus).toBe("failed");
+    expect(failed.announcement).toBe("Sonuç kopyalanamadı.");
   });
 
   it("setToday is a no-op for the same date", () => {

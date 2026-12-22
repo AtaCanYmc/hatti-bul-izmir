@@ -41,7 +41,7 @@ export type Screen =
       completionId: number;
       /** Edges shown during "Rotayı Tekrar İzle"; null when not replaying. */
       replayStep: number | null;
-      shareCopied: boolean;
+      shareStatus: "idle" | "copied" | "failed";
     };
 
 export type ScreenName = Screen["name"];
@@ -55,6 +55,8 @@ export interface GameState {
   todayKey: string;
   /** Text for the polite live region. */
   announcement: string;
+  /** A short visible note for refused input (F21); `id` lets a timer clear only its own note. */
+  notice: { id: number; text: string } | null;
   tutorialDismissed: boolean;
   completions: number;
 }
@@ -78,4 +80,7 @@ export type GameAction =
   | { type: "setToday"; dateKey: string }
   | { type: "replayStart" }
   | { type: "replayTick" }
-  | { type: "shareCopied"; copied: boolean };
+  | { type: "shareCopied"; copied: boolean }
+  /** Input that cannot be accepted: shown as a note and announced. Only during planning. */
+  | { type: "refuse"; text: string }
+  | { type: "clearNotice"; id: number };

@@ -77,7 +77,7 @@ describe("web route selector on the real İzmir graph", () => {
     expect(after.selectedEdges).toHaveLength(option.edges.length);
   });
 
-  it("the reference route scores as a valid run, and only campaign and daily runs record progress", () => {
+  it("the reference route scores as a valid run; the intro records nothing, Free Journey only journal stats (D-018)", () => {
     const attempt: Attempt = { ...EMPTY_ATTEMPT, moves: [referenceIds] };
     const outcome = evaluateAttempt(world, challenge, solveChallenge(world.graph, challenge).paretoFront, attempt);
     expect(outcome.score.valid).toBe(true);
@@ -87,9 +87,15 @@ describe("web route selector on the real İzmir graph", () => {
     const daily = applyCompletion(fresh, DAILY, outcome, false);
     expect(daily.dailyHistory["2026-12-21"]?.completed).toBe(true);
     expect(applyCompletion(fresh, { kind: "intro" }, outcome, false)).toBe(fresh);
-    expect(
-      applyCompletion(fresh, { kind: "generated", mode: "free_journey", seedIndex: 0, difficulty: undefined }, outcome, false),
-    ).toBe(fresh);
+    const free = applyCompletion(
+      fresh,
+      { kind: "generated", mode: "free_journey", seedIndex: 0, difficulty: undefined },
+      outcome,
+      false,
+    );
+    expect(free.totalCompletedMissions).toBe(1);
+    expect(free.dailyHistory).toEqual({});
+    expect(free.campaignLevels).toEqual({});
   });
 
   it("the map shows the replay prefix while replaying and the whole route otherwise", () => {

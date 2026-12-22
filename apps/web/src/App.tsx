@@ -23,7 +23,15 @@ import {
 import type { Attempt } from "./game/types.js";
 import { createWorld, stopName } from "./game/world.js";
 import { useGameActions } from "./hooks/useGameActions.js";
-import { useCompletionEffects, useDailyDateRefresh, useGameKeyboard, useReplayTimer } from "./hooks/useGameEffects.js";
+import {
+  useBackOpensPause,
+  useCompletionEffects,
+  useDailyDateRefresh,
+  useGameKeyboard,
+  useNoticeTimer,
+  useReplayTimer,
+} from "./hooks/useGameEffects.js";
+import { loadPlaySession, usePlaySession } from "./hooks/usePlaySession.js";
 import { useMapPreferences } from "./hooks/useMapPreferences.js";
 import { useProgress } from "./hooks/useProgress.js";
 import { useViewFocus } from "./hooks/useViewFocus.js";
@@ -42,7 +50,10 @@ const NO_RIDES: readonly (readonly GraphEdge[])[] = [];
 /** Composition root: wires state, derived puzzle data, side effects and screens. */
 export function App() {
   const world = WORLD;
-  const [state, dispatch] = useReducer(gameReducer, undefined, () => createInitialState(getIstanbulDailyDateKey()));
+  const [state, dispatch] = useReducer(gameReducer, undefined, () => {
+    const today = getIstanbulDailyDateKey();
+    return createInitialState(today, loadPlaySession(world, today));
+  });
   const { progress, introDone, commitProgress, markIntroDone } = useProgress();
   const [hover, setHover] = useState<{ stopId: string | null; viewKey: string }>({ stopId: null, viewKey: "" });
   const { screen, overlay } = state;
@@ -74,7 +85,11 @@ export function App() {
     onPick: actions.pick,
     onUndo: actions.undo,
     onPause: actions.togglePause,
+    onRefuse: actions.refuseKey,
   });
+  useBackOpensPause(screen.name === "planning", actions.pause);
+  usePlaySession(screen);
+  useNoticeTimer(state.notice, dispatch);
 
   // One key per view: screen, task and route length. Hover and focus belong to the view they happened in.
   const viewKey = `${screen.name}:${task ? taskKey(task) : ""}:${moves.length}`;
@@ -121,6 +136,12 @@ export function App() {
       <div className="sr-only" aria-live="polite">
         {state.announcement}
       </div>
+      {/* Visible twin of a refusal; the live region above already reads it out. */}
+      {state.notice && screen.name === "planning" && (
+        <div key={state.notice.id} className="game-notice" aria-hidden="true">
+          {state.notice.text}
+        </div>
+      )}
 
       {/* Full-bleed MapLibre KÖRFEZ board */}
       <div className="map-stage" inert={behindDialog}>

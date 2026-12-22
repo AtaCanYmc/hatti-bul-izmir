@@ -100,3 +100,21 @@ fieldset.panel-actions-stack {
 .status-fail {
   color: var(--status-fail);
 }
+
+/* Refused input (F21): a short note over the bottom of the screen. */
+.game-notice {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  transform: translateX(-50%);
+  z-index: 40;
+  max-width: min(90vw, 420px);
+  padding: var(--space-2) var(--space-4);
+  background: var(--ink);
+  color: var(--lime);
+  border: 2px solid var(--player);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  text-align: center;
+  pointer-events: none;
+}
