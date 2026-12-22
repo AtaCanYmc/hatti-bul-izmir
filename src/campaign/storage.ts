@@ -167,11 +167,17 @@ export function parseProgressState(raw: string | null): {
       }
     }
 
-    // Saves without a revision predate CAMPAIGN_REVISIONS: revision 1.
+    // Saves without a revision predate CAMPAIGN_REVISIONS: revision 1. So does a value this version
+    // cannot have written (not an integer from 1 to CAMPAIGN_REVISION): it is not trusted.
+    const rawRevision = parsed.campaignRevision;
     const savedRevision =
-      typeof parsed.campaignRevision === "number" && Number.isInteger(parsed.campaignRevision) ? parsed.campaignRevision : 1;
-    for (let revision = savedRevision + 1; revision <= CAMPAIGN_REVISION; revision++) {
-      for (const levelId of CAMPAIGN_REVISIONS[revision] ?? []) {
+      typeof rawRevision === "number" && Number.isInteger(rawRevision) && rawRevision >= 1 && rawRevision <= CAMPAIGN_REVISION
+        ? rawRevision
+        : 1;
+    // Only the known revisions are walked, never a count from the saved value.
+    for (const [revision, levelIds] of Object.entries(CAMPAIGN_REVISIONS)) {
+      if (Number(revision) <= savedRevision || Number(revision) > CAMPAIGN_REVISION) continue;
+      for (const levelId of levelIds) {
         const rec = campaignLevels[levelId];
         if (rec) campaignLevels[levelId] = { ...rec, bestScore: 0, bestMastery: 0 };
       }
@@ -212,7 +218,7 @@ export function parseProgressState(raw: string | null): {
 
     const baseState: PlayerProgressState = {
       schemaVersion: STORAGE_SCHEMA_VERSION,
-      campaignRevision: Math.max(savedRevision, CAMPAIGN_REVISION),
+      campaignRevision: CAMPAIGN_REVISION,
       campaignLevels,
       dailyHistory,
       visitedStopIds,

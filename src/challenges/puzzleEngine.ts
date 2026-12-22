@@ -384,6 +384,8 @@ export function generatePuzzle(
   const hubStarts = eligibleStarts.filter((id) => hubNearStops.has(id));
 
   let attempts = 0;
+  // The attempts a stage may use; the last-resort pass gets a longer one.
+  let budget = maxAttempts;
 
   const tryBuild = (
     activeTemplate: PuzzleTemplateId,
@@ -396,7 +398,7 @@ export function generatePuzzle(
     const shuffledStarts = seededShuffle(startPool, rng);
 
     for (const startStopId of shuffledStarts) {
-      if (attempts >= maxAttempts) break;
+      if (attempts >= budget) break;
       const startMode = graph.nodes.get(startStopId)?.stop.mode;
       const reachable = findBoundedReachableTargets(
         graph,
@@ -422,7 +424,7 @@ export function generatePuzzle(
         : seededShuffle(reachable, rng);
 
       for (const destinationStopId of prioritizedTargets) {
-        if (attempts >= maxAttempts) break;
+        if (attempts >= budget) break;
         attempts += 1;
 
         const baseSearch = findConstrainedSolutions(
@@ -542,7 +544,8 @@ export function generatePuzzle(
 
   // Many short trips offer no real choice (MIN_CHOICE_POINTS), so a seed can exhaust both stages
   // on them. A last, longer direct_commute pass keeps every seed solvable.
-  attempts = -2 * maxAttempts;
+  attempts = 0;
+  budget = 3 * maxAttempts;
   const lastResort = tryBuild("direct_commute", true, false);
   if (lastResort) {
     return { ok: true, puzzle: lastResort, rejections };

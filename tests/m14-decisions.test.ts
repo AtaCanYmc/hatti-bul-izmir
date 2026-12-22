@@ -29,6 +29,16 @@ const choicesOf = (c: Challenge) => countChoicePoints(graph, c, solveChallenge(g
 const nameOf = (id: string) => graph.nodes.get(id)!.stop.name;
 
 describe("M14 phase 6: every generated puzzle has real choices (F02, D-020)", () => {
+  it("reports a nonnegative attempt count when the last-resort pass is needed", () => {
+    // bench-18 with 24 attempts needs the last-resort pass on this dataset.
+    const r = generatePuzzle(graph, { seed: "bench-18", maxAttempts: 24 });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.puzzle.attemptsUsed).toBeGreaterThan(0);
+      expect(r.puzzle.attemptsUsed).toBeLessThanOrEqual(3 * 24);
+    }
+  });
+
   it("is generator 3.0.0", () => {
     expect(CHALLENGE_GENERATOR_VERSION).toBe("3.0.0");
     expect(MIN_CHOICE_POINTS).toBe(2);
@@ -106,6 +116,22 @@ describe("M14 phase 6: saved progress on replaced levels", () => {
     // A new best on the replaced level after migration is kept on the next load.
     const replayed = { ...state, campaignLevels: { ...state.campaignLevels, "konak-1": { completed: true, bestScore: 140, bestMastery: 2 as const, attempts: 3 } } };
     expect(parseProgressState(JSON.stringify(replayed)).state.campaignLevels["konak-1"]!.bestScore).toBe(140);
+  });
+
+  it("loads a corrupt revision as revision 1, quickly, and resets the replaced levels", () => {
+    for (const campaignRevision of [-100000000000000000000, -1, 0, 2.5, 1e21, "2"]) {
+      const raw = JSON.stringify({ ...JSON.parse(legacy), campaignRevision });
+      const started = Date.now();
+      const { state } = parseProgressState(raw);
+      expect(Date.now() - started).toBeLessThan(1000);
+      expect(state.campaignRevision).toBe(2);
+      expect(state.campaignLevels["konak-1"]!.bestScore).toBe(0);
+    }
+  });
+
+  it("never resets again once a save is at the current revision", () => {
+    const { state } = parseProgressState(JSON.stringify({ ...JSON.parse(legacy), campaignRevision: 2 }));
+    expect(state.campaignLevels["konak-1"]!.bestScore).toBe(148);
   });
 
   it("starts new players at the current revision", () => {
