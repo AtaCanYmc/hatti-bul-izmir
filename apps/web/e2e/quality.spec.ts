@@ -364,9 +364,12 @@ test.describe("phone layout (M14 phase 3)", () => {
         }),
       )
       .toBe(0);
-    await page.getByRole("button", { name: "Otobüs", exact: true }).tap();
-    await expect(page.getByRole("button", { name: "Otobüs", exact: true })).toHaveAttribute("aria-pressed", "false");
-    await expect(toggle).toHaveText("Hatlar (4/5)");
+    // Bus starts hidden unless the task's start or destination is a bus stop, so check the flip itself.
+    const bus = page.getByRole("button", { name: "Otobüs", exact: true });
+    const wasShown = (await bus.getAttribute("aria-pressed")) === "true";
+    await bus.tap();
+    await expect(bus).toHaveAttribute("aria-pressed", wasShown ? "false" : "true");
+    await expect(toggle).toHaveText(wasShown ? "Hatlar (4/5)" : "Hatlar (5/5)");
   });
 
   test("tapping an option's map label picks it", async ({ page }) => {

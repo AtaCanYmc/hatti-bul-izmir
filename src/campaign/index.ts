@@ -7,6 +7,7 @@ export {
   getIstanbulDailyDateKey,
 } from "./daily.js";
 export { buildIntroPuzzle, INTRO_SEED } from "./intro.js";
+export { PINNED_CAMPAIGN, PINNED_DAILIES, PINNED_INTRO } from "./pinnedPuzzles.js";
 export {
   evaluateMasteryTier,
   explainMasteryTr,

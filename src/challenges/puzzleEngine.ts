@@ -214,6 +214,80 @@ function findBoundedReachableTargets(
  * Uses hub-connected candidate pools for multimodal & disruption templates to minimize fallback
  * without weakening any constraint or validation rule.
  */
+/** A puzzle's identity: everything a player sees as "this task", independent of edge costs. */
+export interface PuzzleDefinition {
+  seed: string;
+  mode: ChallengeMode;
+  templateId: PuzzleTemplateId;
+  requestedDifficulty?: DifficultyTier;
+  startStopId: string;
+  destinationStopId: string;
+  constraints: Challenge["constraints"];
+  simulatedDisruption: boolean;
+}
+
+/**
+ * Solves a fixed puzzle definition on the given graph: baseline, quality, Pareto front and
+ * difficulty come from the graph's current costs. Returns null when it has no solution.
+ */
+function assemblePuzzle(graph: TransportGraph, def: PuzzleDefinition): GeneratedPuzzle | null {
+  const constrained = findConstrainedSolutions(
+    graph,
+    { ...def.constraints, startStopId: def.startStopId, targetStopId: def.destinationStopId },
+    { maxSolutions: 4, maxExpansions: 3000 },
+  );
+  const best = constrained.solutions[0];
+  if (!best) return null;
+
+  const quality = evaluateQuality(graph, best, constrained.solutions, constrained.paretoFront);
+  const difficulty = classifyDifficulty(
+    quality,
+    Boolean(def.constraints.requiredStopIds?.length),
+    def.simulatedDisruption,
+  );
+  const challenge: Challenge = {
+    id: `puzzle:${def.mode}:${def.templateId}:${graph.datasetVersion}:${def.seed}`,
+    mode: def.mode,
+    cityId: "izmir",
+    datasetVersion: graph.datasetVersion,
+    rulesetVersion: RULESET_VERSION,
+    generatorVersion: CHALLENGE_GENERATOR_VERSION,
+    seed: def.seed,
+    startStopId: def.startStopId,
+    destinationStopId: def.destinationStopId,
+    constraints: def.constraints,
+    baseline: {
+      totalCost: best.totalCost,
+      edgeCount: best.edges.length,
+      transferCount: best.transferCount,
+    },
+  };
+  return {
+    challenge,
+    templateId: def.templateId,
+    ...(def.requestedDifficulty ? { requestedDifficulty: def.requestedDifficulty } : {}),
+    difficulty,
+    difficultyBasis: "heuristic",
+    simulatedDisruption: def.simulatedDisruption,
+    quality,
+    paretoFront: constrained.paretoFront,
+    attemptsUsed: 0,
+    fallbackUsed: false,
+  };
+}
+
+/**
+ * Rebuilds a pinned puzzle (D-019) on the current graph. Its identity (stops, rules) and its
+ * difficulty label stay as pinned; best route, baseline and Pareto front follow current costs.
+ */
+export type PinnedPuzzle = Omit<PuzzleDefinition, "requestedDifficulty"> & { difficulty: DifficultyTier };
+
+export function buildPinnedPuzzle(graph: TransportGraph, pin: PinnedPuzzle): GeneratedPuzzle | null {
+  const { difficulty, ...def } = pin;
+  const puzzle = assemblePuzzle(graph, def);
+  return puzzle ? { ...puzzle, difficulty } : null;
+}
+
 export function generatePuzzle(
   graph: TransportGraph,
   options: GeneratePuzzleOptions,
@@ -369,54 +443,11 @@ export function generatePuzzle(
           simulatedDisruption = true;
         }
 
-        const constrained = findConstrainedSolutions(
-          graph,
-          {
-            startStopId,
-            targetStopId: destinationStopId,
-            allowedModes: options.allowedModes,
-            maxTransfers,
-            requiredStopIds,
-            forbiddenStopIds,
-          },
-          { maxSolutions: 4, maxExpansions: 3000 },
-        );
-
-        const best = constrained.solutions[0];
-        if (!best) {
-          recordRejection("constrained_unsolvable");
-          continue;
-        }
-
-        const quality = evaluateQuality(
-          graph,
-          best,
-          constrained.solutions,
-          constrained.paretoFront,
-        );
-        const difficulty = classifyDifficulty(
-          quality,
-          Boolean(requiredStopIds?.length),
-          simulatedDisruption,
-        );
-
-        if (
-          enforceDifficulty &&
-          options.requestedDifficulty &&
-          difficulty !== options.requestedDifficulty
-        ) {
-          recordRejection("difficulty_mismatch");
-          continue;
-        }
-
-        const challenge: Challenge = {
-          id: `puzzle:${mode}:${activeTemplate}:${graph.datasetVersion}:${options.seed}`,
-          mode,
-          cityId: "izmir",
-          datasetVersion: graph.datasetVersion,
-          rulesetVersion: RULESET_VERSION,
-          generatorVersion: CHALLENGE_GENERATOR_VERSION,
+        const puzzle = assemblePuzzle(graph, {
           seed: options.seed,
+          mode,
+          templateId: activeTemplate,
+          ...(options.requestedDifficulty ? { requestedDifficulty: options.requestedDifficulty } : {}),
           startStopId,
           destinationStopId,
           constraints: {
@@ -425,25 +456,23 @@ export function generatePuzzle(
             ...(requiredStopIds ? { requiredStopIds } : {}),
             ...(forbiddenStopIds ? { forbiddenStopIds } : {}),
           },
-          baseline: {
-            totalCost: best.totalCost,
-            edgeCount: best.edges.length,
-            transferCount: best.transferCount,
-          },
-        };
-
-        return {
-          challenge,
-          templateId: activeTemplate,
-          ...(options.requestedDifficulty ? { requestedDifficulty: options.requestedDifficulty } : {}),
-          difficulty,
-          difficultyBasis: "heuristic",
           simulatedDisruption,
-          quality,
-          paretoFront: constrained.paretoFront,
-          attemptsUsed: attempts,
-          fallbackUsed,
-        };
+        });
+        if (!puzzle) {
+          recordRejection("constrained_unsolvable");
+          continue;
+        }
+
+        if (
+          enforceDifficulty &&
+          options.requestedDifficulty &&
+          puzzle.difficulty !== options.requestedDifficulty
+        ) {
+          recordRejection("difficulty_mismatch");
+          continue;
+        }
+
+        return { ...puzzle, attemptsUsed: attempts, fallbackUsed };
       }
     }
     return null;

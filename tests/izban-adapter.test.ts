@@ -70,7 +70,8 @@ describe("İZBAN OpenAPI adapter", () => {
 
     expect(res.stops).toHaveLength(41);
     expect(res.routes).toHaveLength(1);
-    expect(res.patterns).toHaveLength(2);
+    // Main line both ways plus the Alsancak branch both ways (D-019).
+    expect(res.patterns).toHaveLength(4);
     expect(res.calendars).toEqual([]);
     expect(res.trips).toEqual([]);
     expect(res.frequencies).toEqual([]);
@@ -78,24 +79,47 @@ describe("İZBAN OpenAPI adapter", () => {
     expect(res.quarantine).toEqual([]);
     expect(res.report.unmatchedIds).toEqual([]);
 
-    const dir0 = res.patterns.find((p) => p.directionId === 0)!;
-    const dir1 = res.patterns.find((p) => p.directionId === 1)!;
+    const dir0 = res.patterns.find((p) => p.id === "izban:B1:dir0")!;
+    const dir1 = res.patterns.find((p) => p.id === "izban:B1:dir1")!;
+    // Alsancak is not on the main line, so it runs 40 stations end to end.
+    expect(dir0.stops).toHaveLength(40);
     expect(dir0.stops[0]!.stopId).toBe("izban:48"); // Selçuk
-    expect(dir0.stops[40]!.stopId).toBe("izban:1"); // Aliağa
+    expect(dir0.stops[39]!.stopId).toBe("izban:1"); // Aliağa
     expect(dir1.stops[0]!.stopId).toBe("izban:1"); // Aliağa
-    expect(dir1.stops[40]!.stopId).toBe("izban:48"); // Selçuk
+    expect(dir1.stops[39]!.stopId).toBe("izban:48"); // Selçuk
 
     // Forward distance is official; reverse distance is inferred
     expect(dir0.stops[1]!.distanceFromPrevMeters).toBe(10700);
     expect(dir0.stops[1]!.distanceOrigin).toBe("official");
-    expect(dir1.stops[40]!.distanceFromPrevMeters).toBe(10700);
-    expect(dir1.stops[40]!.distanceOrigin).toBe("inferred");
+    expect(dir1.stops[39]!.distanceFromPrevMeters).toBe(10700);
+    expect(dir1.stops[39]!.distanceOrigin).toBe("inferred");
 
-    // Directed travel time: 48->50 present (official), 50->48 missing (null / none, NOT copied)
+    // Directed travel time: 48->50 present (official); 50->48 has no schedule rows, so it is
+    // estimated from the official distance (D-019), never copied from the other direction.
     expect(dir0.stops[1]!.travelTimeFromPrevSec).toBe(720);
     expect(dir0.stops[1]!.travelTimeOrigin).toBe("official");
-    expect(dir1.stops[40]!.travelTimeFromPrevSec).toBeNull();
-    expect(dir1.stops[40]!.travelTimeOrigin).toBe("none");
+    expect(dir1.stops[39]!.travelTimeOrigin).toBe("estimated");
+    expect(dir1.stops[39]!.travelTimeFromPrevSec).toBeGreaterThan(0);
+    expect(dir1.stops[39]!.travelTimeFromPrevSec).not.toBe(720);
+    // Every main-line pair has a time: the 1-point game cost fallback no longer applies to İZBAN.
+    expect(dir0.stops.slice(1).every((s) => (s.travelTimeFromPrevSec ?? 0) > 0)).toBe(true);
+    expect(dir1.stops.slice(1).every((s) => (s.travelTimeFromPrevSec ?? 0) > 0)).toBe(true);
+
+    // Alsancak (34) is a branch off Halkapınar (21): the main line links Hilal (35) to Halkapınar
+    // directly and the branch runs Halkapınar <-> Alsancak over the source's distance.
+    const ids0 = dir0.stops.map((s) => s.stopId);
+    expect(ids0).not.toContain("izban:34");
+    expect(ids0[ids0.indexOf("izban:35") + 1]).toBe("izban:21");
+    const hilalToHalkapinar = dir0.stops[ids0.indexOf("izban:21")]!;
+    expect(hilalToHalkapinar.distanceOrigin).toBe("estimated");
+    expect(hilalToHalkapinar.distanceFromPrevMeters).toBeGreaterThan(1000);
+    const spur = res.patterns.find((p) => p.id === "izban:B1:alsancak:dir0")!;
+    expect(spur.stops.map((s) => s.stopId)).toEqual(["izban:21", "izban:34"]);
+    expect(spur.stops[1]!.distanceFromPrevMeters).toBe(3000);
+    expect(res.patterns.find((p) => p.id === "izban:B1:alsancak:dir1")!.stops.map((s) => s.stopId)).toEqual([
+      "izban:34",
+      "izban:21",
+    ]);
 
     const snap: TransitSnapshot = {
       schemaVersion: "1.0.0",
@@ -194,7 +218,7 @@ describe("İZBAN OpenAPI adapter", () => {
     expect(collisions).toEqual([]);
     expect(snapshot.stops).toHaveLength(118); // 24 + 53 + 41
     expect(snapshot.routes).toHaveLength(8); // 2 + 5 + 1
-    expect(snapshot.patterns).toHaveLength(14); // 4 + 8 + 2
+    expect(snapshot.patterns).toHaveLength(16); // 4 + 8 + 4
     expect(snapshot.transfers).toEqual([]);
     expect(JSON.stringify(snapshot)).toBe(JSON.stringify(reversed.snapshot));
 

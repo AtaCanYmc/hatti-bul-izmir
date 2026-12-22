@@ -8,6 +8,13 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Fixed
 
+- Data credibility (M14 Phase 5, from the AI playtest; D-019, dataset `2026.12.22-izmir-m14`):
+  - İZBAN rides had no time for most station pairs and counted as about one second each, so "Aliağa · 19 durak" showed ~7 dk. Those pairs now use a time estimated from the official station distances; Halkapınar–Aliağa is about 66 minutes (F06).
+  - Alsancak is a short branch off Halkapınar. The main line runs Hilal–Halkapınar directly (F06).
+  - "Hakkında ve Veri" shows when each source was retrieved and explains the İZBAN estimate and why ferry times differ by direction (F25).
+  - The 30 campaign levels, the 2026-12-21 and 2026-12-22 dailies and the intro tour keep their puzzles, so saved stars stay on the same tasks. Their best routes and scores use the new times.
+  - The new data showed that Disruption tasks could come without a closed stop and that Free Journey could repeat a trip within a few tasks. A Disruption task now always closes a stop, and no Free Journey or Disruption trip repeats within eight tasks in a row.
+  - On phones the empty space in the map legend row no longer blocks taps on a stop label underneath it.
 - Progress integrity (M14 Phase 4, from the AI playtest):
   - Free Journey and Disruption wins now count toward Yolculuk Günlüğü and the achievements, so a Disruption win unlocks "Kesinti Çözücü". The intro tour counts for nothing, and the journal says which modes count (F03, D-018).
   - Browser and Android Back during play opens the pause menu instead of leaving the game (F11).

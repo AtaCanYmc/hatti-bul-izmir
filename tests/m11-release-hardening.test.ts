@@ -21,11 +21,14 @@ import { buildIzmirMultiModalBundle } from "../src/pipeline/index.js";
  * so a generator change can silently reshuffle levels under existing saved progress
  * (keyed by level id). If one of these fails, the change altered player-facing puzzles:
  * bump CAMPAIGN_VERSION / record a decision instead of updating the hash blindly.
+ * The fingerprints cover puzzle identity (stops, rules, template), not ids that carry the
+ * dataset version: these values were taken on dataset 2026.12.21-izmir-m5 and must hold on
+ * every later dataset, because the campaign and launch dailies are pinned (D-019).
  */
 const GOLDEN = {
   generatorVersion: "2.0.0",
-  campaign: "89e0629f7c6e205d",
-  daily_2026_12_21: "d7ef30317fd97dd2",
+  campaign: "8cae33e51f3fdc78",
+  daily_2026_12_21: "8b5a21f8ac48eb57",
 };
 
 function sha(value: unknown): string {
@@ -66,7 +69,6 @@ describe("M11 release hardening: determinism, solvability, Pareto, storage", () 
     expect(CHALLENGE_GENERATOR_VERSION).toBe(GOLDEN.generatorVersion);
     const fingerprint = levels.map((l) => ({
       id: l.id,
-      challengeId: l.challenge.id,
       start: l.challenge.startStopId,
       dest: l.challenge.destinationStopId,
       template: l.templateId,
@@ -96,9 +98,9 @@ describe("M11 release hardening: determinism, solvability, Pareto, storage", () 
     expect(a).not.toBeNull();
     expect(a).toEqual(b);
     expect(next?.challenge.id).not.toBe(a?.challenge.id);
-    expect(
-      sha({ id: a!.challenge.id, s: a!.challenge.startStopId, d: a!.challenge.destinationStopId, c: a!.challenge.constraints }),
-    ).toBe(GOLDEN.daily_2026_12_21);
+    expect(sha({ s: a!.challenge.startStopId, d: a!.challenge.destinationStopId, c: a!.challenge.constraints })).toBe(
+      GOLDEN.daily_2026_12_21,
+    );
     // 20:59:59Z and 21:00:00Z straddle Istanbul (UTC+3) midnight.
     expect(getIstanbulDailyDateKey(new Date("2026-12-21T20:59:59Z"))).toBe("2026-12-21");
     expect(getIstanbulDailyDateKey(new Date("2026-12-21T21:00:00Z"))).toBe("2026-12-22");

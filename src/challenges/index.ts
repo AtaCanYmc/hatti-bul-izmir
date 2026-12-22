@@ -1,6 +1,6 @@
 export { checkChallengeSolvability, generateSeededChallenge } from "./generator.js";
 export { createSeededRng, hashSeed, seededShuffle } from "./prng.js";
-export { benchmarkPuzzleGeneration, generatePuzzle } from "./puzzleEngine.js";
+export { benchmarkPuzzleGeneration, buildPinnedPuzzle, generatePuzzle } from "./puzzleEngine.js";
 export { scorePlayerRoute } from "./scoring.js";
 export { findConstrainedSolutions, solveChallenge } from "./solver.js";
 export { CHALLENGE_GENERATOR_VERSION, RULESET_VERSION } from "./types.js";
@@ -11,6 +11,8 @@ export type {
   GeneratePuzzleOptions,
   GeneratePuzzleOutcome,
   PuzzleQualityMetrics,
+  PinnedPuzzle,
+  PuzzleDefinition,
   PuzzleTemplateId,
   RejectionReason,
 } from "./puzzleEngine.js";

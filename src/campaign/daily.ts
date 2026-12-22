@@ -1,7 +1,8 @@
-import { generatePuzzle, type GeneratedPuzzle, type ScoreResult } from "../challenges/index.js";
+import { buildPinnedPuzzle, generatePuzzle, type GeneratedPuzzle, type ScoreResult } from "../challenges/index.js";
 import type { TransportGraph } from "../graph/index.js";
 import type { TransitMode } from "../transit-schema/index.js";
 import { MASTERY_LABELS_TR, type MasteryTier } from "./mastery.js";
+import { PINNED_DAILIES } from "./pinnedPuzzles.js";
 
 /**
  * Returns the canonical YYYY-MM-DD daily challenge key in Europe/Istanbul timezone.
@@ -23,6 +24,9 @@ export function buildDailyPuzzle(
   graph: TransportGraph,
   dateKey: string = getIstanbulDailyDateKey(),
 ): GeneratedPuzzle | null {
+  const pin = PINNED_DAILIES[dateKey];
+  const pinned = pin ? buildPinnedPuzzle(graph, pin) : null;
+  if (pinned) return pinned;
   const outcome = generatePuzzle(graph, {
     seed: `daily-${dateKey}`,
     mode: "daily",

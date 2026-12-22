@@ -2,7 +2,7 @@
   "manifest": {
     "bundleSchemaVersion": "1.0.0",
     "dataSchemaVersion": "1.0.0",
-    "datasetVersion": "2026.12.21-izmir-m5",
+    "datasetVersion": "2026.12.22-izmir-m14",
     "transformationVersion": "1.0.0",
     "generatedAt": "2026-12-21T10:00:00.000Z",
     "city": "izmir",
@@ -32,7 +32,7 @@
         "licenseUrl": "http://acikveri.bizizmir.com/tr/license",
         "fetchedAt": "2026-12-21T10:00:00.000Z",
         "upstreamLastModified": null,
-        "sha256": "dcc4e1e3d53bbf66dad13baf4e1b21b445937269b6a3bddec509c6834abd5d53"
+        "sha256": "16a917377287da63a79580cf2247866a36b7311ff2a63316c5a053dfac6bd076"
       },
       {
         "sourceId": "izmir-izban-openapi",
@@ -52,7 +52,7 @@
         "licenseUrl": "http://acikveri.bizizmir.com/tr/license",
         "fetchedAt": "2026-12-21T10:00:00.000Z",
         "upstreamLastModified": null,
-        "sha256": "032ff699bfd43625b3c8f56ce92e8351ae6fd3629dee1e44386ba196e29c2943"
+        "sha256": "365aaac5c031cb2676883045e9c5fdf0f8edfec9bfab83f6c6e988a9d8b3ecc5"
       },
       {
         "sourceId": "izmir-tramvay-gtfs",
@@ -62,7 +62,7 @@
         "licenseUrl": "http://acikveri.bizizmir.com/tr/license",
         "fetchedAt": "2026-12-21T10:00:00.000Z",
         "upstreamLastModified": null,
-        "sha256": "89dcc93f7bdb6eabb738644c4b25634faa805be7ee977e84ea1652a700ebc589"
+        "sha256": "c8f7bf926ece1da5b5454d4514cc06d30757b2f8c12075433d58a4e88c62ddee"
       },
       {
         "sourceId": "izmir-vapur-openapi",
@@ -78,18 +78,18 @@
     "counts": {
       "stops": 307,
       "routes": 14,
-      "patterns": 23,
+      "patterns": 25,
       "routeEdges": 422,
       "transferEdges": 32,
       "quarantined": 0
     },
-    "snapshotSha256": "825d4f4f9af6f67f54de8bea3288c90c4c423e0278c31fd058885c817d46745e",
+    "snapshotSha256": "f8e275c23639f04d07d3cb4c8b1a999273c201522a3e21ee006a380d9575bd22",
     "snapshotValid": true,
     "graphValid": true
   },
   "snapshot": {
     "schemaVersion": "1.0.0",
-    "datasetVersion": "2026.12.21-izmir-m5",
+    "datasetVersion": "2026.12.22-izmir-m14",
     "generatedAt": "2026-12-21T10:00:00.000Z",
     "city": "izmir",
     "provenance": [
@@ -111,7 +111,7 @@
         "licenseUrl": "http://acikveri.bizizmir.com/tr/license",
         "fetchedAt": "2026-12-21T10:00:00.000Z",
         "upstreamLastModified": null,
-        "sha256": "dcc4e1e3d53bbf66dad13baf4e1b21b445937269b6a3bddec509c6834abd5d53"
+        "sha256": "16a917377287da63a79580cf2247866a36b7311ff2a63316c5a053dfac6bd076"
       },
       {
         "sourceId": "izmir-izban-openapi",
@@ -131,7 +131,7 @@
         "licenseUrl": "http://acikveri.bizizmir.com/tr/license",
         "fetchedAt": "2026-12-21T10:00:00.000Z",
         "upstreamLastModified": null,
-        "sha256": "032ff699bfd43625b3c8f56ce92e8351ae6fd3629dee1e44386ba196e29c2943"
+        "sha256": "365aaac5c031cb2676883045e9c5fdf0f8edfec9bfab83f6c6e988a9d8b3ecc5"
       },
       {
         "sourceId": "izmir-tramvay-gtfs",
@@ -141,7 +141,7 @@
         "licenseUrl": "http://acikveri.bizizmir.com/tr/license",
         "fetchedAt": "2026-12-21T10:00:00.000Z",
         "upstreamLastModified": null,
-        "sha256": "89dcc93f7bdb6eabb738644c4b25634faa805be7ee977e84ea1652a700ebc589"
+        "sha256": "c8f7bf926ece1da5b5454d4514cc06d30757b2f8c12075433d58a4e88c62ddee"
       },
       {
         "sourceId": "izmir-vapur-openapi",
@@ -5559,6 +5559,62 @@
         "provenanceId": "izmir-eshot-gtfs"
       },
       {
+        "id": "izban:B1:alsancak:dir0",
+        "routeId": "izban:B1",
+        "directionId": 0,
+        "headsign": "Alsancak",
+        "serviceIds": [],
+        "stops": [
+          {
+            "stopId": "izban:21",
+            "sequence": 0,
+            "distanceFromPrevMeters": 0,
+            "distanceOrigin": "official",
+            "travelTimeFromPrevSec": 0,
+            "travelTimeOrigin": "official"
+          },
+          {
+            "stopId": "izban:34",
+            "sequence": 1,
+            "distanceFromPrevMeters": 3000,
+            "distanceOrigin": "official",
+            "travelTimeFromPrevSec": 214,
+            "travelTimeOrigin": "estimated"
+          }
+        ],
+        "geometryOrigin": "none",
+        "origin": "official",
+        "provenanceId": "izmir-izban-openapi"
+      },
+      {
+        "id": "izban:B1:alsancak:dir1",
+        "routeId": "izban:B1",
+        "directionId": 1,
+        "headsign": "Halkapınar",
+        "serviceIds": [],
+        "stops": [
+          {
+            "stopId": "izban:34",
+            "sequence": 0,
+            "distanceFromPrevMeters": 0,
+            "distanceOrigin": "inferred",
+            "travelTimeFromPrevSec": 0,
+            "travelTimeOrigin": "official"
+          },
+          {
+            "stopId": "izban:21",
+            "sequence": 1,
+            "distanceFromPrevMeters": 3000,
+            "distanceOrigin": "inferred",
+            "travelTimeFromPrevSec": 214,
+            "travelTimeOrigin": "estimated"
+          }
+        ],
+        "geometryOrigin": "none",
+        "origin": "official",
+        "provenanceId": "izmir-izban-openapi"
+      },
+      {
         "id": "izban:B1:dir0",
         "routeId": "izban:B1",
         "directionId": 0,
@@ -5586,196 +5642,188 @@
             "sequence": 2,
             "distanceFromPrevMeters": 7300,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 484,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:45",
             "sequence": 3,
             "distanceFromPrevMeters": 7500,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 496,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:44",
             "sequence": 4,
             "distanceFromPrevMeters": 2800,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 201,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:43",
             "sequence": 5,
             "distanceFromPrevMeters": 5470,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 369,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:42",
             "sequence": 6,
             "distanceFromPrevMeters": 6810,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 453,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:40",
             "sequence": 7,
             "distanceFromPrevMeters": 5270,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 356,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:38",
             "sequence": 8,
             "distanceFromPrevMeters": 2980,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 213,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:32",
             "sequence": 9,
             "distanceFromPrevMeters": 6930,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 461,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:31",
             "sequence": 10,
             "distanceFromPrevMeters": 3030,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 216,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:30",
             "sequence": 11,
             "distanceFromPrevMeters": 3050,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 217,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:29",
             "sequence": 12,
             "distanceFromPrevMeters": 2040,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 154,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:28",
             "sequence": 13,
             "distanceFromPrevMeters": 1020,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 90,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:27",
             "sequence": 14,
             "distanceFromPrevMeters": 2020,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 152,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:26",
             "sequence": 15,
             "distanceFromPrevMeters": 1040,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 91,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:25",
             "sequence": 16,
             "distanceFromPrevMeters": 2030,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 153,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:24",
             "sequence": 17,
             "distanceFromPrevMeters": 1000,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 88,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:23",
             "sequence": 18,
             "distanceFromPrevMeters": 4020,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 278,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:35",
             "sequence": 19,
             "distanceFromPrevMeters": 460,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
-          },
-          {
-            "stopId": "izban:34",
-            "sequence": 20,
-            "distanceFromPrevMeters": 1520,
-            "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 54,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:21",
-            "sequence": 21,
-            "distanceFromPrevMeters": 3000,
-            "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "sequence": 20,
+            "distanceFromPrevMeters": 1854,
+            "distanceOrigin": "estimated",
+            "travelTimeFromPrevSec": 142,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:20",
-            "sequence": 22,
+            "sequence": 21,
             "distanceFromPrevMeters": 2020,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 152,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:19",
-            "sequence": 23,
+            "sequence": 22,
             "distanceFromPrevMeters": 2040,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 154,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:18",
-            "sequence": 24,
+            "sequence": 23,
             "distanceFromPrevMeters": 1060,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 92,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:17",
-            "sequence": 25,
+            "sequence": 24,
             "distanceFromPrevMeters": 2020,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 152,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:16",
-            "sequence": 26,
+            "sequence": 25,
             "distanceFromPrevMeters": 1030,
             "distanceOrigin": "official",
             "travelTimeFromPrevSec": 120,
@@ -5783,111 +5831,111 @@
           },
           {
             "stopId": "izban:15",
-            "sequence": 27,
+            "sequence": 26,
             "distanceFromPrevMeters": 600,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 63,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:14",
-            "sequence": 28,
+            "sequence": 27,
             "distanceFromPrevMeters": 1000,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 88,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:13",
-            "sequence": 29,
+            "sequence": 28,
             "distanceFromPrevMeters": 2080,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 156,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:11",
-            "sequence": 30,
+            "sequence": 29,
             "distanceFromPrevMeters": 1000,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 88,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:10",
-            "sequence": 31,
+            "sequence": 30,
             "distanceFromPrevMeters": 1000,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 88,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:9",
-            "sequence": 32,
+            "sequence": 31,
             "distanceFromPrevMeters": 2000,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 151,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:8",
-            "sequence": 33,
+            "sequence": 32,
             "distanceFromPrevMeters": 1020,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 90,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:7",
-            "sequence": 34,
+            "sequence": 33,
             "distanceFromPrevMeters": 1010,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 89,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:6",
-            "sequence": 35,
+            "sequence": 34,
             "distanceFromPrevMeters": 5000,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 339,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:5",
-            "sequence": 36,
+            "sequence": 35,
             "distanceFromPrevMeters": 1050,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 91,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:4",
-            "sequence": 37,
+            "sequence": 36,
             "distanceFromPrevMeters": 6040,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 405,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:3",
-            "sequence": 38,
+            "sequence": 37,
             "distanceFromPrevMeters": 12070,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 783,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:2",
-            "sequence": 39,
+            "sequence": 38,
             "distanceFromPrevMeters": 8300,
             "distanceOrigin": "official",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 547,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:1",
-            "sequence": 40,
+            "sequence": 39,
             "distanceFromPrevMeters": 5210,
             "distanceOrigin": "official",
             "travelTimeFromPrevSec": 300,
@@ -5926,104 +5974,104 @@
             "sequence": 2,
             "distanceFromPrevMeters": 8300,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 547,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:4",
             "sequence": 3,
             "distanceFromPrevMeters": 12070,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 783,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:5",
             "sequence": 4,
             "distanceFromPrevMeters": 6040,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 405,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:6",
             "sequence": 5,
             "distanceFromPrevMeters": 1050,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 91,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:7",
             "sequence": 6,
             "distanceFromPrevMeters": 5000,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 339,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:8",
             "sequence": 7,
             "distanceFromPrevMeters": 1010,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 89,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:9",
             "sequence": 8,
             "distanceFromPrevMeters": 1020,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 90,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:10",
             "sequence": 9,
             "distanceFromPrevMeters": 2000,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 151,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:11",
             "sequence": 10,
             "distanceFromPrevMeters": 1000,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 88,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:13",
             "sequence": 11,
             "distanceFromPrevMeters": 1000,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 88,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:14",
             "sequence": 12,
             "distanceFromPrevMeters": 2080,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 156,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:15",
             "sequence": 13,
             "distanceFromPrevMeters": 1000,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 88,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:16",
             "sequence": 14,
             "distanceFromPrevMeters": 600,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 63,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:17",
@@ -6038,196 +6086,188 @@
             "sequence": 16,
             "distanceFromPrevMeters": 2020,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 152,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:19",
             "sequence": 17,
             "distanceFromPrevMeters": 1060,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 92,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:20",
             "sequence": 18,
             "distanceFromPrevMeters": 2040,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 154,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:21",
             "sequence": 19,
             "distanceFromPrevMeters": 2020,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
-          },
-          {
-            "stopId": "izban:34",
-            "sequence": 20,
-            "distanceFromPrevMeters": 3000,
-            "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 152,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:35",
-            "sequence": 21,
-            "distanceFromPrevMeters": 1520,
-            "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "sequence": 20,
+            "distanceFromPrevMeters": 1854,
+            "distanceOrigin": "estimated",
+            "travelTimeFromPrevSec": 142,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:23",
-            "sequence": 22,
+            "sequence": 21,
             "distanceFromPrevMeters": 460,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 54,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:24",
-            "sequence": 23,
+            "sequence": 22,
             "distanceFromPrevMeters": 4020,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 278,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:25",
-            "sequence": 24,
+            "sequence": 23,
             "distanceFromPrevMeters": 1000,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 88,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:26",
-            "sequence": 25,
+            "sequence": 24,
             "distanceFromPrevMeters": 2030,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 153,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:27",
-            "sequence": 26,
+            "sequence": 25,
             "distanceFromPrevMeters": 1040,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 91,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:28",
-            "sequence": 27,
+            "sequence": 26,
             "distanceFromPrevMeters": 2020,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 152,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:29",
-            "sequence": 28,
+            "sequence": 27,
             "distanceFromPrevMeters": 1020,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 90,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:30",
-            "sequence": 29,
+            "sequence": 28,
             "distanceFromPrevMeters": 2040,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 154,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:31",
-            "sequence": 30,
+            "sequence": 29,
             "distanceFromPrevMeters": 3050,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 217,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:32",
-            "sequence": 31,
+            "sequence": 30,
             "distanceFromPrevMeters": 3030,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 216,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:38",
-            "sequence": 32,
+            "sequence": 31,
             "distanceFromPrevMeters": 6930,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 461,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:40",
-            "sequence": 33,
+            "sequence": 32,
             "distanceFromPrevMeters": 2980,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 213,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:42",
-            "sequence": 34,
+            "sequence": 33,
             "distanceFromPrevMeters": 5270,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 356,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:43",
-            "sequence": 35,
+            "sequence": 34,
             "distanceFromPrevMeters": 6810,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 453,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:44",
-            "sequence": 36,
+            "sequence": 35,
             "distanceFromPrevMeters": 5470,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 369,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:45",
-            "sequence": 37,
+            "sequence": 36,
             "distanceFromPrevMeters": 2800,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 201,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:47",
-            "sequence": 38,
+            "sequence": 37,
             "distanceFromPrevMeters": 7500,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 496,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:50",
-            "sequence": 39,
+            "sequence": 38,
             "distanceFromPrevMeters": 7300,
             "distanceOrigin": "inferred",
-            "travelTimeFromPrevSec": null,
-            "travelTimeOrigin": "none"
+            "travelTimeFromPrevSec": 484,
+            "travelTimeOrigin": "estimated"
           },
           {
             "stopId": "izban:48",
-            "sequence": 40,
+            "sequence": 39,
             "distanceFromPrevMeters": 10700,
             "distanceOrigin": "inferred",
             "travelTimeFromPrevSec": 720,
@@ -11856,8 +11896,8 @@
             "quarantined": 0
           },
           "patterns": {
-            "total": 2,
-            "valid": 2,
+            "total": 4,
+            "valid": 4,
             "quarantined": 0
           },
           "trips": {
@@ -11881,7 +11921,9 @@
         ],
         "assumptions": [
           "Canonical station ordering is derived from izban-duraklar-arasi-mesafe.csv ISTAYON_SIRASI (0=Selçuk .. 40=Aliağa) because izban/istasyonlar IstasyonSirasi contains negative values (-1, -2).",
-          "Forward direction (Selçuk -> Aliağa, dir0) inter-station distances are tagged distanceOrigin='official'; reverse direction (Aliağa -> Selçuk, dir1) physical track distances are tagged distanceOrigin='inferred'."
+          "Forward direction (Selçuk -> Aliağa, dir0) inter-station distances are tagged distanceOrigin='official'; reverse direction (Aliağa -> Selçuk, dir1) physical track distances are tagged distanceOrigin='inferred'.",
+          "Adjacent pairs without schedule rows get an estimated travel time of 25 s + 62.8 s/km, fitted on 6 timed directed pairs (travelTimeOrigin='estimated').",
+          "Manual correction: Alsancak is modelled as a branch off Halkapınar; Hilal–Halkapınar is linked directly with a coordinate-estimated distance."
         ],
         "limitations": [
           "Official İZBAN GTFS feed is stale (2023-03-21) and excluded; OpenAPI endpoints are used as primary source.",
@@ -12046,7 +12088,7 @@
   },
   "graphValidation": {
     "valid": true,
-    "datasetVersion": "2026.12.21-izmir-m5",
+    "datasetVersion": "2026.12.22-izmir-m14",
     "nodeCount": 307,
     "routeEdgeCount": 422,
     "transferEdgeCount": 32,
