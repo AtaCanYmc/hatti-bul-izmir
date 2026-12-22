@@ -6,6 +6,16 @@ export const STORAGE_SCHEMA_VERSION = 2 as const;
 export const STORAGE_KEY = "hatti-bul-izmir:progress:v2" as const;
 export const LEGACY_V1_STORAGE_KEY = "hatti-bul-izmir:progress:v1" as const;
 
+/**
+ * Campaign levels whose puzzle was replaced, by the revision that replaced them (D-020). Saved
+ * progress from an older revision keeps "completed" on these levels (so unlocks stay) but loses its
+ * best score and mastery, which belonged to the old puzzle.
+ */
+export const CAMPAIGN_REVISIONS: Readonly<Record<number, readonly string[]>> = {
+  2: ["konak-1", "konak-2", "konak-3", "bornova-1", "bornova-2", "bornova-4", "bornova-5", "korfez-2", "korfez-6"],
+};
+export const CAMPAIGN_REVISION = 2 as const;
+
 export interface LevelProgressRecord {
   completed: boolean;
   bestScore: number;
@@ -28,6 +38,8 @@ export interface DailyStreakState {
 
 export interface PlayerProgressState {
   schemaVersion: typeof STORAGE_SCHEMA_VERSION;
+  /** The campaign revision this progress was last brought up to (see CAMPAIGN_REVISIONS). */
+  campaignRevision: number;
   campaignLevels: Record<string, LevelProgressRecord>;
   dailyHistory: Record<string, DailyProgressRecord>;
   visitedStopIds: string[];
@@ -53,6 +65,7 @@ export interface JourneyCompletionContext {
 export function createEmptyProgressState(): PlayerProgressState {
   return {
     schemaVersion: STORAGE_SCHEMA_VERSION,
+    campaignRevision: CAMPAIGN_REVISION,
     campaignLevels: {},
     dailyHistory: {},
     visitedStopIds: [],
@@ -154,6 +167,16 @@ export function parseProgressState(raw: string | null): {
       }
     }
 
+    // Saves without a revision predate CAMPAIGN_REVISIONS: revision 1.
+    const savedRevision =
+      typeof parsed.campaignRevision === "number" && Number.isInteger(parsed.campaignRevision) ? parsed.campaignRevision : 1;
+    for (let revision = savedRevision + 1; revision <= CAMPAIGN_REVISION; revision++) {
+      for (const levelId of CAMPAIGN_REVISIONS[revision] ?? []) {
+        const rec = campaignLevels[levelId];
+        if (rec) campaignLevels[levelId] = { ...rec, bestScore: 0, bestMastery: 0 };
+      }
+    }
+
     const dailyHistory: Record<string, DailyProgressRecord> = {};
     if (parsed.dailyHistory && typeof parsed.dailyHistory === "object") {
       for (const [k, v] of Object.entries(parsed.dailyHistory as Record<string, unknown>)) {
@@ -189,6 +212,7 @@ export function parseProgressState(raw: string | null): {
 
     const baseState: PlayerProgressState = {
       schemaVersion: STORAGE_SCHEMA_VERSION,
+      campaignRevision: Math.max(savedRevision, CAMPAIGN_REVISION),
       campaignLevels,
       dailyHistory,
       visitedStopIds,

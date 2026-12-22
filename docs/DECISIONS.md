@@ -166,6 +166,22 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Download the full İZBAN pair schedules from the open data API (real times, but a network fetch and a new snapshot date); keep the source order for Alsancak and only note it; regenerate every puzzle and reset campaign stars; hold the data fix.
 - **Consequences:** Best routes and scores of pinned levels change where İZBAN is involved, so an earlier best score may be easier or harder to beat; mastery is always judged against current data. Golden campaign and daily fingerprints now cover puzzle identity without the dataset version and must hold across later data changes. A later campaign version can regenerate levels by bumping `CAMPAIGN_VERSION` and replacing the pins with a recorded decision.
 
+## D-020 — At least two real choices per puzzle (generator 3.0.0, campaign revision 2)
+
+- **Status:** Accepted
+- **Date:** 2026-12-22
+- **Context:** D-016 left a follow-up: some puzzles have no real decision. Measured on dataset `2026.12.22-izmir-m14`, 255 of 1,000 daily seeds had zero moves with two or more open options (324 had fewer than two), as did 3 of the dailies for 2026-12-23..31. In the campaign, nine levels had fewer than two (Konak 1–3, Bornova 1, 2, 4, 5 and Körfez 2 had none; Körfez 6 had one), and several sat far from their chapter's district (F02, F16).
+- **Decision:**
+  - A choice point is a move along the best route where the game offers at least two open options, counted the way the game offers moves (a forced stretch of one line is one move). `countChoicePoints` is the one definition.
+  - Generator 3.0.0 rejects generated puzzles with fewer than `MIN_CHOICE_POINTS = 2`. A last, longer direct-commute pass keeps every seed solvable. The benchmark reports `zeroChoiceCount`, `belowMinChoiceCount` and `avgChoicePoints`.
+  - Dailies from 2026-12-23 come from generator 3.0.0. The pinned 2026-12-21 and 2026-12-22 dailies and the intro are unchanged (D-019).
+  - Campaign revision 2 replaces the nine levels with puzzles that have two or more choices and match their titles. Konak 1 is one tram line (Karantina → Konak), Konak 2 has one transfer (Konak → Alsancak, metro then İZBAN), Konak 3 limits transfers below the fastest route's (Basmane → Atatürk Spor Salonu). Bornova levels use the Halkapınar–Bayraklı–Bornova side, the closest the dataset's network allows. The other 21 levels are unchanged.
+  - Saved progress on the nine replaced levels keeps "completed", so unlocks stay, but loses best score and mastery, which belonged to the old puzzle. The progress state records `campaignRevision`; the reset runs once. The campaign tile shows "Yeni bulmaca" for those levels until they are replayed.
+  - Disruption offers only Karışık and Zor. A closed stop adds 2.5 of the 5.5 points that make a task hard, so with two or more real choices almost every Disruption task is hard: Kolay never occurs and Orta needed more than six extra seeds for 13 of 40 tasks (one found none in 30). Offering only tiers the mode produces keeps the F15 promise that a chosen tier is met.
+  - Scoring is unchanged; F27 (undo or move efficiency in the score) stays open and needs its own scoring-version decision.
+- **Alternatives:** Apply the rule only to Free Journey and Disruption (dailies keep zero-choice days); rebuild all 30 levels (clears every best score); keep the campaign; retune the difficulty classifier (changes every label and the meaning of F15 cases).
+- **Consequences:** Generated puzzles take about twice as long on average (benchmark mean about 1.5 ms instead of 0.8 ms) because more candidates are rejected. Free Journey and Disruption task sequences change. The golden campaign fingerprint changes; a second fingerprint pins the 21 unrevised levels to their revision-1 value.
+
 ## How to add a decision
 
 Use this format:

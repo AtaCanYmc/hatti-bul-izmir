@@ -352,7 +352,7 @@ test.describe("phone layout (M14 phase 3)", () => {
     await expect(page.getByRole("button", { name: "Metro", exact: true })).toBeHidden();
     await toggle.tap();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    // The opened legend is bigger: option and destination labels move out from under it without the map moving.
+    // The opened legend is bigger: the map reframes below it and the labels move out from under it.
     await expect
       .poll(() =>
         page.evaluate(() => {

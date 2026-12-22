@@ -17,6 +17,8 @@ export {
 } from "./mastery.js";
 export type { HintContext, MasteryTier } from "./mastery.js";
 export {
+  CAMPAIGN_REVISION,
+  CAMPAIGN_REVISIONS,
   computeDailyStreak,
   createEmptyProgressState,
   isCampaignLevelUnlocked,

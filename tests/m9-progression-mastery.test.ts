@@ -78,7 +78,8 @@ describe("M9 progression, 3-tier mastery, achievements, and v2 storage migration
     const v1Json = JSON.stringify({
       schemaVersion: 1,
       campaignLevels: {
-        "konak-1": { completed: true, bestScore: 145, attempts: 2 },
+        // karsiyaka-1 kept its puzzle in campaign revision 2 (D-020), so its record survives as is.
+        "karsiyaka-1": { completed: true, bestScore: 145, attempts: 2 },
       },
       dailyHistory: {
         "2026-12-20": { completed: true, bestScore: 150, attempts: 1 },
@@ -90,8 +91,8 @@ describe("M9 progression, 3-tier mastery, achievements, and v2 storage migration
     expect(parsed.recoveredFromCorruption).toBe(false);
     expect(parsed.migratedFromV1).toBe(true);
     expect(parsed.state.schemaVersion).toBe(2);
-    expect(parsed.state.campaignLevels["konak-1"]?.bestScore).toBe(145);
-    expect(parsed.state.campaignLevels["konak-1"]?.bestMastery).toBe(1);
+    expect(parsed.state.campaignLevels["karsiyaka-1"]?.bestScore).toBe(145);
+    expect(parsed.state.campaignLevels["karsiyaka-1"]?.bestMastery).toBe(1);
     expect(parsed.state.dailyStreak.current).toBe(2);
     expect(parsed.state.dailyStreak.best).toBe(2);
     expect(parsed.state.unlockedAchievements).toContain("first_journey");

@@ -6,6 +6,14 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ## [Unreleased]
 
+### Changed
+
+- Decision density (M14 Phase 6, from the AI playtest; D-020):
+  - Every new daily (from 2026-12-23), Free Journey and Disruption task has at least two moves with a real choice. Before, about a quarter of daily seeds could be finished in one forced move (F02).
+  - Nine campaign levels with fewer than two choices have new puzzles that match their titles: Konak 1 rides one tram line, Konak 2 has a transfer, Konak 3 makes the transfer limit matter (F02, F16). Saved progress keeps them completed, so later levels stay open, but their old scores and mastery are cleared and the tile says "Yeni bulmaca".
+  - Disruption offers only Karışık and Zor: a closed stop makes nearly every Disruption task hard, so Kolay and Orta could not be met.
+  - On phones, opening the "Hatlar" legend reframes the map below it, so a stop it would cover keeps its label clear of the buttons. When labels cannot all fit, they now cover each other before they cover a button.
+
 ### Fixed
 
 - Data credibility (M14 Phase 5, from the AI playtest; D-019, dataset `2026.12.22-izmir-m14`):

@@ -1,3 +1,4 @@
+import { difficultyChoices } from "./puzzle.js";
 import type { Attempt, GameAction, GameState, Screen, Task } from "./types.js";
 
 export const EMPTY_ATTEMPT: Attempt = { moves: [], hintsUsed: 0, hintText: null, confirmReset: false };
@@ -61,6 +62,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case "setDifficulty": {
       const { screen } = state;
       if (screen.name !== "briefing" || screen.task.kind !== "generated") return state;
+      if (!difficultyChoices(screen.task.mode).includes(action.difficulty)) return state;
       return toBriefing(state, { ...screen.task, difficulty: action.difficulty });
     }
 

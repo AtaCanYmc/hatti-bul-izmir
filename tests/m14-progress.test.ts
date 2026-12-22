@@ -118,11 +118,10 @@ describe("chosen difficulty is the difficulty you get (M14 phase 4, F15)", () =>
   // Seeds where the generator used to fall back to another tier.
   const cases = [
     ["free_journey", 2, "medium"],
-    ["scenario", 1, "medium"],
-    ["scenario", 2, "easy"],
-    ["scenario", 2, "medium"],
-    ["scenario", 3, "easy"],
+    ["scenario", 2, "hard"],
+    ["scenario", 3, "hard"],
   ] as const;
+  // Disruption offers only Karışık and Zor since D-020.
 
   it.each(cases)("%s #%i %s", (mode, seedIndex, difficulty) => {
     const task: Task = { kind: "generated", mode, seedIndex, difficulty };

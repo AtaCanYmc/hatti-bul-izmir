@@ -194,6 +194,19 @@ describe("mobile map (M14 phase 3)", () => {
     expect(hit(placed[0]!, placed[1]!)).toBe(false);
   });
 
+  it("when every side collides, a label covers another label rather than a button", () => {
+    // A wide destination label just below an opened legend: beside its stop it leaves the map, above
+    // it covers the legend by 4 px, below it covers an option label by 14 px (a larger area).
+    const legend = { left: 0, top: 0, right: 390, bottom: 137 };
+    const option = { key: "opt", x: 200, y: 230, width: 120, height: 24 };
+    const dest = { key: "dest", x: 195, y: 170, width: 380, height: 24 };
+    const sides = placeLabels([option, dest], bounds, [legend], 13);
+    const d = sides.get("dest")!;
+    const r = labelRect(dest, d.side, 13, d.dx);
+    expect(r.left < legend.right && r.right > legend.left && r.top < legend.bottom && r.bottom > legend.top).toBe(false);
+    expect(d.side).toBe("bottom");
+  });
+
   it("near the edge a label slides inside the map instead of jumping beside its stop", () => {
     const { side, dx } = placeLabels([item("edge", 20, 200)], bounds, [], 13).get("edge")!;
     expect(side).toBe("top");

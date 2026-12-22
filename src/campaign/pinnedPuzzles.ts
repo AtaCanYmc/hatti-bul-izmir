@@ -6,40 +6,45 @@ import type { PinnedPuzzle } from "../challenges/index.js";
  * 2026.12.21-izmir-m5: the 30 campaign levels (saved progress is keyed by level id), the launch
  * dailies and the intro tour. Their stops and rules stay fixed; best routes and scores follow the
  * current data. Extracted from generator 2.0.0 output on that dataset; do not edit by hand.
+ *
+ * Campaign revision 2 (D-020) replaced nine levels that offered fewer than two real choices
+ * (konak-1..3, bornova-1, -2, -4, -5, korfez-2, korfez-6) with puzzles picked on dataset
+ * 2026.12.22-izmir-m14 to match their titles and, where the data allows, their chapter's district.
+ * Their seeds start with "campaign-2.0.0-". See CAMPAIGN_REVISIONS in storage.ts.
  */
 export const PINNED_CAMPAIGN: Readonly<Record<string, PinnedPuzzle>> = {
   "konak-1": {
     "mode": "scenario",
-    "seed": "campaign-1.0.0-konak-1-0",
+    "seed": "campaign-2.0.0-konak-1",
     "templateId": "direct_commute",
     "difficulty": "easy",
     "simulatedDisruption": false,
-    "startStopId": "eshot:12065",
-    "destinationStopId": "eshot:41087",
+    "startStopId": "tram:9",
+    "destinationStopId": "eshot:15532",
     "constraints": {
       "maxTransfers": 1
     }
   },
   "konak-2": {
     "mode": "scenario",
-    "seed": "campaign-1.0.0-konak-2-0",
+    "seed": "campaign-2.0.0-konak-2",
     "templateId": "direct_commute",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "simulatedDisruption": false,
-    "startStopId": "eshot:40415",
-    "destinationStopId": "eshot:40458",
+    "startStopId": "eshot:15532",
+    "destinationStopId": "izban:34",
     "constraints": {
       "maxTransfers": 1
     }
   },
   "konak-3": {
     "mode": "scenario",
-    "seed": "campaign-1.0.0-konak-3-0",
+    "seed": "campaign-2.0.0-konak-3",
     "templateId": "direct_commute",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "simulatedDisruption": false,
-    "startStopId": "eshot:12884",
-    "destinationStopId": "eshot:10660",
+    "startStopId": "metro:4",
+    "destinationStopId": "tram:39",
     "constraints": {
       "maxTransfers": 1
     }
@@ -154,29 +159,29 @@ export const PINNED_CAMPAIGN: Readonly<Record<string, PinnedPuzzle>> = {
   },
   "bornova-1": {
     "mode": "scenario",
-    "seed": "campaign-1.0.0-bornova-1-0",
+    "seed": "campaign-2.0.0-bornova-1",
     "templateId": "waypoint_detour",
-    "difficulty": "easy",
+    "difficulty": "hard",
     "simulatedDisruption": false,
-    "startStopId": "eshot:50037",
-    "destinationStopId": "eshot:50042",
+    "startStopId": "tram:2",
+    "destinationStopId": "izban:19",
     "constraints": {
       "requiredStopIds": [
-        "eshot:50317"
+        "tram:22"
       ]
     }
   },
   "bornova-2": {
     "mode": "scenario",
-    "seed": "campaign-1.0.0-bornova-2-0",
+    "seed": "campaign-2.0.0-bornova-2-76",
     "templateId": "waypoint_detour",
-    "difficulty": "easy",
+    "difficulty": "hard",
     "simulatedDisruption": false,
-    "startStopId": "eshot:12065",
-    "destinationStopId": "eshot:40415",
+    "startStopId": "tram:6",
+    "destinationStopId": "metro:12",
     "constraints": {
       "requiredStopIds": [
-        "eshot:40009"
+        "metro:6"
       ]
     }
   },
@@ -196,29 +201,29 @@ export const PINNED_CAMPAIGN: Readonly<Record<string, PinnedPuzzle>> = {
   },
   "bornova-4": {
     "mode": "scenario",
-    "seed": "campaign-1.0.0-bornova-4-0",
+    "seed": "campaign-2.0.0-bornova-4-61",
     "templateId": "waypoint_detour",
-    "difficulty": "easy",
+    "difficulty": "hard",
     "simulatedDisruption": false,
-    "startStopId": "eshot:10654",
-    "destinationStopId": "eshot:10636",
+    "startStopId": "metro:11",
+    "destinationStopId": "tram:23",
     "constraints": {
       "requiredStopIds": [
-        "eshot:10640"
+        "metro:6"
       ]
     }
   },
   "bornova-5": {
     "mode": "scenario",
-    "seed": "campaign-1.0.0-bornova-5-0",
+    "seed": "campaign-2.0.0-bornova-5-23",
     "templateId": "waypoint_detour",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "simulatedDisruption": false,
-    "startStopId": "eshot:50033",
-    "destinationStopId": "eshot:50044",
+    "startStopId": "metro:10",
+    "destinationStopId": "tram:1",
     "constraints": {
       "requiredStopIds": [
-        "eshot:50313"
+        "metro:7"
       ]
     }
   },
@@ -334,15 +339,15 @@ export const PINNED_CAMPAIGN: Readonly<Record<string, PinnedPuzzle>> = {
   },
   "korfez-2": {
     "mode": "scenario",
-    "seed": "campaign-1.0.0-korfez-2-0",
+    "seed": "campaign-2.0.0-korfez-2-3",
     "templateId": "waypoint_detour",
-    "difficulty": "easy",
+    "difficulty": "hard",
     "simulatedDisruption": false,
-    "startStopId": "eshot:10665",
-    "destinationStopId": "eshot:12879",
+    "startStopId": "metro:12",
+    "destinationStopId": "tram:39",
     "constraints": {
       "requiredStopIds": [
-        "eshot:12877"
+        "metro:7"
       ]
     }
   },
@@ -388,15 +393,15 @@ export const PINNED_CAMPAIGN: Readonly<Record<string, PinnedPuzzle>> = {
   },
   "korfez-6": {
     "mode": "scenario",
-    "seed": "campaign-1.0.0-korfez-6-0",
+    "seed": "campaign-2.0.0-korfez-6-0",
     "templateId": "simulated_disruption",
     "difficulty": "hard",
     "simulatedDisruption": true,
-    "startStopId": "izban:34",
-    "destinationStopId": "tram:1",
+    "startStopId": "izban:19",
+    "destinationStopId": "tram:5",
     "constraints": {
       "forbiddenStopIds": [
-        "izban:21"
+        "izban:34"
       ]
     }
   }

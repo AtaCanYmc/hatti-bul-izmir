@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildDailyPuzzle,
   buildIzmirCampaign,
+  CAMPAIGN_REVISIONS,
   evaluateMasteryTier,
   getIstanbulDailyDateKey,
   parseProgressState,
@@ -24,10 +25,12 @@ import { buildIzmirMultiModalBundle } from "../src/pipeline/index.js";
  * The fingerprints cover puzzle identity (stops, rules, template), not ids that carry the
  * dataset version: these values were taken on dataset 2026.12.21-izmir-m5 and must hold on
  * every later dataset, because the campaign and launch dailies are pinned (D-019).
+ * Campaign revision 2 (D-020) replaced nine levels; the other 21 keep their revision-1 fingerprint.
  */
 const GOLDEN = {
-  generatorVersion: "2.0.0",
-  campaign: "8cae33e51f3fdc78",
+  generatorVersion: "3.0.0",
+  campaign: "46cf260b4b6646eb",
+  campaignUnrevised: "482f1bf0e4e5506f",
   daily_2026_12_21: "8b5a21f8ac48eb57",
 };
 
@@ -76,6 +79,8 @@ describe("M11 release hardening: determinism, solvability, Pareto, storage", () 
       disruption: l.simulatedDisruption ?? null,
     }));
     expect(sha(fingerprint)).toBe(GOLDEN.campaign);
+    const revised = new Set(Object.values(CAMPAIGN_REVISIONS).flat());
+    expect(sha(fingerprint.filter((f) => !revised.has(f.id)))).toBe(GOLDEN.campaignUnrevised);
   });
 
   it("solves 100% of campaign levels with at least one constrained solution", () => {

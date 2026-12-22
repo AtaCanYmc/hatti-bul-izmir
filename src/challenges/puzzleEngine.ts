@@ -1,4 +1,5 @@
-import type { TransportGraph } from "../graph/index.js";
+import type { GraphEdge, TransportGraph } from "../graph/index.js";
+import { listMoveOptions } from "../routing/index.js";
 import type { TransitMode } from "../transit-schema/index.js";
 import { createSeededRng, seededShuffle } from "./prng.js";
 import { findConstrainedSolutions, type ConstrainedSolution } from "./solver.js";
@@ -24,10 +25,16 @@ export type RejectionReason =
   | "no_alternative_route"
   | "no_removable_stop"
   | "difficulty_mismatch"
-  | "constrained_unsolvable";
+  | "constrained_unsolvable"
+  | "too_few_choices";
 
 export interface PuzzleQualityMetrics {
   decisionPoints: number;
+  /**
+   * Moves along the best route where the player sees at least two open options, counted the way
+   * the game offers them (a forced stretch of one line is one move).
+   */
+  choicePoints: number;
   alternativeRouteCount: number;
   paretoTradeoffCount: number;
   transferComplexity: number;
@@ -78,6 +85,11 @@ export interface BenchmarkReport {
   rejectionsByReason: Partial<Record<RejectionReason, number>>;
   uniqueSignatures: number;
   trivialCount: number;
+  /** Puzzles whose best route offers no real choice at any move. */
+  zeroChoiceCount: number;
+  /** Puzzles below MIN_CHOICE_POINTS. */
+  belowMinChoiceCount: number;
+  avgChoicePoints: number;
   avgAttempts: number;
   elapsedMs: number;
   latencyMs: {
@@ -95,11 +107,43 @@ export interface BenchmarkReport {
   avgQualityScore: number;
 }
 
+/** Generated puzzles (generator 3.0.0+) give at least this many real choices along the best route (D-020). */
+export const MIN_CHOICE_POINTS = 2;
+
+/**
+ * Counts the moves along a route where the game offers at least two open options. Rides follow
+ * the game's own rules: a stretch of one line runs to the next stop with a choice, and the
+ * destination, waypoints and closed stops always stop it.
+ */
+export function countChoicePoints(graph: TransportGraph, def: Pick<PuzzleDefinition, "startStopId" | "destinationStopId" | "constraints">, route: readonly GraphEdge[]): number {
+  const rules = {
+    haltStopIds: new Set([def.destinationStopId, ...(def.constraints.requiredStopIds ?? [])]),
+    closedStopIds: new Set(def.constraints.forbiddenStopIds ?? []),
+  };
+  const visited = new Set([def.startStopId]);
+  let choices = 0;
+  for (let i = 0; i < route.length; ) {
+    const step = route[i]!;
+    const options = listMoveOptions(graph, step.from, { ...rules, visitedStopIds: visited });
+    if (options.filter((o) => !o.closed).length >= 2) choices += 1;
+    const taken = options.find((o) => {
+      const e = o.edges[0]!;
+      return e.kind === step.kind && e.to === step.to && (e.kind === "transfer" || (step.kind === "route" && e.routeId === step.routeId));
+    });
+    // The best route is always playable move by move; if a ride diverges, count the rest one edge at a time.
+    const length = taken && taken.edges.every((e, k) => e.to === route[i + k]?.to) ? taken.edges.length : 1;
+    for (let k = 0; k < length; k++) visited.add(route[i + k]!.to);
+    i += length;
+  }
+  return choices;
+}
+
 function evaluateQuality(
   graph: TransportGraph,
   baseline: ConstrainedSolution,
   solutions: readonly ConstrainedSolution[],
   paretoFront: readonly ConstrainedSolution[],
+  choicePoints: number,
 ): PuzzleQualityMetrics {
   const decisionPoints = baseline.stopIds.filter(
     (id) => (graph.outgoing.get(id)?.length ?? 0) >= 2,
@@ -122,6 +166,7 @@ function evaluateQuality(
 
   return {
     decisionPoints,
+    choicePoints,
     alternativeRouteCount,
     paretoTradeoffCount,
     transferComplexity,
@@ -230,7 +275,7 @@ export interface PuzzleDefinition {
  * Solves a fixed puzzle definition on the given graph: baseline, quality, Pareto front and
  * difficulty come from the graph's current costs. Returns null when it has no solution.
  */
-function assemblePuzzle(graph: TransportGraph, def: PuzzleDefinition): GeneratedPuzzle | null {
+export function assemblePuzzle(graph: TransportGraph, def: PuzzleDefinition): GeneratedPuzzle | null {
   const constrained = findConstrainedSolutions(
     graph,
     { ...def.constraints, startStopId: def.startStopId, targetStopId: def.destinationStopId },
@@ -239,7 +284,8 @@ function assemblePuzzle(graph: TransportGraph, def: PuzzleDefinition): Generated
   const best = constrained.solutions[0];
   if (!best) return null;
 
-  const quality = evaluateQuality(graph, best, constrained.solutions, constrained.paretoFront);
+  const choicePoints = countChoicePoints(graph, def, best.edges);
+  const quality = evaluateQuality(graph, best, constrained.solutions, constrained.paretoFront, choicePoints);
   const difficulty = classifyDifficulty(
     quality,
     Boolean(def.constraints.requiredStopIds?.length),
@@ -462,6 +508,10 @@ export function generatePuzzle(
           recordRejection("constrained_unsolvable");
           continue;
         }
+        if (puzzle.quality.choicePoints < MIN_CHOICE_POINTS) {
+          recordRejection("too_few_choices");
+          continue;
+        }
 
         if (
           enforceDifficulty &&
@@ -488,6 +538,14 @@ export function generatePuzzle(
   const fallback = tryBuild("direct_commute", true, false);
   if (fallback) {
     return { ok: true, puzzle: fallback, rejections };
+  }
+
+  // Many short trips offer no real choice (MIN_CHOICE_POINTS), so a seed can exhaust both stages
+  // on them. A last, longer direct_commute pass keeps every seed solvable.
+  attempts = -2 * maxAttempts;
+  const lastResort = tryBuild("direct_commute", true, false);
+  if (lastResort) {
+    return { ok: true, puzzle: lastResort, rejections };
   }
 
   return {
@@ -518,6 +576,9 @@ export function benchmarkPuzzleGeneration(
   let failed = 0;
   let fallbackCount = 0;
   let trivialCount = 0;
+  let zeroChoiceCount = 0;
+  let belowMinChoiceCount = 0;
+  let totalChoicePoints = 0;
   let totalAttempts = 0;
   let totalRouteLength = 0;
   let totalTransfers = 0;
@@ -562,6 +623,9 @@ export function benchmarkPuzzleGeneration(
         fallbackByTemplate[p.templateId] += 1;
       }
       if (p.challenge.baseline.edgeCount < 2) trivialCount += 1;
+      if (p.quality.choicePoints === 0) zeroChoiceCount += 1;
+      if (p.quality.choicePoints < MIN_CHOICE_POINTS) belowMinChoiceCount += 1;
+      totalChoicePoints += p.quality.choicePoints;
       totalAttempts += p.attemptsUsed;
       totalRouteLength += p.challenge.baseline.edgeCount;
       totalTransfers += p.challenge.baseline.transferCount;
@@ -593,6 +657,9 @@ export function benchmarkPuzzleGeneration(
     rejectionsByReason,
     uniqueSignatures: signatures.size,
     trivialCount,
+    zeroChoiceCount,
+    belowMinChoiceCount,
+    avgChoicePoints: succeeded > 0 ? totalChoicePoints / succeeded : 0,
     avgAttempts: succeeded > 0 ? totalAttempts / succeeded : 0,
     elapsedMs,
     latencyMs: {

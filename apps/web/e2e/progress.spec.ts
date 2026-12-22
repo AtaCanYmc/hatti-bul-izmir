@@ -137,10 +137,16 @@ test.describe("progress integrity (M14 phase 4)", () => {
   test("the briefing shows the difficulty that was chosen (F15)", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "generator check runs once");
     // Later seeds, where the generator used to fall back, are covered by the unit test.
-    for (const mode of [/Serbest Yolculuk/, /Kesinti Görevleri/]) {
+    // Disruption offers only Karışık and Zor (D-020): a closed stop makes almost every task hard.
+    for (const [mode, tiers] of [
+      [/Serbest Yolculuk/, ["Kolay", "Orta", "Zor"]],
+      [/Kesinti Görevleri/, ["Zor"]],
+    ] as const) {
       await page.getByRole("button", { name: mode }).click();
-      for (const tier of ["Kolay", "Orta", "Zor"]) {
-        await page.getByRole("group", { name: "Zorluk seçimi" }).getByRole("button", { name: tier }).click();
+      const picker = page.getByRole("group", { name: "Zorluk seçimi" });
+      await expect(picker.getByRole("button")).toHaveText(["Karışık", ...tiers]);
+      for (const tier of tiers) {
+        await picker.getByRole("button", { name: tier }).click();
         await expect(page.locator(".rule-row", { hasText: /^Zorluk/ }).first().locator("strong")).toHaveText(tier);
       }
       await page.getByRole("button", { name: "Ana Menüye Dön", exact: true }).click();

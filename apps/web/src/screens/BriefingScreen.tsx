@@ -1,4 +1,5 @@
-import type { DifficultyTier, GeneratedPuzzle } from "../domain.js";
+import type { GeneratedPuzzle } from "../domain.js";
+import { difficultyChoices } from "../game/puzzle.js";
 import type { Task } from "../game/types.js";
 import type { GameActions } from "../hooks/useGameActions.js";
 import { DIFFICULTY_TR, formatMinutes } from "../ui/copy.js";
@@ -13,7 +14,6 @@ interface Props {
   actions: GameActions;
 }
 
-const DIFFICULTY_CHOICES: readonly (DifficultyTier | undefined)[] = [undefined, "easy", "medium", "hard"];
 
 export function BriefingScreen({ task, puzzle, kicker, startName, destName, closedLabels, actions }: Props) {
   const { challenge } = puzzle;
@@ -58,7 +58,7 @@ export function BriefingScreen({ task, puzzle, kicker, startName, destName, clos
           <div className="rule-row">
             <span>Zorluk seçimi</span>
             <div className="difficulty-pills" role="group" aria-label="Zorluk seçimi">
-              {DIFFICULTY_CHOICES.map((tier) => (
+              {difficultyChoices(task.mode).map((tier) => (
                 <button
                   key={tier ?? "auto"}
                   type="button"

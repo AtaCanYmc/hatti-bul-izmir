@@ -6,7 +6,7 @@ import type {
 import type { TransitMode } from "../transit-schema/index.js";
 
 export const RULESET_VERSION = "1.0.0" as const;
-export const CHALLENGE_GENERATOR_VERSION = "2.0.0" as const;
+export const CHALLENGE_GENERATOR_VERSION = "3.0.0" as const;
 
 export type ChallengeMode = "daily" | "free_journey" | "scenario";
 
