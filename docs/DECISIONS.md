@@ -133,6 +133,15 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Auto-skip forced stops without showing them (hides the line the player rides); change the puzzle generator to reject low-decision puzzles (would change every daily and break the pinned fingerprints).
 - **Consequences:** E2E helpers plan by option index (`planMoves`), not raw `graph.outgoing` order. Some generated puzzles still have no real decision (one move); that needs a generator ruleset bump, recorded as a follow-up.
 
+## D-017 — Web app layers: pure game state, side-effect hooks, split map
+
+- **Status:** Accepted
+- **Date:** 2026-12-22
+- **Context:** `App.tsx` (1,486 lines) held all four screens, four dialogs and about 30 coupled `useState` variables; completion, persistence, sound and clipboard ran inside click handlers. `TransitMap.tsx` rebuilt every source and every HTML label on any prop change, including hover. Nothing stopped web code from importing domain internals or MapLibre from anywhere, and the web app was not linted.
+- **Decision:** `apps/web/src` is layered. `game/` is a pure reducer over a discriminated `Screen` (home, briefing, planning, results) with explicit actions and selectors; puzzles are derived from a `Task`, never stored. Invalid transitions return the same state; completion is accepted only from planning and carries a `completionId`, so progress, the intro flag and result sounds run once per completion. Side effects live in hooks (`useProgress` over an injectable store, completion, replay timer, daily date, keyboard) and a controller hook for sound and clipboard. Screens, dialogs and components only render. `map/` splits style, pure GeoJSON builders, camera, a diffing label layer and the MapLibre lifecycle; each source updates on content keys, hover uses its own one-point source. `styles.css` is split by responsibility and imported in the original cascade order. Root ESLint now lints `apps/web/src` with the React Hooks rules (`exhaustive-deps` as an error) and enforces boundaries: `/src` imports no React, MapLibre, app code or browser globals; web code reaches `/src` only through `apps/web/src/domain.ts`; MapLibre only in `map/`; `game/` and the pure map modules use no React, MapLibre or browser globals.
+- **Alternatives:** A state library (new dependency for one reducer); keep a single file and only add tests (does not fix the coupling or the needless map work); an import-boundary plugin (no new dependency needed: `no-restricted-imports` and `no-restricted-globals` cover it).
+- **Consequences:** Gameplay, scoring, campaign definitions and visuals are unchanged (pixel-compared on six screens at desktop and mobile). One visible fix: the home map no longer shows the previous task's route. New code must respect the layers or lint fails in CI.
+
 ## How to add a decision
 
 Use this format:

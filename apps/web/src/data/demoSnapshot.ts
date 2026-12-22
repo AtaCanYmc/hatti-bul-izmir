@@ -1,4 +1,4 @@
-import type { TransitSnapshot } from "../../../../src/transit-schema/index.js";
+import type { TransitSnapshot } from "../domain.js";
 
 /**
  * Offline fixture snapshot for the M4 playable web prototype (İzmir Metro M1 + Konak Tramvayı T2 + curated Konak transfer).

@@ -1,0 +1,121 @@
+import { useMemo, type Dispatch } from "react";
+import { soundEngine } from "../audio/soundEngine.js";
+import {
+  formatShareableDailyResult,
+  getIstanbulDailyDateKey,
+  getProgressiveHint,
+  type CampaignLevel,
+  type Challenge,
+  type ConstrainedSolution,
+  type DifficultyTier,
+  type MoveOption,
+} from "../domain.js";
+import { evaluateAttempt } from "../game/outcome.js";
+import { moveAnnouncement, type RouteView } from "../game/selectors.js";
+import type { GameAction, GameState, GeneratedMode, Overlay } from "../game/types.js";
+import { lineLabel, stopName, type World } from "../game/world.js";
+import { copyText } from "../ui/clipboard.js";
+
+interface Context {
+  world: World;
+  state: GameState;
+  dispatch: Dispatch<GameAction>;
+  challenge: Challenge | null;
+  paretoFront: readonly ConstrainedSolution[];
+  route: RouteView | null;
+}
+
+/**
+ * The controller: turns player intent into reducer actions plus the side
+ * effects that belong to them (sound, clipboard). The reducer stays pure.
+ */
+export function useGameActions({ world, state, dispatch, challenge, paretoFront, route }: Context) {
+  return useMemo(() => {
+    const { screen } = state;
+    const attempt = screen.name === "planning" ? screen.attempt : null;
+
+    const start = (action: GameAction) => {
+      dispatch(action);
+      soundEngine.playStep();
+    };
+
+    return {
+      startIntro: () => start({ type: "startTask", task: { kind: "intro" } }),
+      startDaily: () => start({ type: "startTask", task: { kind: "daily", dateKey: getIstanbulDailyDateKey() } }),
+      startGenerated: (mode: GeneratedMode) =>
+        start({ type: "startTask", task: { kind: "generated", mode, seedIndex: 0, difficulty: undefined } }),
+      startLevel: (level: CampaignLevel) => start({ type: "startTask", task: { kind: "campaign", levelId: level.id } }),
+      nextTask: () => start({ type: "nextTask" }),
+      begin: () => start({ type: "begin" }),
+      setDifficulty: (difficulty: DifficultyTier | undefined) => dispatch({ type: "setDifficulty", difficulty }),
+      goHome: () => dispatch({ type: "goHome" }),
+      openOverlay: (overlay: Exclude<Overlay, "none">) => dispatch({ type: "openOverlay", overlay }),
+      openCampaign: () => {
+        soundEngine.playStep();
+        dispatch({ type: "openOverlay", overlay: "campaign" });
+      },
+      closeOverlay: () => dispatch({ type: "closeOverlay" }),
+      togglePause: () => dispatch({ type: "togglePause" }),
+      dismissTutorial: () => dispatch({ type: "dismissTutorial" }),
+
+      pick: (option: MoveOption) => {
+        if (!attempt) return;
+        const first = option.edges[0]!;
+        if (option.closed) {
+          dispatch({ type: "announce", text: `${stopName(world, first.to)} bu görevde kapalı.` });
+          soundEngine.playInvalid();
+          return;
+        }
+        dispatch({ type: "move", edgeIds: option.edges.map((e) => e.id), announcement: moveAnnouncement(world, option) });
+        if (first.kind === "transfer") soundEngine.playTransfer();
+        else soundEngine.playStep();
+      },
+
+      undo: () => {
+        if (!attempt || attempt.moves.length === 0) return;
+        dispatch({ type: "undo" });
+        soundEngine.playUndo();
+      },
+
+      reset: () => {
+        if (!attempt || attempt.moves.length === 0) return;
+        const asksConfirm = attempt.moves.flat().length >= 2 && !attempt.confirmReset;
+        dispatch({ type: "reset" });
+        if (!asksConfirm) soundEngine.playUndo();
+      },
+
+      hint: () => {
+        if (!attempt || !challenge || !route || attempt.hintsUsed >= 3 || route.atDestination) return;
+        const level = (attempt.hintsUsed + 1) as 1 | 2 | 3;
+        const text = getProgressiveHint(world.graph, challenge, route.currentStopId, level, route.routeStopIds, {
+          lastRouteId: route.lastRouteId,
+          routeLabel: (routeId) => lineLabel(world, routeId),
+        });
+        dispatch({ type: "hint", text });
+        soundEngine.playHint();
+      },
+
+      /** Returns false when the player is not at the destination yet (the caller shakes the button). */
+      finish: (): boolean => {
+        if (!attempt || !challenge || !route) return false;
+        if (!route.atDestination) {
+          soundEngine.playInvalid();
+          dispatch({ type: "announce", text: "Henüz hedef durağa ulaşmadınız." });
+          return false;
+        }
+        dispatch({ type: "complete", outcome: evaluateAttempt(world, challenge, paretoFront, attempt) });
+        return true;
+      },
+
+      replay: () => dispatch({ type: "replayStart" }),
+
+      share: () => {
+        if (screen.name !== "results" || screen.task.kind !== "daily") return;
+        const text = formatShareableDailyResult(screen.task.dateKey, screen.outcome.score, screen.outcome.mastery);
+        void copyText(text).then((copied) => dispatch({ type: "shareCopied", copied }));
+      },
+    };
+  }, [world, state, dispatch, challenge, paretoFront, route]);
+}
+
+export type GameActions = ReturnType<typeof useGameActions>;

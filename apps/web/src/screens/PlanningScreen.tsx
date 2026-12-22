@@ -1,0 +1,187 @@
+import { useEffect, useState } from "react";
+import { ModeTag } from "../components/ModeTag.js";
+import type { RouteView } from "../game/selectors.js";
+import type { Attempt } from "../game/types.js";
+import { lineLabel, stopName, type World } from "../game/world.js";
+import type { GameActions } from "../hooks/useGameActions.js";
+import { formatMinutes, modeLabel } from "../ui/copy.js";
+
+interface Props {
+  world: World;
+  attempt: Attempt;
+  route: RouteView;
+  startName: string;
+  destName: string;
+  closedLabels: readonly string[];
+  tutorialDismissed: boolean;
+  hoveredStopId: string | null;
+  onHoverStop: (stopId: string | null) => void;
+  actions: GameActions;
+}
+
+export function PlanningScreen({
+  world,
+  attempt,
+  route,
+  startName,
+  destName,
+  closedLabels,
+  tutorialDismissed,
+  hoveredStopId,
+  onHoverStop,
+  actions,
+}: Props) {
+  const { moves, hintsUsed, hintText, confirmReset } = attempt;
+  const { moveOptions, lastRouteId, atDestination, maxTransfers } = route;
+  const edgeCount = route.selectedEdgeIds.length;
+
+  // Shakes "Rotayı bitir" when the player tries to finish before the destination.
+  const [invalidPulse, setInvalidPulse] = useState(false);
+  useEffect(() => {
+    if (!invalidPulse) return;
+    const timer = window.setTimeout(() => setInvalidPulse(false), 320);
+    return () => window.clearTimeout(timer);
+  }, [invalidPulse]);
+
+  return (
+    <div className="panel-body planning-body">
+      <div className="task-block compact">
+        <div className="task-inline">
+          <strong>{startName}</strong> → <strong>{destName}</strong>
+        </div>
+        <div className="metrics-strip">
+          <span>{edgeCount === 0 ? "0 dk" : formatMinutes(route.cost)}</span>
+          <span className={route.transfersBroken ? "status-fail" : ""}>
+            Aktarma: {route.transfers}
+            {maxTransfers !== undefined ? ` / ${maxTransfers}` : ""}
+          </span>
+        </div>
+        {closedLabels.length > 0 && <p className="muted-note">Kapalı: {closedLabels.join(", ")}</p>}
+        {route.transfersBroken && <p className="rule-error">Aktarma sınırı aşıldı. Son adımı geri alın.</p>}
+      </div>
+
+      {!tutorialDismissed && edgeCount < 2 && (
+        <div className="tutorial-strip">
+          <span>
+            {edgeCount === 0
+              ? "Bir seçenek seç: listeden, haritadaki sarı duraktan ya da 1–9 tuşlarıyla."
+              : "Seçimsiz duraklar tek hamlede geçilir. Yanlış yola girersen Geri al."}
+          </span>
+          <button type="button" className="btn-tiny" onClick={actions.dismissTutorial}>
+            Kapat
+          </button>
+        </div>
+      )}
+
+      {/* Straightened yellow player route */}
+      <section className="route-track-section" aria-label="Rotan">
+        <h3 className="section-label">Rotan ({moves.length} adım)</h3>
+        <ol className="route-track">
+          <li className="route-node is-start">
+            <span className="track-dot" />
+            <span>{startName}</span>
+          </li>
+          {moves.map((move, idx) => {
+            const first = world.edgeById.get(move[0]!)!;
+            const end = world.edgeById.get(move[move.length - 1]!)!;
+            const isCurrent = idx === moves.length - 1;
+            return (
+              <li
+                key={`${move[0]}-${idx}`}
+                className={`route-node ${first.kind === "transfer" ? "is-transfer" : ""} ${isCurrent ? "is-current" : ""}`}
+              >
+                <span className="track-dot" />
+                <span>
+                  {stopName(world, end.to)}
+                  {move.length > 1 ? <small className="ride-count"> · {move.length} durak</small> : null}{" "}
+                  {isCurrent ? <em>(buradasın)</em> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section className="next-stops-section" aria-label="Sıradaki durak">
+        <h3 className="section-label">Sıradaki durak</h3>
+        {moveOptions.length === 0 ? (
+          <p className="muted-note">Buradan yeni bir yöne gidilemiyor. Geri al ile bir önceki kavşağa dön.</p>
+        ) : (
+          <ul className="next-list">
+            {moveOptions.map((option, idx) => {
+              const edge = option.edges[0]!;
+              const rideEnd = option.edges[option.edges.length - 1]!;
+              const rideCost = option.edges.reduce((sum, e) => sum + e.cost.value, 0);
+              const willTransfer = edge.kind === "route" && lastRouteId !== null && edge.routeId !== lastRouteId;
+              return (
+                <li key={edge.id}>
+                  <button
+                    type="button"
+                    className={`next-row ${hoveredStopId === rideEnd.to ? "is-hovered" : ""} ${option.closed ? "is-closed" : ""}`}
+                    aria-disabled={option.closed || undefined}
+                    onMouseEnter={() => onHoverStop(rideEnd.to)}
+                    onMouseLeave={() => onHoverStop(null)}
+                    onFocus={() => onHoverStop(rideEnd.to)}
+                    onBlur={() => onHoverStop(null)}
+                    onClick={() => actions.pick(option)}
+                  >
+                    <span className="key-badge">{idx < 9 ? idx + 1 : "·"}</span>
+                    <ModeTag mode={edge.kind === "route" ? edge.mode : undefined} isTransfer={edge.kind === "transfer"} />
+                    <span className="next-name">
+                      {stopName(world, rideEnd.to)}
+                      {option.closed ? (
+                        <span className="transfer-note">kapalı</span>
+                      ) : (
+                        ((edge.kind === "transfer" && lastRouteId !== null) || willTransfer) && (
+                          <span className="transfer-note">aktarma</span>
+                        )
+                      )}
+                      {edge.kind === "transfer" && (
+                        <small className="ride-count">
+                          {" "}
+                          · {modeLabel(world.graph.nodes.get(edge.to)?.stop.mode)}
+                        </small>
+                      )}
+                      {edge.kind === "route" &&
+                        moveOptions.some((o, j) => j !== idx && o.edges[0]!.to === edge.to) && (
+                          <small className="ride-count"> · {lineLabel(world, edge.routeId)}</small>
+                        )}
+                      {option.edges.length > 1 && <small className="ride-count"> · {option.edges.length} durak</small>}
+                    </span>
+                    <span className="next-cost">{edge.kind === "transfer" ? "yürü" : formatMinutes(rideCost)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <div className="panel-footer-actions">
+        {hintText && <p className="tutorial-strip">{hintText}</p>}
+        <div className="action-row">
+          <button type="button" className="btn-outline" onClick={actions.undo} disabled={edgeCount === 0}>
+            Geri al
+          </button>
+          <button type="button" className="btn-outline" onClick={actions.reset} disabled={edgeCount === 0}>
+            {confirmReset ? "Emin misin?" : "Sıfırla"}
+          </button>
+        </div>
+        <button type="button" className="btn-outline" disabled={hintsUsed >= 3 || atDestination} onClick={actions.hint}>
+          İpucu ({hintsUsed}/3)
+        </button>
+        <button
+          type="button"
+          className={`btn-ink chamfer ${!atDestination ? "is-disabled-look" : ""} ${invalidPulse ? "is-shake" : ""}`}
+          aria-disabled={!atDestination}
+          onClick={() => {
+            if (!actions.finish()) setInvalidPulse(true);
+          }}
+        >
+          Rotayı bitir
+        </button>
+        {!atDestination && <p className="submit-hint">Bitirmek için {destName} durağına ulaşın.</p>}
+      </div>
+    </div>
+  );
+}

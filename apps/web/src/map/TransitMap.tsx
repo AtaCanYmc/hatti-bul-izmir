@@ -1,0 +1,206 @@
+import maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useMemo, useRef } from "react";
+import type { GraphEdge, TransitMode, TransportGraph } from "../domain.js";
+import { cameraPadding, HOME_BOUNDS, HOME_MAX_ZOOM, overlayBottom, TASK_MAX_ZOOM, taskBounds } from "./camera.js";
+import {
+  hoverFeatures,
+  interchangeStopIds,
+  labelSpecs,
+  networkFeatures,
+  rideEnd,
+  routeFeatures,
+  stopFeatures,
+  visitedStopIds,
+  type ScreenMode,
+} from "./geojson.js";
+import { LabelLayer } from "./labels.js";
+import { SOURCES } from "./style.js";
+import { decorative, useMapLifecycle } from "./useMapLifecycle.js";
+
+interface TransitMapProps {
+  graph: TransportGraph;
+  screen: ScreenMode;
+  startStopId: string;
+  destinationStopId: string;
+  currentStopId: string;
+  selectedEdgeIds: readonly string[];
+  baselineEdgeIds: readonly string[];
+  /** Choices at the current stop: each is the chosen edge plus its forced ride; the ride end is the target. */
+  nextRides: readonly (readonly GraphEdge[])[];
+  hoveredStopId: string | null;
+  visibleModes: ReadonlySet<TransitMode>;
+  onHoverStop: (stopId: string | null) => void;
+  onSelectEdge: (edgeId: string) => void;
+}
+
+function setData(map: maplibregl.Map, sourceId: string, data: object): void {
+  (map.getSource(sourceId) as maplibregl.GeoJSONSource | undefined)?.setData(
+    data as Parameters<maplibregl.GeoJSONSource["setData"]>[0],
+  );
+}
+
+/**
+ * The KÖRFEZ board. Each source has its own effect keyed on content, so a
+ * hover updates the hover ring and one label, and a move leaves the network
+ * untouched unless the filters change what it shows.
+ */
+export function TransitMap({
+  graph,
+  screen,
+  startStopId,
+  destinationStopId,
+  currentStopId,
+  selectedEdgeIds,
+  baselineEdgeIds,
+  nextRides,
+  hoveredStopId,
+  visibleModes,
+  onHoverStop,
+  onSelectEdge,
+}: TransitMapProps) {
+  const { containerRef, map, unavailable } = useMapLifecycle(graph, { nextRides, onSelectEdge, onHoverStop });
+
+  const edgeById = useMemo(() => new Map(graph.edges.map((e) => [e.id, e])), [graph]);
+  const interchanges = useMemo(() => interchangeStopIds(graph), [graph]);
+
+  // Content keys: arrays rebuilt with the same ids must not trigger setData.
+  const selectedKey = selectedEdgeIds.join(",");
+  const baselineKey = baselineEdgeIds.join(",");
+  const nextKey = nextRides.map((r) => r.map((e) => e.id).join(">")).join(",");
+  const modesKey = [...visibleModes].sort().join(",");
+
+  const nextEdgeIds = useMemo(
+    () => new Set(nextRides.flatMap((r) => r.map((e) => e.id))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
+    [nextKey],
+  );
+  const nextStopIds = useMemo(
+    () => new Set(nextRides.map(rideEnd)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
+    [nextKey],
+  );
+  const visited = useMemo(
+    () => visitedStopIds(edgeById, selectedEdgeIds),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
+    [edgeById, selectedKey],
+  );
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
+  const modes = useMemo(() => visibleModes, [modesKey]);
+
+  useEffect(() => {
+    if (!map) return;
+    setData(map, SOURCES.network, networkFeatures(graph, modes, new Set([...selectedEdgeIds, ...nextEdgeIds])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
+  }, [map, graph, modes, selectedKey, nextEdgeIds]);
+
+  useEffect(() => {
+    if (!map) return;
+    setData(map, SOURCES.selected, routeFeatures(graph, edgeById, selectedEdgeIds));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
+  }, [map, graph, edgeById, selectedKey]);
+
+  useEffect(() => {
+    if (!map) return;
+    setData(map, SOURCES.baseline, routeFeatures(graph, edgeById, baselineEdgeIds));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
+  }, [map, graph, edgeById, baselineKey]);
+
+  useEffect(() => {
+    if (!map) return;
+    setData(
+      map,
+      SOURCES.stops,
+      stopFeatures(graph, {
+        screen,
+        startStopId,
+        destinationStopId,
+        currentStopId,
+        visited,
+        nextStopIds,
+        interchanges,
+        visibleModes: modes,
+      }),
+    );
+  }, [map, graph, screen, startStopId, destinationStopId, currentStopId, visited, nextStopIds, interchanges, modes]);
+
+  useEffect(() => {
+    if (!map) return;
+    setData(map, SOURCES.hover, hoverFeatures(graph, hoveredStopId));
+  }, [map, graph, hoveredStopId]);
+
+  // Station labels and numbered next-stop badges: diffed, never rebuilt wholesale.
+  const labels = useRef<LabelLayer | null>(null);
+  useEffect(() => {
+    if (!map) return;
+    const layer = new LabelLayer((spec) => {
+      const el = document.createElement("div");
+      el.className = spec.className;
+      decorative(el);
+      if (spec.num !== undefined) {
+        const badge = document.createElement("span");
+        badge.className = "map-key-num";
+        badge.textContent = String(spec.num);
+        el.appendChild(badge);
+      }
+      const text = document.createElement("span");
+      text.textContent = spec.name;
+      el.appendChild(text);
+      const marker = new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -13] })
+        .setLngLat(spec.lngLat)
+        .addTo(map);
+      return { remove: () => marker.remove(), raise: () => el.parentElement?.appendChild(el) };
+    });
+    labels.current = layer;
+    return () => {
+      layer.clear();
+      labels.current = null;
+    };
+  }, [map]);
+
+  useEffect(() => {
+    labels.current?.sync(
+      labelSpecs(graph, { screen, startStopId, destinationStopId, currentStopId, nextRides, hoveredStopId }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
+  }, [map, graph, screen, startStopId, destinationStopId, currentStopId, nextKey, hoveredStopId]);
+
+  // Camera framing on screen transitions and container resizes.
+  useEffect(() => {
+    if (!map) return;
+    const frame = (animate: boolean) => {
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const duration = animate && !prefersReduced ? 450 : 0;
+      const container = map.getContainer();
+      const padding = cameraPadding(
+        { width: container.clientWidth, height: container.clientHeight },
+        window.innerWidth,
+        overlayBottom(container.parentElement, ".map-filters"),
+      );
+      if (screen === "home") {
+        map.fitBounds(HOME_BOUNDS, { padding, maxZoom: HOME_MAX_ZOOM, duration });
+        return;
+      }
+      const bounds = taskBounds(graph, startStopId, destinationStopId, nextRides);
+      if (bounds) map.fitBounds(bounds, { padding, maxZoom: TASK_MAX_ZOOM, duration });
+    };
+    frame(true);
+    const onResize = () => frame(false);
+    map.on("resize", onResize);
+    return () => {
+      map.off("resize", onResize);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
+  }, [map, graph, screen, startStopId, destinationStopId, nextKey]);
+
+  return (
+    <div ref={containerRef} className="map-canvas" role="application" aria-label="İzmir Körfezi toplu taşıma haritası">
+      {unavailable && (
+        <p className="map-unavailable" role="status">
+          Harita bu tarayıcıda açılamadı (WebGL kullanılamıyor). Durakları paneldeki listeden seçerek oynamaya devam
+          edebilirsiniz.
+        </p>
+      )}
+    </div>
+  );
+}

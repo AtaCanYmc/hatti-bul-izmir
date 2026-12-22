@@ -5,7 +5,7 @@ help:
 	@echo "  make install       Install root dependencies"
 	@echo "  make install-web   Install apps/web dependencies"
 	@echo "  make typecheck     Run root TypeScript typecheck"
-	@echo "  make lint          Run ESLint on src and tests"
+	@echo "  make lint          Run ESLint on src, tests and apps/web/src (hooks rules, layer boundaries)"
 	@echo "  make test          Run Vitest test suite"
 	@echo "  make test-watch    Run Vitest in watch mode"
 	@echo "  make build         Build root TypeScript output"

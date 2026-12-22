@@ -1,0 +1,164 @@
+/* Modal dialogs: campaign, journal, pause, about. */
+
+.journal-hero-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  background: var(--gulf);
+  color: var(--lime);
+  padding: var(--space-3);
+  border: 2px solid var(--ink);
+}
+
+.journal-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.journal-stat strong {
+  font-size: var(--text-xl);
+  color: var(--player);
+  line-height: 1.1;
+}
+
+.journal-stat span {
+  font-size: var(--text-xs);
+  color: var(--land);
+}
+
+.mode-usage-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mode-usage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: var(--land);
+  border: 2px solid var(--ink);
+  font-size: var(--text-xs);
+}
+
+.chapter-stop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--land);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--font);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-title);
+  cursor: pointer;
+}
+
+.chapter-stop-btn.is-active-tier {
+  background: var(--ink);
+  color: var(--player);
+}
+
+.chapter-count {
+  opacity: 0.8;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(34, 12, 41, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+
+.modal-panel {
+  width: min(440px, 92vw);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--lime);
+  border: 2px solid var(--ink);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.modal-panel h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.campaign-modal {
+  width: min(620px, 94vw);
+  max-height: 86vh;
+  overflow-y: auto;
+}
+
+.campaign-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chapter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.level-tile {
+  padding: var(--space-3);
+  background: var(--land);
+  border: 2px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+.level-tile.is-done {
+  background: var(--lime);
+  border-color: var(--status-ok);
+}
+
+.level-tile:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.level-meta {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-title);
+  color: var(--ink-soft);
+}
+
+.modal-panel h3 {
+  margin: 0;
+  font-size: var(--text-md, 1rem);
+}
+
+.source-list {
+  margin: 0;
+  padding-left: var(--space-4);
+  font-size: 0.875rem;
+}
+
+.source-list a {
+  color: inherit;
+}

@@ -1,0 +1,65 @@
+/* Reset, document, motion keyframes and focus. */
+
+@import "../../../../design/tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--gulf);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@keyframes korfez-panel-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes korfez-stamp {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.panel-in {
+  animation: korfez-panel-in var(--move-panel) var(--ease) both;
+}
+
+@keyframes korfez-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.is-shake {
+  animation: korfez-shake 220ms var(--ease);
+}
+
+@keyframes korfez-reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal-row {
+  animation: korfez-reveal var(--move-panel) var(--ease) both;
+}
+
+/* Focus visibility */
+button:focus-visible {
+  outline: 3px solid var(--player);
+  outline-offset: 2px;
+}
