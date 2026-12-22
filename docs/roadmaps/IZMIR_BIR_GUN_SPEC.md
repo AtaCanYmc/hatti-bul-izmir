@@ -1,6 +1,6 @@
 # İzmir'in Bir Günü — product specification (STORY-00)
 
-**Status:** accepted direction (D-025); art direction still open. Nothing here is implemented. The full plan is [IZMIR_BIR_GUN.md](IZMIR_BIR_GUN.md); this page fixes what STORY-01 to STORY-05 build towards.
+**Status:** accepted direction and art direction (D-025). Nothing here is implemented. The full plan is [IZMIR_BIR_GUN.md](IZMIR_BIR_GUN.md); this page fixes what STORY-01 to STORY-05 build towards.
 
 ## What the mode is
 
@@ -64,16 +64,19 @@ Examples, illustrative only (not pinned content):
 
 ## Decisions recorded for this mode (D-025)
 
-S-D01 to S-D10 are accepted with the proposal's recommended defaults, except S-D02's art direction, which waits for the maintainer to pick one of the sketches in `design/story-concepts/`. The cast is used only in this mode.
+S-D01 to S-D10 are accepted with the proposal's recommended defaults. For S-D02's art direction the maintainer chose the travel pass (below). The cast is used only in this mode.
 
-## Art direction (open)
+## Art direction: the travel pass
 
-The proposal names three directions. Two are sketched over the real map in `design/story-concepts/` (see its README):
+Chosen by the maintainer (D-025) from the two sketches in `design/story-concepts/`: **B, Yolcu kartı.**
 
-- **A. Yolcu, the traveller's page:** restrained portrait illustration, large, on the brief and the result.
-- **B. Yolcu kartı, the travel pass:** a printed pass with a small portrait, and the trip as stops on a line, in the Peron and ticket language the game already uses.
+- **Brief:** a printed pass in a corner of the map, so the trip area stays visible. The sign-blue band names it and the time of day. A small portrait photo sits beside the name and story. The trip is drawn as stops on a line: the start, the stop to visit (terracotta ring), the destination (terracotta dot).
+- **Result:** the band turns olive. On a valid route, one "BULUŞTU" stamp lands on the trip, and each stop is annotated with the line taken. A broken hard rule gets no stamp and names the rule instead.
+- **Phones:** the pass becomes a sheet under the map, which stays visible above it; the stamp sits on the trip, clear of the text.
+- **Portraits:** small and flat, made from original SVG parts for a photo frame about 84–112 px wide. STORY-02 designs for that size, not for a large portrait page.
+- **Restraint:** the stamp is the pass's only game moment. No badges, ribbons or extra stamps.
 
-The third, editorial hand-drawn portraits, is not sketched: it needs an illustrator's hand to judge, and a placeholder would misrepresent it.
+Not chosen: A, the large-portrait traveller page, which covers the middle of the map and needs larger art. Editorial hand-drawn portraits were not sketched.
 
 ## Open questions for later phases
 

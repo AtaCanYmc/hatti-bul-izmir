@@ -1,6 +1,6 @@
 # İzmir'in Bir Günü: brief and result sketches (STORY-00)
 
-Two compositions for the story brief and result, for the maintainer to choose from. Nothing here ships.
+Two compositions for the story brief and result. **The maintainer chose B, the travel pass (D-025).** Nothing here ships; the spec's "Art direction" section is the reference STORY-02 and STORY-05 build to.
 
 - `story.html` is a static sketch: `?c=a` or `?c=b` picks the composition, `?s=brief` or `?s=result` the screen. It uses the game's own `../tokens.css`.
 - The map behind it is a screenshot of the current build (`map-desktop.png`, `map-mobile.png`), so only the story layer is new.
@@ -35,6 +35,6 @@ The brief is a printed pass in the top-right corner, in the Peron and ticket lan
 
 **Editorial hand-drawn portraits.** Judging it needs real drawn samples; a placeholder would misrepresent it.
 
-## Recommendation
+## Recommendation and outcome
 
-B, for keeping the map visible and fitting the game's existing language. A's large-portrait brief could return for a single moment, such as the first story of a session, if STORY-07 shows players care about the characters.
+Recommended B, for keeping the map visible and fitting the game's existing language. The maintainer chose B. A's large-portrait brief could return for a single moment, such as the first story of a session, only if STORY-07 shows players care about the characters, and only by a new decision.
