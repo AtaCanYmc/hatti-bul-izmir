@@ -151,6 +151,21 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Count the intro too (a scripted tour would unlock "İlk Yolculuk" without a real choice); keep Campaign and Daily only and explain it (leaves "Kesinti Çözücü" unreachable from the mode named after it).
 - **Consequences:** Stored progress keeps its schema; existing saves gain counts only from new completions. Campaign unlocks, daily history and the daily streak are unchanged.
 
+## D-019 — İZBAN travel times, the Alsancak branch and pinned puzzles
+
+- **Status:** Accepted
+- **Date:** 2026-12-22
+- **Context:** The AI playtest (F06) saw "Aliağa · 19 durak ~7 dk" and Alsancak drawn between Hilal and Halkapınar. The source snapshot has official distances for every adjacent İZBAN pair but schedule rows for only 6 directed pairs, so 74 of 80 İZBAN ride edges fell back to a 1-point game cost (about one second each). The distance list is one sequence and cannot express that Alsancak is a terminal branch off Halkapınar. Separately, the puzzle generator seeds on the dataset version, so any data change reshuffles all 30 campaign levels (saved progress is keyed by level id), every daily (today's included) and the intro.
+- **Decision:**
+  - İZBAN pairs without schedule rows get a travel time estimated from the official distance with a line fitted on the timed pairs (about 26 s per stop plus 63 s per km), tagged `travelTimeOrigin: "estimated"`. Halkapınar–Aliağa is now about 66 minutes.
+  - Alsancak is modelled as a branch: the main line links Hilal and Halkapınar directly (distance estimated from coordinates × 1.15, tagged estimated) and a separate Halkapınar ↔ Alsancak service uses the source's 3,000 m distance. This is a manual correction over the source order, recorded in the adapter's assumptions.
+  - Dataset version `2026.12.22-izmir-m14`.
+  - The 30 campaign levels, the launch dailies (2026-12-21, 2026-12-22) and the intro tour are pinned as fixed definitions in `src/campaign/pinnedPuzzles.ts`, taken from generator 2.0.0 on dataset `2026.12.21-izmir-m5`. Their stops, rules and difficulty labels stay; best routes, baselines and scores follow current costs. Dailies from 2026-12-23 are generated from current data.
+  - Free Journey and Disruption tasks are not pinned; they come from current data. Because the generator can fall back to a plain trip or land on a trip it already gave, the app tries the task's seed and then up to six derived seeds in a fixed order and keeps the first that fits: the chosen difficulty, a closed stop for Disruption, and a trip none of the previous seven tasks used.
+  - Ferry times stay directional as the timetable gives them (Konak → Karşıyaka 15 dk, Karşıyaka → Konak 17 dk). "Hakkında ve Veri" lists each source's retrieval date and explains the İZBAN estimate (F25).
+- **Alternatives:** Download the full İZBAN pair schedules from the open data API (real times, but a network fetch and a new snapshot date); keep the source order for Alsancak and only note it; regenerate every puzzle and reset campaign stars; hold the data fix.
+- **Consequences:** Best routes and scores of pinned levels change where İZBAN is involved, so an earlier best score may be easier or harder to beat; mastery is always judged against current data. Golden campaign and daily fingerprints now cover puzzle identity without the dataset version and must hold across later data changes. A later campaign version can regenerate levels by bumping `CAMPAIGN_VERSION` and replacing the pins with a recorded decision.
+
 ## How to add a decision
 
 Use this format:

@@ -79,7 +79,7 @@ export function buildIzmirMultiModalBundle(
   options: BuildIzmirMultiModalOptions = {},
 ): DatasetBundle {
   const root = options.sourcesRoot ?? resolve(process.cwd(), "data/sources/izmir");
-  const datasetVersion = options.datasetVersion ?? "2026.12.21-izmir-m5";
+  const datasetVersion = options.datasetVersion ?? "2026.12.22-izmir-m14";
   const generatedAt = options.generatedAt ?? "2026-12-21T10:00:00.000Z";
 
   const metroGtfs = loadGtfsFiles(resolve(root, "metro"));

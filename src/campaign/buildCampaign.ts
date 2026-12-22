@@ -1,6 +1,8 @@
 import {
+  buildPinnedPuzzle,
   generatePuzzle,
   type DifficultyTier,
+  type GeneratedPuzzle,
   type PuzzleTemplateId,
 } from "../challenges/index.js";
 import type { TransportGraph } from "../graph/index.js";
@@ -11,6 +13,7 @@ import {
   type CampaignDefinition,
   type CampaignLevel,
 } from "./types.js";
+import { PINNED_CAMPAIGN } from "./pinnedPuzzles.js";
 
 interface ChapterSpec {
   id: CampaignChapterId;
@@ -107,9 +110,33 @@ export function buildIzmirCampaign(graph: TransportGraph): CampaignDefinition {
     for (let i = 0; i < spec.levelSpecs.length; i++) {
       globalOrder += 1;
       const lvlSpec = spec.levelSpecs[i]!;
+      const levelId = `${spec.id}-${i + 1}`;
+      const toLevel = (puzzle: GeneratedPuzzle): CampaignLevel => ({
+        id: levelId,
+        chapterId: spec.id,
+        order: globalOrder,
+        title: lvlSpec.title,
+        subtitle: lvlSpec.subtitle,
+        templateId: puzzle.templateId,
+        difficulty: puzzle.difficulty,
+        difficultyBasis: "heuristic",
+        simulatedDisruption: puzzle.simulatedDisruption,
+        challenge: {
+          ...puzzle.challenge,
+          id: `campaign:${CAMPAIGN_VERSION}:${levelId}:${graph.datasetVersion}`,
+        },
+      });
       let chosen: CampaignLevel | null = null;
 
-      for (let salt = 0; salt < 25; salt++) {
+      // Pinned levels (D-019) keep the puzzle saved progress belongs to across data changes.
+      const pin = PINNED_CAMPAIGN[levelId];
+      const pinned = pin ? buildPinnedPuzzle(graph, pin) : null;
+      if (pinned) {
+        seenSignatures.add(`${pinned.challenge.startStopId}|${pinned.challenge.destinationStopId}|${pinned.templateId}`);
+        chosen = toLevel(pinned);
+      }
+
+      for (let salt = 0; !chosen && salt < 25; salt++) {
         const seed = `campaign-${CAMPAIGN_VERSION}-${spec.id}-${i + 1}-${salt}`;
         const out = generatePuzzle(graph, {
           seed,
@@ -126,21 +153,7 @@ export function buildIzmirCampaign(graph: TransportGraph): CampaignDefinition {
         if (seenSignatures.has(sig)) continue;
 
         seenSignatures.add(sig);
-        chosen = {
-          id: `${spec.id}-${i + 1}`,
-          chapterId: spec.id,
-          order: globalOrder,
-          title: lvlSpec.title,
-          subtitle: lvlSpec.subtitle,
-          templateId: out.puzzle.templateId,
-          difficulty: out.puzzle.difficulty,
-          difficultyBasis: "heuristic",
-          simulatedDisruption: out.puzzle.simulatedDisruption,
-          challenge: {
-            ...out.puzzle.challenge,
-            id: `campaign:${CAMPAIGN_VERSION}:${spec.id}-${i + 1}:${graph.datasetVersion}`,
-          },
-        };
+        chosen = toLevel(out.puzzle);
         break;
       }
 

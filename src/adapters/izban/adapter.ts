@@ -324,81 +324,121 @@ export function buildIzbanSnapshotSlice(input: IzbanAdapterInput): IzbanAdapterR
   ];
 
   const patterns: RoutePattern[] = [];
-  if (orderedStations.length >= 2) {
-    // Direction 0: Ascending ISTAYON_SIRASI (Selçuk -> Aliağa)
-    const dir0Stops: PatternStop[] = orderedStations.map((item, idx) => {
+  // 4a. Travel times for pairs the schedule sample does not cover (D-019). The source has official
+  // distances for every adjacent pair but timed rows for only a few, so the rest are estimated from
+  // distance with a line fitted on the timed pairs (seconds = perStop + perMeter * meters). Without
+  // the estimate those pairs fell back to a 1-point game cost and long İZBAN rides looked like seconds.
+  const timedPoints: { meters: number; seconds: number }[] = [];
+  for (let i = 1; i < orderedStations.length; i++) {
+    const a = orderedStations[i - 1]!;
+    const b = orderedStations[i]!;
+    for (const [from, to] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      const sec = computeDirectedTravelTime(from.rawId, to.rawId);
+      if (sec !== null && b.distanceFromPrevAscending > 0) timedPoints.push({ meters: b.distanceFromPrevAscending, seconds: sec });
+    }
+  }
+  const fit = fitTravelTime(timedPoints);
+  if (fit) {
+    assumptions.push(
+      `Adjacent pairs without schedule rows get an estimated travel time of ${Math.round(fit.perStop)} s + ${(fit.perMeter * 1000).toFixed(1)} s/km, fitted on ${timedPoints.length} timed directed pairs (travelTimeOrigin='estimated').`,
+    );
+  }
+  const travelTime = (fromRawId: string, toRawId: string, meters: number): Pick<PatternStop, "travelTimeFromPrevSec" | "travelTimeOrigin"> => {
+    const official = computeDirectedTravelTime(fromRawId, toRawId);
+    if (official !== null) return { travelTimeFromPrevSec: official, travelTimeOrigin: "official" };
+    if (fit && meters > 0) {
+      return { travelTimeFromPrevSec: Math.round(fit.perStop + fit.perMeter * meters), travelTimeOrigin: "estimated" };
+    }
+    return { travelTimeFromPrevSec: null, travelTimeOrigin: "none" };
+  };
+
+  // 4b. Alsancak is a terminal branch off Halkapınar, not a station between Hilal and Halkapınar (D-019).
+  // The distance list is a single sequence and cannot express a branch, so this is a manual correction:
+  // the main line links Hilal and Halkapınar directly (distance estimated from coordinates) and
+  // Alsancak is reached only from Halkapınar, over the source's Alsancak–Halkapınar distance.
+  interface Leg {
+    station: OrderedStation;
+    meters: number;
+    distanceOrigin: PatternStop["distanceOrigin"];
+  }
+  const branchAt = orderedStations.findIndex((o) => o.rawId === ALSANCAK_BRANCH.branchRawId);
+  const before = orderedStations[branchAt - 1];
+  const junction = orderedStations[branchAt + 1];
+  const hasBranch =
+    branchAt > 0 && before?.rawId === ALSANCAK_BRANCH.beforeRawId && junction?.rawId === ALSANCAK_BRANCH.junctionRawId;
+  if (hasBranch) {
+    assumptions.push(
+      `Manual correction: ${orderedStations[branchAt]!.stop.name} is modelled as a branch off ${junction!.stop.name}; ${before!.stop.name}–${junction!.stop.name} is linked directly with a coordinate-estimated distance.`,
+    );
+  }
+  const mainLine: Leg[] = [];
+  for (let i = 0; i < orderedStations.length; i++) {
+    const station = orderedStations[i]!;
+    if (hasBranch && i === branchAt) continue;
+    if (hasBranch && i === branchAt + 1) {
+      mainLine.push({ station, meters: Math.round(haversineMeters(before!.stop, station.stop) * 1.15), distanceOrigin: "estimated" });
+    } else {
+      mainLine.push({ station, meters: i === 0 ? 0 : station.distanceFromPrevAscending, distanceOrigin: "official" });
+    }
+  }
+
+  const patternStops = (legs: Leg[], reverse: boolean): PatternStop[] => {
+    const ordered = reverse ? [...legs].reverse() : legs;
+    return ordered.map((leg, idx) => {
       if (idx === 0) {
         return {
-          stopId: item.stop.id,
+          stopId: leg.station.stop.id,
           sequence: 0,
           distanceFromPrevMeters: 0,
-          distanceOrigin: "official",
+          distanceOrigin: reverse ? "inferred" : leg.distanceOrigin,
           travelTimeFromPrevSec: 0,
           travelTimeOrigin: "official",
         };
       }
-      const prev = orderedStations[idx - 1]!;
-      const travelSec = computeDirectedTravelTime(prev.rawId, item.rawId);
+      const prev = ordered[idx - 1]!;
+      // Physical distance of a pair is stored on its later (higher-sequence) station.
+      const meters = reverse ? prev.meters : leg.meters;
+      const origin = reverse ? (prev.distanceOrigin === "official" ? "inferred" : prev.distanceOrigin) : leg.distanceOrigin;
       return {
-        stopId: item.stop.id,
+        stopId: leg.station.stop.id,
         sequence: idx,
-        distanceFromPrevMeters: item.distanceFromPrevAscending,
-        distanceOrigin: "official",
-        travelTimeFromPrevSec: travelSec,
-        travelTimeOrigin: travelSec !== null ? "official" : "none",
+        distanceFromPrevMeters: meters,
+        distanceOrigin: origin,
+        ...travelTime(prev.station.rawId, leg.station.rawId, meters),
       };
     });
+  };
 
+  const pushPattern = (id: string, directionId: 0 | 1, stopsForPattern: PatternStop[], headsign: string) =>
     patterns.push({
-      id: "izban:B1:dir0",
+      id,
       routeId: "izban:B1",
-      directionId: 0,
-      headsign: orderedStations[orderedStations.length - 1]!.stop.name,
+      directionId,
+      headsign,
       serviceIds: [],
-      stops: dir0Stops,
+      stops: stopsForPattern,
       geometryOrigin: "none",
       origin: "official",
       provenanceId: stationsSourceId,
     });
 
-    // Direction 1: Descending ISTAYON_SIRASI (Aliağa -> Selçuk)
-    const reversed = [...orderedStations].reverse();
-    const dir1Stops: PatternStop[] = reversed.map((item, idx) => {
-      if (idx === 0) {
-        return {
-          stopId: item.stop.id,
-          sequence: 0,
-          distanceFromPrevMeters: 0,
-          distanceOrigin: "inferred",
-          travelTimeFromPrevSec: 0,
-          travelTimeOrigin: "official",
-        };
-      }
-      const prev = reversed[idx - 1]!;
-      // Physical distance between prev (higher seq) and item (lower seq) is prev.distanceFromPrevAscending
-      const distMeters = prev.distanceFromPrevAscending;
-      const travelSec = computeDirectedTravelTime(prev.rawId, item.rawId);
-      return {
-        stopId: item.stop.id,
-        sequence: idx,
-        distanceFromPrevMeters: distMeters,
-        distanceOrigin: "inferred",
-        travelTimeFromPrevSec: travelSec,
-        travelTimeOrigin: travelSec !== null ? "official" : "none",
-      };
-    });
-
-    patterns.push({
-      id: "izban:B1:dir1",
-      routeId: "izban:B1",
-      directionId: 1,
-      headsign: reversed[reversed.length - 1]!.stop.name,
-      serviceIds: [],
-      stops: dir1Stops,
-      geometryOrigin: "none",
-      origin: "official",
-      provenanceId: stationsSourceId,
-    });
+  if (mainLine.length >= 2) {
+    // Direction 0: ascending ISTAYON_SIRASI (Selçuk -> Aliağa); direction 1: descending.
+    pushPattern("izban:B1:dir0", 0, patternStops(mainLine, false), mainLine[mainLine.length - 1]!.station.stop.name);
+    pushPattern("izban:B1:dir1", 1, patternStops(mainLine, true), mainLine[0]!.station.stop.name);
+  }
+  if (hasBranch) {
+    const alsancak = orderedStations[branchAt]!;
+    // The source's Alsancak→Halkapınar distance is stored on Halkapınar (the next station in sequence).
+    const spur: Leg[] = [
+      { station: junction!, meters: 0, distanceOrigin: "official" },
+      { station: alsancak, meters: junction!.distanceFromPrevAscending, distanceOrigin: "official" },
+    ];
+    pushPattern("izban:B1:alsancak:dir0", 0, patternStops(spur, false), alsancak.stop.name);
+    pushPattern("izban:B1:alsancak:dir1", 1, patternStops(spur, true), junction!.stop.name);
   }
 
   stops.sort((a, b) => a.id.localeCompare(b.id));
@@ -433,4 +473,35 @@ export function buildIzbanSnapshotSlice(input: IzbanAdapterInput): IzbanAdapterR
     quarantine,
     report,
   };
+}
+
+/** Raw station IDs of the Alsancak branch correction (D-019): Hilal (35), Alsancak (34), Halkapınar (21). */
+const ALSANCAK_BRANCH = { beforeRawId: "35", branchRawId: "34", junctionRawId: "21" } as const;
+
+/** Least-squares line seconds = perStop + perMeter * meters; null when there is too little data or it is not physical. */
+function fitTravelTime(points: readonly { meters: number; seconds: number }[]): { perStop: number; perMeter: number } | null {
+  if (points.length < 2) return null;
+  const n = points.length;
+  const mx = points.reduce((s, p) => s + p.meters, 0) / n;
+  const my = points.reduce((s, p) => s + p.seconds, 0) / n;
+  let sxx = 0;
+  let sxy = 0;
+  for (const p of points) {
+    sxx += (p.meters - mx) ** 2;
+    sxy += (p.meters - mx) * (p.seconds - my);
+  }
+  if (sxx === 0) return null;
+  const perMeter = sxy / sxx;
+  const perStop = my - perMeter * mx;
+  if (perMeter <= 0 || perStop < 0) return null;
+  return { perStop, perMeter };
+}
+
+function haversineMeters(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const r = 6371000;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * r * Math.asin(Math.sqrt(h));
 }

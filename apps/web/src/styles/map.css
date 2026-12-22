@@ -60,6 +60,12 @@
   display: flex;
   gap: var(--space-2);
   z-index: 10;
+  /* On phones the row spans the map's width; only the buttons take taps, not the gaps between them. */
+  pointer-events: none;
+}
+
+.map-filters button {
+  pointer-events: auto;
 }
 
 .filter-btn {

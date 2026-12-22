@@ -1,31 +1,28 @@
 import { expect, type Page, type TestInfo } from "@playwright/test";
 import { buildDailyPuzzle, buildIntroPuzzle, buildIzmirCampaign, STORAGE_KEY } from "../../../src/campaign/index.js";
-import { findConstrainedSolutions, generatePuzzle, type Challenge } from "../../../src/challenges/index.js";
+import { findConstrainedSolutions, type Challenge } from "../../../src/challenges/index.js";
 import { buildTransportGraph, type GraphEdge } from "../../../src/graph/index.js";
 import { listMoveOptions } from "../../../src/routing/index.js";
 import type { TransitSnapshot } from "../../../src/transit-schema/index.js";
 import bundle from "../src/data/izmirBundle.json" with { type: "json" };
+import { resolvePuzzle } from "../src/game/puzzle.js";
+import { createWorld } from "../src/game/world.js";
 
 /** Fixed clock so the daily puzzle and its storage key are reproducible. */
 export const FIXED_NOW = "2026-12-21T09:00:00.000Z";
 export const DAILY_KEY = "2026-12-21";
 export { STORAGE_KEY };
 
-export const graph = buildTransportGraph((bundle as unknown as { snapshot: TransitSnapshot }).snapshot);
+const snapshot = (bundle as unknown as { snapshot: TransitSnapshot }).snapshot;
+export const graph = buildTransportGraph(snapshot);
 export const campaign = buildIzmirCampaign(graph);
+const world = createWorld(snapshot);
 
-// Mirrors the generator options App.tsx uses for each mode's first seed.
+// The app's own task resolution, so the tests play exactly what each mode shows (n is 1-based).
 export const challenges = {
   daily: () => buildDailyPuzzle(graph, DAILY_KEY)!.challenge,
-  free: (n = 1) =>
-    generatePuzzle(graph, { seed: `serbest-${n}`, mode: "free_journey", minEdges: 2 }).puzzle!.challenge,
-  disruption: () =>
-    generatePuzzle(graph, {
-      seed: "senaryo-korfez-1",
-      mode: "scenario",
-      templateId: "simulated_disruption",
-      minEdges: 2,
-    }).puzzle!.challenge,
+  free: (n = 1) => resolvePuzzle(world, { kind: "generated", mode: "free_journey", seedIndex: n - 1, difficulty: undefined })!.challenge,
+  disruption: () => resolvePuzzle(world, { kind: "generated", mode: "scenario", seedIndex: 0, difficulty: undefined })!.challenge,
   intro: () => buildIntroPuzzle(graph)!.challenge,
   campaign: (index: number) => campaign.chapters.flatMap((c) => c.levels)[index]!.challenge,
 };

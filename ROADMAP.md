@@ -88,7 +88,7 @@ A feature should not be labelled complete solely because a UI mock or code path 
 **Goal:** validate a real-data slice with players.
 
 - [x] Activate only verified modes and network areas.
-- [ ] Check confusing station/transfer cases manually. The 2026-12-22 AI playtest flagged İZBAN ride times and the Alsancak branch (M14 Phase 5).
+- [ ] Check confusing station/transfer cases manually. İZBAN ride times and the Alsancak branch are fixed (M14 Phase 5, D-019); İZBAN times are still estimates until the full pair schedules are fetched.
 - [x] Add daily challenge generation or a fixed daily task.
 - [ ] Tune difficulty and score using playtests. AI playtest done; human beta pending (M14 Phases 1 and 6).
 - [x] Improve map legibility and accessibility.
@@ -119,7 +119,7 @@ Milestones M8–M13 (campaign, progression, production hardening, public beta, g
 - [x] Phase 2: accessibility. Pause dialog focus, focus on view change, result and hint announcements (F04, F10, F18, F24).
 - [x] Phase 3: mobile map. Legend overlap, label clipping and collisions, touch targets (F07, F14, F17, F19).
 - [x] Phase 4: progress integrity. Journal counts, Back button, route kept across reload, share feedback (F03, F11, F21, F22, F15; D-018).
-- [ ] Phase 5: data credibility. Check İZBAN costs and the Alsancak branch against the source (F06, F25). Needs a decision and a dataset version bump.
+- [x] Phase 5: data credibility. İZBAN times estimated from official distances, Alsancak as a branch, source dates in "Hakkında ve Veri", existing puzzles pinned (F06, F25; D-019, dataset `2026.12.22-izmir-m14`).
 - [ ] Phase 6: decision density. At least 2 real choices per task; re-author Konak 1–4 (F02, F16). Needs a decision: it changes daily puzzles and campaign fingerprints.
 
 **Exit criteria:**

@@ -1,6 +1,14 @@
 import type { World } from "../game/world.js";
 import { Dialog } from "./Dialog.js";
 
+const retrievedDate = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "long" });
+
+/** The day a source was retrieved for this data package, or null if the record has no valid date. */
+function retrievedOn(fetchedAt: string): string | null {
+  const t = Date.parse(fetchedAt);
+  return Number.isNaN(t) ? null : retrievedDate.format(t);
+}
+
 export function AboutDialog({ world, onClose }: { world: World; onClose: () => void }) {
   return (
     <Dialog label="Hakkında ve Veri" onClose={onClose}>
@@ -25,9 +33,15 @@ export function AboutDialog({ world, onClose }: { world: World; onClose: () => v
             <a href={src.licenseUrl} target="_blank" rel="noopener noreferrer">
               {src.licenseId}
             </a>
+            {retrievedOn(src.fetchedAt) && <> · Alındı: {retrievedOn(src.fetchedAt)}</>}
           </li>
         ))}
       </ul>
+      <p className="muted-note">
+        İZBAN sürelerinin çoğu, kaynaktaki resmî istasyon mesafelerinden tahmin edilir. Alsancak, Halkapınar&apos;dan
+        ayrılan kısa kol olarak gösterilir. Vapur süreleri yöne göre tarifeden alınır, bu yüzden gidiş ve dönüş farklı
+        olabilir.
+      </p>
       <p className="muted-note">
         Sürüm {__APP_VERSION__} · Veri paketi: {world.graph.datasetVersion} · Süreler tahmini oyun maliyetidir; canlı
         sefer veya navigasyon verisi değildir. Harita oluşturucu: MapLibre GL JS (BSD-3-Clause).
