@@ -4,6 +4,8 @@ export {
   findShortestPath,
   validatePlayerRoute,
 } from "./engine.js";
+export { extendRide, listMoveOptions } from "./ride.js";
+export type { MoveOption, RideStopRules } from "./ride.js";
 export type {
   RouteConstraintSet,
   RouteFilterOptions,

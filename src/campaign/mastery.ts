@@ -5,6 +5,7 @@ import {
   type ScoreResult,
 } from "../challenges/index.js";
 import type { TransportGraph } from "../graph/index.js";
+import { extendRide } from "../routing/index.js";
 
 export type MasteryTier = 0 | 1 | 2 | 3;
 
@@ -60,10 +61,10 @@ export function explainParetoTradeoffTr(
   paretoFront: readonly ConstrainedSolution[],
 ): string {
   if (!scoreResult.valid) {
-    return "Rota görev kısıtlarını sağlamadığı için karşılaştırma yapılamadı.";
+    return "Rota görevin kurallarına uymadığı için karşılaştırma yapılamadı.";
   }
   if (paretoFront.length === 0) {
-    return "Geçerli bir rota tamamladınız.";
+    return "Hedefe ulaştın.";
   }
 
   const playerCost = scoreResult.validation.totalCost;
@@ -72,15 +73,15 @@ export function explainParetoTradeoffTr(
   const fewestTransfers = [...paretoFront].sort((a, b) => a.transferCount - b.transferCount)[0]!;
 
   if (playerCost <= fastest.totalCost && playerTransfers <= fewestTransfers.transferCount) {
-    return "Hem en düşük tahmini maliyet hem de en az aktarma dengesine ulaştınız.";
+    return "Hem en kısa süreyi hem en az aktarmayı yakaladın.";
   }
   if (playerCost <= fastest.totalCost) {
-    return `En hızlı referans rotayla (~${fastest.totalCost} sn) eşleştiniz; daha az aktarmalı (${fewestTransfers.transferCount} aktarma) alternatif de mümkün.`;
+    return `En hızlı rotayı yakaladın; ${fewestTransfers.transferCount} aktarmayla giden daha sakin bir yol da var.`;
   }
   if (playerTransfers <= fewestTransfers.transferCount) {
-    return `En az aktarmalı (${fewestTransfers.transferCount} aktarma) stratejiyi seçtiniz; daha hızlı (~${fastest.totalCost} sn) bir alternatif mevcut.`;
+    return `En az aktarmalı yolu seçtin (${playerTransfers} aktarma); ~${Math.max(1, Math.round(fastest.totalCost / 60))} dakikalık daha hızlı bir yol da var.`;
   }
-  return `Referans rotalar ~${fastest.totalCost} sn / ${fewestTransfers.transferCount} aktarma dengesine ulaşıyor; daha kısa veya daha az aktarmalı bir yol deneyebilirsiniz.`;
+  return `En iyi bilinen yollar ~${Math.max(1, Math.round(fastest.totalCost / 60))} dakika ya da ${fewestTransfers.transferCount} aktarmayla ulaşıyor; daha kısa veya daha az aktarmalı bir yol dene.`;
 }
 
 /**
@@ -91,11 +92,19 @@ export function getProgressiveHint(
   challenge: Challenge,
   currentStopId: string,
   hintLevel: 1 | 2 | 3,
+  visitedStopIds: readonly string[] = [],
 ): string {
+  // Hints never steer back through stops already on the route (that would cost a revisit penalty).
+  const avoid = visitedStopIds.filter((id) => id !== currentStopId);
+  // Waypoints already reached (including the current stop) are done, not still required.
+  const reached = new Set([...visitedStopIds, currentStopId]);
+  const remainingRequired = (challenge.constraints.requiredStopIds ?? []).filter((id) => !reached.has(id));
   const res = findConstrainedSolutions(
     graph,
     {
       ...challenge.constraints,
+      requiredStopIds: remainingRequired,
+      forbiddenStopIds: [...(challenge.constraints.forbiddenStopIds ?? []), ...avoid],
       startStopId: currentStopId,
       targetStopId: challenge.destinationStopId,
     },
@@ -110,7 +119,7 @@ export function getProgressiveHint(
     if (sol.transferCount === 0) {
       return "İpucu 1: Hedefe aktarma yapmadan tek hat üzerinden ulaşabilirsiniz.";
     }
-    return `İpucu 1: Hedefe ulaşmak için en az ${sol.transferCount} aktarma ve ${sol.usedModes.length} ulaşım türü gerekiyor.`;
+    return `İpucu 1: Buradan önerilen rota ${sol.transferCount} aktarma yapıyor ve ${sol.usedModes.length} ulaşım türü kullanıyor.`;
   }
 
   if (hintLevel === 2) {
@@ -128,6 +137,13 @@ export function getProgressiveHint(
   if (!nextEdge) {
     return "İpucu 3: Zaten hedef duraktasınız, rotayı bitirebilirsiniz.";
   }
-  const nextName = graph.nodes.get(nextEdge.to)?.stop.name ?? nextEdge.to;
+  // Name the stop the player can select: the end of the ride the suggested step starts.
+  const ride = extendRide(graph, nextEdge, {
+    visitedStopIds: reached,
+    haltStopIds: new Set([challenge.destinationStopId, ...remainingRequired]),
+    closedStopIds: new Set(challenge.constraints.forbiddenStopIds ?? []),
+  });
+  const rideEnd = ride[ride.length - 1]!.to;
+  const nextName = graph.nodes.get(rideEnd)?.stop.name ?? rideEnd;
   return `İpucu 3: Sıradaki önerilen durak ${nextName}.`;
 }

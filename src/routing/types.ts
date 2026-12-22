@@ -31,6 +31,8 @@ export interface RouteValidationError {
   code: string;
   message: string;
   edgeIndex?: number;
+  /** Stop the error is about, for player-facing messages. */
+  stopId?: string;
 }
 
 export interface RouteValidationResult {

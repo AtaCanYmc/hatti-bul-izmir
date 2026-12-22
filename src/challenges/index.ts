@@ -2,7 +2,7 @@ export { checkChallengeSolvability, generateSeededChallenge } from "./generator.
 export { createSeededRng, hashSeed, seededShuffle } from "./prng.js";
 export { benchmarkPuzzleGeneration, generatePuzzle } from "./puzzleEngine.js";
 export { scorePlayerRoute } from "./scoring.js";
-export { findConstrainedSolutions } from "./solver.js";
+export { findConstrainedSolutions, solveChallenge } from "./solver.js";
 export { CHALLENGE_GENERATOR_VERSION, RULESET_VERSION } from "./types.js";
 export type {
   BenchmarkReport,

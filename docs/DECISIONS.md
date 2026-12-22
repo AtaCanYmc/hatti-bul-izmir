@@ -124,6 +124,15 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Calendar versions (do not signal stability); auto-published releases (no human gate).
 - **Consequences:** Every release needs a `## [x.y.z]` changelog section, or the workflow fails. The dataset keeps its own version string.
 
+## D-016 — Gameplay integrity fixes and decision-first moves
+
+- **Status:** Accepted
+- **Date:** 2026-12-22
+- **Context:** An M13 audit confirmed five App-level defects: Free Journey and Disruption cycled through four fixed seeds; the daily task let a difficulty choice replace the date puzzle while still recording daily progress; the daily date froze at mount; the map's reference line ignored waypoints, closures and the transfer limit (17 of 40 audited tasks); hint state carried into the next task. Playtests also showed long runs of single-option clicks (a 14-edge daily took 14 clicks with 1–2 real choices), identical duplicate rows, raw IDs and English errors in player copy, and disruption closures nobody could see before failing.
+- **Decision:** Free Journey and Disruption seeds are unbounded (`serbest-N`, `senaryo-korfez-N`; first seeds unchanged). Daily is always the date puzzle; the date refreshes on the home screen and when the tab returns. The map reference uses `solveChallenge`, the same constrained solver as the generator baseline. One `resetAttempt` clears all per-task state. The panel lists one row per decision: `listMoveOptions` hides stops already on the route, merges pattern copies of one line, and extends a chosen step along its line until a real choice, a closure or the destination (a "ride"); undo removes a whole move. Scoring still receives every edge, so scores and fingerprints are unchanged. Closed stops are named in the briefing and marked in the list. A first-visit intro (`tanitim-173`, metro + tram, one transfer) is stored as a separate flag and records no progress. The daily share adds a mastery and mode-squares line without stop names.
+- **Alternatives:** Auto-skip forced stops without showing them (hides the line the player rides); change the puzzle generator to reject low-decision puzzles (would change every daily and break the pinned fingerprints).
+- **Consequences:** E2E helpers plan by option index (`planMoves`), not raw `graph.outgoing` order. Some generated puzzles still have no real decision (one move); that needs a generator ruleset bump, recorded as a follow-up.
+
 ## How to add a decision
 
 Use this format:

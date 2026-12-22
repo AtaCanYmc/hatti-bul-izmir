@@ -341,6 +341,7 @@ export function validatePlayerRoute(
       errors.push({
         code: "FORBIDDEN_STOP_VISITED",
         message: `Route visits forbidden stop "${stopId}"`,
+        stopId,
       });
     }
   }
@@ -350,6 +351,7 @@ export function validatePlayerRoute(
       errors.push({
         code: "MISSING_REQUIRED_STOP",
         message: `Route does not visit required stop "${reqStop}"`,
+        stopId: reqStop,
       });
     }
   }

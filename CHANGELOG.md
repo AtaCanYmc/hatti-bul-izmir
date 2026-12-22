@@ -6,7 +6,19 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ## [Unreleased]
 
+### Fixed
+
+- Free Journey and Disruption no longer repeat after four tasks; difficulty choice no longer replaces the daily puzzle; the daily date refreshes at Istanbul midnight without a reload; the map reference route now respects waypoints, closures and the transfer limit; hints and announcements reset for each new task (D-016).
+- Result note quoted the reference transfer count instead of the player's; hints could steer back through visited stops.
+
+### Added
+
+- First-time intro tour from the home screen; spoiler-free visual daily share card.
+
 ### Changed
+
+- Moves are decisions: runs without a choice are ridden in one move, duplicate rows merged, visited stops hidden, transfer rows show the target mode, closed stops named and marked.
+- Natural Turkish copy: minutes instead of seconds, no seed IDs, no "Referans/tahmini" jargon, Turkish rule errors with stop names.
 
 - Documentation diagrams (README pipeline, logical architecture, planning layout) are now standalone KÖRFEZ SVGs generated from `design/diagrams/`.
 

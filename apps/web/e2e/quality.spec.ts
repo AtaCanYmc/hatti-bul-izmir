@@ -5,7 +5,7 @@ import {
   expectNoHorizontalOverflow,
   openApp,
   playEdges,
-  solve,
+  planMoves,
   trackErrors,
 } from "./helpers.js";
 
@@ -77,19 +77,18 @@ test.describe("responsive matrix", () => {
       await expectKeyStopsInView(page);
       if (width > 900 && height >= 900) {
         // Tall desktop panel: next-stop options are not hidden behind an inner scroll.
-        // After 5 daily steps the player faces 5 options.
-        const half = solve(challenges.daily()).slice(0, 5);
-        await playEdges(page, testInfo, half);
-        expect(await page.locator(".next-row").count()).toBeGreaterThanOrEqual(4);
+        // After 3 daily moves the player faces 3 distinct options (rides and duplicates collapsed).
+        const played = await playEdges(page, testInfo, challenges.daily(), 3);
+        expect(await page.locator(".next-row").count()).toBeGreaterThanOrEqual(3);
         const clipped = await page
           .getByRole("region", { name: "Sıradaki durak" })
           .evaluate((el) => el.scrollHeight - el.clientHeight);
         expect(clipped).toBeLessThanOrEqual(1);
-        for (let i = 0; i < half.length; i++) await page.getByRole("button", { name: "Geri al" }).click();
+        for (let i = 0; i < played; i++) await page.getByRole("button", { name: "Geri al" }).click();
       }
       await shot("planning");
 
-      await playEdges(page, testInfo, solve(challenges.daily()));
+      await playEdges(page, testInfo, challenges.daily());
       await page.getByRole("button", { name: "Rotayı bitir" }).click();
       await expect(page.locator(".mastery-stamps")).toBeVisible();
       await expectNoHorizontalOverflow(page);
@@ -128,7 +127,7 @@ test.describe("accessibility", () => {
     await audit(page);
     await page.getByRole("button", { name: "Başla", exact: true }).click();
     await audit(page);
-    await playEdges(page, testInfo, solve(challenges.daily()));
+    await playEdges(page, testInfo, challenges.daily());
     await page.getByRole("button", { name: "Rotayı bitir" }).click();
     await audit(page);
     await page.getByRole("button", { name: "Ana Menü", exact: true }).click();
@@ -139,7 +138,7 @@ test.describe("accessibility", () => {
   test("keyboard: number keys, undo shortcut, dialog focus trap and Escape", async ({ page }) => {
     const errors = trackErrors(page);
     await openApp(page);
-    const route = solve(challenges.daily());
+    const routeChallenge = challenges.daily();
 
     // Reach and start the daily task with the keyboard only.
     const daily = page.getByRole("button", { name: /Günün Görevi/ });
@@ -148,8 +147,7 @@ test.describe("accessibility", () => {
     await page.getByRole("button", { name: "Başla", exact: true }).focus();
     await page.keyboard.press("Enter");
 
-    const { nextIndex } = await import("./helpers.js");
-    const first = nextIndex(route[0]!);
+    const first = planMoves(routeChallenge)[0]!.index;
     test.skip(first > 8, "first move is not on a number key");
     await page.keyboard.press(String(first + 1));
     await expect(page.getByRole("heading", { name: "Rotan (1 adım)" })).toBeVisible();
@@ -211,7 +209,7 @@ test.describe("map lifecycle", () => {
     test.setTimeout(process.env.CI ? 240_000 : 120_000);
     const errors = trackErrors(page);
     await openApp(page);
-    const route = solve(challenges.daily());
+    const routeChallenge = challenges.daily();
     const client = await page.context().newCDPSession(page);
     const heap = async () => {
       await client.send("HeapProfiler.collectGarbage");
@@ -225,9 +223,9 @@ test.describe("map lifecycle", () => {
     const cycle = async () => {
       await page.getByRole("button", { name: /Günün Görevi/ }).click();
       await page.getByRole("button", { name: "Başla", exact: true }).click();
-      await playEdges(page, testInfo, route);
-      for (let i = 0; i < route.length; i++) await page.getByRole("button", { name: "Geri al" }).click();
-      await playEdges(page, testInfo, route);
+      const played = await playEdges(page, testInfo, routeChallenge);
+      for (let i = 0; i < played; i++) await page.getByRole("button", { name: "Geri al" }).click();
+      await playEdges(page, testInfo, routeChallenge);
       await page.getByRole("button", { name: "Rotayı bitir" }).click();
       await page.getByRole("button", { name: "Ana Menü", exact: true }).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

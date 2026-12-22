@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import {
   ACHIEVEMENTS,
   buildDailyPuzzle,
+  buildIntroPuzzle,
   buildIzmirCampaign,
   evaluateMasteryTier,
   explainParetoTradeoffTr,
@@ -21,7 +22,7 @@ import {
   type PlayerProgressState,
 } from "../../../src/campaign/index.js";
 import {
-  findConstrainedSolutions,
+  solveChallenge,
   generatePuzzle,
   scorePlayerRoute,
   type ChallengeMode,
@@ -29,31 +30,70 @@ import {
   type ScoreResult,
 } from "../../../src/challenges/index.js";
 import { buildTransportGraph } from "../../../src/graph/index.js";
-import { countTransfers, findShortestPath } from "../../../src/routing/index.js";
+import { countTransfers, listMoveOptions, type RouteValidationError } from "../../../src/routing/index.js";
 import type { TransitMode, TransitSnapshot } from "../../../src/transit-schema/index.js";
 import { soundEngine } from "./audio/soundEngine.js";
 import { TransitMap, type ScreenMode } from "./components/TransitMap.js";
 import izmirBundleRaw from "./data/izmirBundle.json";
 
 const IZMIR_SNAPSHOT = (izmirBundleRaw as { snapshot: TransitSnapshot }).snapshot;
+/** Line names, shown only when two lines lead to the same next stop. */
+const ROUTE_SHORT_NAMES = new Map(IZMIR_SNAPSHOT.routes.map((r) => [r.id, r.shortName]));
 
-const SEEDS_BY_MODE: Record<ChallengeMode, readonly string[]> = {
-  daily: ["2026-12-21-gunun-gorevi", "2026-12-22-gunun-gorevi"],
-  free_journey: ["serbest-1", "serbest-2", "serbest-3", "serbest-4"],
-  scenario: ["senaryo-korfez-1", "senaryo-korfez-2"],
+/**
+ * Unbounded deterministic seed sequence per mode. The first tasks keep the
+ * seeds earlier builds used ("serbest-1", "senaryo-korfez-1", ...). Daily
+ * tasks are not seeded here: they always come from the Istanbul date.
+ */
+const SEED_PREFIX: Record<Exclude<ChallengeMode, "daily">, string> = {
+  free_journey: "serbest",
+  scenario: "senaryo-korfez",
 };
 
 const MODE_LABELS: Record<ChallengeMode, string> = {
   daily: "Günün Görevi",
   free_journey: "Serbest Yolculuk",
-  scenario: "Senaryo Görevi",
+  scenario: "Kesinti Görevi",
 };
 
+const INTRO_STORAGE_KEY = "hatti-bul-izmir:intro-done";
+
+function readIntroDone(): boolean {
+  try {
+    return window.localStorage.getItem(INTRO_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Game time as players read it: whole minutes, never "0". */
+function formatMinutes(seconds: number): string {
+  return `~${Math.max(1, Math.round(seconds / 60))} dk`;
+}
+
 const DIFFICULTY_TR: Record<DifficultyTier, string> = {
-  easy: "Kolay (tahmini)",
-  medium: "Orta (tahmini)",
-  hard: "Zor (tahmini)",
+  easy: "Kolay",
+  medium: "Orta",
+  hard: "Zor",
 };
+
+/** Player-facing Turkish reason for a broken rule; never shows raw IDs. */
+function describeRuleErrorTr(error: RouteValidationError, stopName: (id: string) => string): string {
+  switch (error.code) {
+    case "FORBIDDEN_STOP_VISITED":
+      return `${error.stopId ? stopName(error.stopId) : "Kapalı bir durak"} bu görevde kapalı.`;
+    case "MISSING_REQUIRED_STOP":
+      return `${error.stopId ? stopName(error.stopId) : "Zorunlu durak"} durağına uğramadın.`;
+    case "MAX_TRANSFERS_EXCEEDED":
+      return "Aktarma sınırı aşıldı.";
+    case "DISALLOWED_MODE":
+      return "Bu görevde kullanılamayan bir ulaşım türü seçildi.";
+    case "INVALID_TARGET_STOP":
+      return "Rota hedef durakta bitmedi.";
+    default:
+      return "Rota görevin kurallarına uymadı.";
+  }
+}
 
 function formatBreakdownTr(code: string, points: number, fallbackLabel: string, fallbackExp: string) {
   if (code === "COMPLETION_BASE") {
@@ -61,31 +101,31 @@ function formatBreakdownTr(code: string, points: number, fallbackLabel: string, 
   }
   if (code === "EFFICIENCY_BONUS") {
     return {
-      label: "Rota verimliliği",
+      label: "Süre",
       explanation:
         points >= 30
-          ? "Referans rota maliyetine ulaştınız veya daha iyisini yaptınız."
+          ? "En iyi rotanın süresini yakaladın ya da geçtin."
           : points > 0
-            ? "Referans maliyetin %125'i içinde kaldınız."
-            : "Referans maliyetin %125'ini aştınız.",
+            ? "En iyi rotanın süresine yakın kaldın."
+            : "En iyi rotadan epey uzun sürdü.",
     };
   }
   if (code === "TRANSFER_BONUS") {
     return {
-      label: "Aktarma verimliliği",
+      label: "Aktarma",
       explanation:
         points >= 20
-          ? "Referans aktarma sayısına ulaştınız veya daha az aktarma yaptınız."
+          ? "En iyi rota kadar ya da daha az aktarma yaptın."
           : points > 0
-            ? "Referanstan 1 fazla aktarma yaptınız."
-            : "Referanstan 1'den fazla ekstra aktarma yaptınız.",
+            ? "En iyi rotadan 1 fazla aktarma yaptın."
+            : "En iyi rotadan birkaçtan fazla aktarma yaptın.",
     };
   }
   if (code === "CYCLE_PENALTY") {
-    return { label: "Tekrar eden durak cezası", explanation: "Rota aynı durağa birden fazla kez uğradı." };
+    return { label: "Aynı durağa dönüş", explanation: "Rota aynı durağa birden fazla kez uğradı." };
   }
   if (code === "HARD_CONSTRAINT_FAILED") {
-    return { label: "Geçersiz rota", explanation: fallbackExp };
+    return { label: "Kurallara uymadı", explanation: fallbackExp };
   }
   return { label: fallbackLabel, explanation: fallbackExp };
 }
@@ -197,7 +237,7 @@ export function App() {
     () => allCampaignLevels.map((l) => l.id),
     [allCampaignLevels],
   );
-  const todayKey = useMemo(() => getIstanbulDailyDateKey(), []);
+  const [todayKey, setTodayKey] = useState(() => getIstanbulDailyDateKey());
 
   const [progress, setProgress] = useState<PlayerProgressState>(() => {
     try {
@@ -223,7 +263,11 @@ export function App() {
   const [challengeMode, setChallengeMode] = useState<ChallengeMode>("daily");
   const [requestedDifficulty, setRequestedDifficulty] = useState<DifficultyTier | undefined>(undefined);
   const [seedIndex, setSeedIndex] = useState(0);
-  const [selectedEdgeIds, setSelectedEdgeIds] = useState<string[]>([]);
+  // One entry per player choice: the chosen edge plus any forced ride along the same line.
+  const [moves, setMoves] = useState<string[][]>([]);
+  const selectedEdgeIds = useMemo(() => moves.flat(), [moves]);
+  const [introActive, setIntroActive] = useState(false);
+  const [introDone, setIntroDone] = useState(readIntroDone);
   const [scoreResult, setScoreResult] = useState<ScoreResult | null>(null);
   const [hoveredStopId, setHoveredStopId] = useState<string | null>(null);
   const [visibleModes, setVisibleModes] = useState<Set<TransitMode>>(
@@ -247,8 +291,21 @@ export function App() {
   useModalFocus(pauseRef, showPause, () => setShowPause(false));
   useModalFocus(aboutRef, showAbout, () => setShowAbout(false));
 
-  const seedList = SEEDS_BY_MODE[challengeMode];
-  const seed = seedList[seedIndex % seedList.length]!;
+  const seed = challengeMode === "daily" ? "" : `${SEED_PREFIX[challengeMode]}-${seedIndex + 1}`;
+
+  // Keep the daily date current across Istanbul midnight. It only refreshes
+  // outside play, so a running daily task never swaps under the player.
+  useEffect(() => {
+    if (screen !== "home") return;
+    const refresh = () => setTodayKey(getIstanbulDailyDateKey());
+    refresh();
+    const timer = window.setInterval(refresh, 30_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [screen]);
 
   const puzzleOutcome = useMemo(() => {
     if (activeCampaignLevel) {
@@ -275,7 +332,12 @@ export function App() {
         rejections: {},
       };
     }
-    if (challengeMode === "daily" && requestedDifficulty === undefined) {
+    if (introActive) {
+      const introPuzzle = buildIntroPuzzle(graph);
+      return { ok: Boolean(introPuzzle), puzzle: introPuzzle, rejections: {} };
+    }
+    // The daily task is one date-based puzzle for everyone; difficulty never overrides it.
+    if (challengeMode === "daily") {
       const dailyPuzzle = buildDailyPuzzle(graph, todayKey);
       return { ok: Boolean(dailyPuzzle), puzzle: dailyPuzzle, rejections: {} };
     }
@@ -286,16 +348,12 @@ export function App() {
       requestedDifficulty,
       minEdges: 2,
     });
-  }, [graph, seed, challengeMode, requestedDifficulty, activeCampaignLevel, todayKey]);
+  }, [graph, seed, challengeMode, requestedDifficulty, activeCampaignLevel, todayKey, introActive]);
   const puzzle = puzzleOutcome.puzzle;
   const challenge = puzzle?.challenge ?? null;
 
-  const baselinePath = useMemo(() => {
-    if (!challenge) return null;
-    return findShortestPath(graph, challenge.startStopId, challenge.destinationStopId, {
-      allowedModes: challenge.constraints.allowedModes,
-    });
-  }, [graph, challenge]);
+  // Reference route and Pareto front under every constraint of the task.
+  const solved = useMemo(() => (challenge ? solveChallenge(graph, challenge) : null), [graph, challenge]);
 
   const currentStopId = useMemo(() => {
     if (!challenge) return "";
@@ -315,14 +373,50 @@ export function App() {
     [selectedEdges],
   );
 
-  const nextEdges = useMemo(
-    () => (currentStopId ? (graph.outgoing.get(currentStopId) ?? []) : []),
-    [graph, currentStopId],
+  const routeStopIds = useMemo(
+    () => (challenge ? [challenge.startStopId, ...selectedEdges.map((e) => e.to)] : []),
+    [challenge, selectedEdges],
   );
+  const closedStopIds = useMemo(
+    () => new Set(challenge?.constraints.forbiddenStopIds ?? []),
+    [challenge],
+  );
+
+  const lastRouteId = useMemo(() => {
+    for (let i = selectedEdges.length - 1; i >= 0; i--) {
+      const e = selectedEdges[i]!;
+      if (e.kind === "route") return e.routeId;
+    }
+    return null;
+  }, [selectedEdges]);
+
+  // Choices at the current stop; runs without a real choice are ridden through in one move.
+  const moveOptions = useMemo(() => {
+    if (!challenge || !currentStopId) return [];
+    return listMoveOptions(graph, currentStopId, {
+      visitedStopIds: new Set(routeStopIds),
+      haltStopIds: new Set([challenge.destinationStopId, ...(challenge.constraints.requiredStopIds ?? [])]),
+      closedStopIds,
+    });
+  }, [graph, challenge, currentStopId, routeStopIds, closedStopIds]);
+  const nextEdges = useMemo(() => moveOptions.map((o) => o.edges[0]!), [moveOptions]);
+  const nextRides = useMemo(() => moveOptions.map((o) => o.edges), [moveOptions]);
 
   const atDestination = Boolean(challenge && currentStopId === challenge.destinationStopId);
   const maxTransfers = challenge?.constraints.maxTransfers;
   const transfersBroken = maxTransfers !== undefined && currentTransfers > maxTransfers;
+
+  // A task's start and destination are always on visible lines (e.g. a bus-only destination).
+  useEffect(() => {
+    if (!challenge) return;
+    const needed = [challenge.startStopId, challenge.destinationStopId].map(
+      (id) => graph.nodes.get(id)?.stop.mode,
+    );
+    setVisibleModes((prev) => {
+      const missing = needed.filter((m): m is TransitMode => m !== undefined && !prev.has(m));
+      return missing.length === 0 ? prev : new Set([...prev, ...missing]);
+    });
+  }, [graph, challenge]);
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
@@ -350,57 +444,80 @@ export function App() {
     }
   }, []);
 
+  /** Clears everything that belongs to one attempt, so no state leaks into the next task. */
+  const resetAttempt = useCallback(() => {
+    setMoves([]);
+    setLiveAnnouncement("");
+    setScoreResult(null);
+    setCopiedShare(false);
+    setHintsUsed(0);
+    setActiveHintText(null);
+    setConfirmReset(false);
+    setReplayCount(null);
+  }, []);
+
   const startMode = useCallback((mode: ChallengeMode) => {
+    setIntroActive(false);
     setActiveCampaignLevel(null);
     setShowCampaign(false);
     setChallengeMode(mode);
     setSeedIndex(0);
-    setSelectedEdgeIds([]);
-    setScoreResult(null);
-    setCopiedShare(false);
-    setHintsUsed(0);
-    setActiveHintText(null);
-    setConfirmReset(false);
-    setReplayCount(null);
+    setRequestedDifficulty(undefined);
+    if (mode === "daily") setTodayKey(getIstanbulDailyDateKey());
+    resetAttempt();
     setScreen("briefing");
     soundEngine.playStep();
-  }, []);
+  }, [resetAttempt]);
 
   const startCampaignLevel = useCallback((level: CampaignLevel) => {
+    setIntroActive(false);
     setActiveCampaignLevel(level);
     setShowCampaign(false);
     setChallengeMode("scenario");
-    setSelectedEdgeIds([]);
-    setScoreResult(null);
-    setCopiedShare(false);
-    setHintsUsed(0);
-    setActiveHintText(null);
-    setConfirmReset(false);
-    setReplayCount(null);
+    resetAttempt();
     setScreen("briefing");
     soundEngine.playStep();
-  }, []);
+  }, [resetAttempt]);
+
+  const startIntro = useCallback(() => {
+    setActiveCampaignLevel(null);
+    setShowCampaign(false);
+    setChallengeMode("free_journey");
+    setIntroActive(true);
+    setTutorialDismissed(false);
+    resetAttempt();
+    setScreen("briefing");
+    soundEngine.playStep();
+  }, [resetAttempt]);
 
   const handleSelectEdge = useCallback(
     (edgeId: string) => {
-      const edge = edgeById.get(edgeId);
-      if (!edge) return;
-      setSelectedEdgeIds((prev) => [...prev, edgeId]);
+      const option = moveOptions.find((o) => o.edges[0]!.id === edgeId);
+      if (!option) return;
+      const first = option.edges[0]!;
+      if (option.closed) {
+        const closedName = graph.nodes.get(first.to)?.stop.name ?? first.to;
+        setLiveAnnouncement(`${closedName} bu görevde kapalı.`);
+        soundEngine.playInvalid();
+        return;
+      }
+      const last = option.edges[option.edges.length - 1]!;
+      setMoves((prev) => [...prev, option.edges.map((e) => e.id)]);
       setConfirmReset(false);
-      if (edge.kind === "transfer") {
+      if (first.kind === "transfer") {
         soundEngine.playTransfer();
       } else {
         soundEngine.playStep();
       }
-      const stopName = graph.nodes.get(edge.to)?.stop.name ?? edge.to;
+      const stopName = graph.nodes.get(last.to)?.stop.name ?? last.to;
       setLiveAnnouncement(`${stopName} durağına geçildi.`);
     },
-    [edgeById, graph],
+    [moveOptions, graph],
   );
 
   const handleUndo = useCallback(() => {
     if (selectedEdgeIds.length === 0) return;
-    setSelectedEdgeIds((prev) => prev.slice(0, -1));
+    setMoves((prev) => prev.slice(0, -1));
     setConfirmReset(false);
     soundEngine.playUndo();
     setLiveAnnouncement("Son adım geri alındı.");
@@ -411,7 +528,7 @@ export function App() {
       setConfirmReset(true);
       return;
     }
-    setSelectedEdgeIds([]);
+    setMoves([]);
     setConfirmReset(false);
     soundEngine.playUndo();
     setLiveAnnouncement("Rota sıfırlandı.");
@@ -427,17 +544,21 @@ export function App() {
       return;
     }
     const result = scorePlayerRoute(graph, challenge, selectedEdgeIds);
-    const paretoFront = findConstrainedSolutions(graph, {
-      ...challenge.constraints,
-      startStopId: challenge.startStopId,
-      targetStopId: challenge.destinationStopId,
-    }).paretoFront;
+    const paretoFront = solved?.paretoFront ?? [];
     const mastery = evaluateMasteryTier(result, paretoFront, hintsUsed);
     setLastMastery(mastery);
     setLastTradeoffNote(explainParetoTradeoffTr(result, paretoFront));
     setScoreResult(result);
     setCopiedShare(false);
     setScreen("results");
+    if (introActive && result.valid) {
+      setIntroDone(true);
+      try {
+        window.localStorage.setItem(INTRO_STORAGE_KEY, "1");
+      } catch {
+        // Storage can be unavailable; the intro simply stays offered.
+      }
+    }
 
     const ctx = {
       valid: result.valid,
@@ -448,7 +569,9 @@ export function App() {
       transferCount: result.validation.transferCount,
       simulatedDisruption: Boolean(puzzle?.simulatedDisruption),
     };
-    if (activeCampaignLevel) {
+    if (introActive) {
+      // The introduction is practice: it records no campaign or daily progress.
+    } else if (activeCampaignLevel) {
       persistProgress(
         recordCampaignAttempt(progress, activeCampaignLevel.id, result.valid, result.totalScore, mastery, ctx),
       );
@@ -463,17 +586,14 @@ export function App() {
     } else {
       soundEngine.playInvalid();
     }
-  }, [challenge, atDestination, graph, selectedEdgeIds, activeCampaignLevel, challengeMode, persistProgress, progress, todayKey, hintsUsed, puzzle]);
+  }, [challenge, atDestination, graph, selectedEdgeIds, activeCampaignLevel, challengeMode, persistProgress, progress, todayKey, hintsUsed, puzzle, solved, introActive]);
 
   const handleNextChallenge = useCallback(() => {
     setSeedIndex((i) => i + 1);
-    setSelectedEdgeIds([]);
-    setScoreResult(null);
-    setConfirmReset(false);
-    setReplayCount(null);
+    resetAttempt();
     setScreen("briefing");
     soundEngine.playStep();
-  }, []);
+  }, [resetAttempt]);
 
   const handleReplay = useCallback(() => {
     if (selectedEdgeIds.length === 0) return;
@@ -531,13 +651,18 @@ export function App() {
     ? (graph.nodes.get(challenge.destinationStopId)?.stop.name ?? challenge.destinationStopId)
     : "";
 
-  const lastRouteId = useMemo(() => {
-    for (let i = selectedEdges.length - 1; i >= 0; i--) {
-      const e = selectedEdges[i]!;
-      if (e.kind === "route") return e.routeId;
-    }
-    return null;
-  }, [selectedEdges]);
+  const stopLabel = useCallback((id: string) => graph.nodes.get(id)?.stop.name ?? id, [graph]);
+  const closedLabel = (id: string) => {
+    const mode = FILTER_MODES.find((f) => f.mode === graph.nodes.get(id)?.stop.mode)?.label;
+    return mode ? `${stopLabel(id)} (${mode})` : stopLabel(id);
+  };
+  const taskLabel = introActive
+    ? ""
+    : activeCampaignLevel
+      ? activeCampaignLevel.title
+      : challengeMode === "daily"
+        ? todayKey
+        : `Görev ${seedIndex + 1}`;
 
   return (
     <div className="korfez-shell">
@@ -554,8 +679,8 @@ export function App() {
           destinationStopId={challenge?.destinationStopId ?? ""}
           currentStopId={currentStopId}
           selectedEdgeIds={displayedEdgeIds}
-          baselineEdgeIds={screen === "results" ? (baselinePath?.edges.map((e) => e.id) ?? []) : []}
-          nextEdges={screen === "planning" ? nextEdges : []}
+          baselineEdgeIds={screen === "results" ? (solved?.reference?.edges.map((e) => e.id) ?? []) : []}
+          nextRides={screen === "planning" ? nextRides : []}
           hoveredStopId={hoveredStopId}
           visibleModes={visibleModes}
           onHoverStop={setHoveredStopId}
@@ -621,6 +746,13 @@ export function App() {
             </p>
           </div>
 
+          {!introDone && (
+            <button type="button" className="btn-ink chamfer intro-cta" onClick={startIntro}>
+              <span className="menu-title">İlk kez mi oynuyorsun?</span>
+              <span className="menu-hint">Kısa tanıtım turu: körfez kıyısında bir metro, bir tramvay.</span>
+            </button>
+          )}
+
           <nav className="menu-list">
             <button
               type="button"
@@ -653,7 +785,7 @@ export function App() {
               <span className="menu-hint">
                 {progress.dailyHistory[todayKey]?.completed
                   ? `Tamamlandı · En iyi: ${progress.dailyHistory[todayKey]!.bestScore}`
-                  : "Europe/Istanbul günlük bulmaca"}
+                  : "Herkese aynı rota, her gün yeni"}
               </span>
             </button>
             <button
@@ -665,7 +797,7 @@ export function App() {
                 <span className="menu-num">03</span>
                 <span className="menu-title">Serbest Yolculuk</span>
               </span>
-              <span className="menu-hint">Zorluk seçimi ve sınırsız tohum</span>
+              <span className="menu-hint">Sınırsız görev, zorluğu sen seç</span>
             </button>
             <button
               type="button"
@@ -676,7 +808,7 @@ export function App() {
                 <span className="menu-num">04</span>
                 <span className="menu-title">Kesinti Görevleri</span>
               </span>
-              <span className="menu-hint">Simüle hat kesintileri (oyun içi kurgu)</span>
+              <span className="menu-hint">Kapalı durakların etrafından dolaş (kurgu)</span>
             </button>
           </nav>
 
@@ -684,6 +816,11 @@ export function App() {
             <button type="button" className="btn-link-gulf" onClick={() => setShowJournal(true)}>
               Yolculuk Günlüğü ({progress.unlockedAchievements.length}/{ACHIEVEMENTS.length})
             </button>
+            {introDone && (
+              <button type="button" className="btn-link-gulf" onClick={startIntro}>
+                Tanıtım turu
+              </button>
+            )}
             <button type="button" className="btn-link-gulf" onClick={() => setShowAbout(true)}>
               Hakkında ve Veri
             </button>
@@ -707,20 +844,31 @@ export function App() {
               >
                 ≡
               </button>
-              <span className="panel-mode-label">{MODE_LABELS[challengeMode]}</span>
+              <span className="panel-mode-label">
+                {introActive ? "Tanıtım" : activeCampaignLevel ? "Seferberlik" : MODE_LABELS[challengeMode]}
+              </span>
             </div>
-            <span className="panel-seed">{challenge.seed}</span>
+            <span className="panel-seed">{taskLabel}</span>
           </header>
 
           {/* BRIEFING */}
           {screen === "briefing" && (
             <div className="panel-body">
               <div className="task-block">
-                <span className="kicker">Görev</span>
+                <span className="kicker">{activeCampaignLevel ? activeCampaignLevel.title : "Görev"}</span>
                 <h2 className="task-title">
                   {startName} → {destName}
                 </h2>
               </div>
+
+              {introActive && (
+                <ol className="intro-steps">
+                  <li>Sarı halkalı durak, şu an bulunduğun yer.</li>
+                  <li>Bir seçenek, seni hattın bir sonraki kavşağına kadar götürür.</li>
+                  <li><strong>A</strong> etiketi aktarmadır: aynı istasyonda başka bir hatta geçersin.</li>
+                  <li>Hedefe varınca <strong>Rotayı bitir</strong>. Daha az süre ve aktarma, daha çok puan.</li>
+                </ol>
+              )}
 
               <div className="rule-list">
                 <div className="rule-row">
@@ -737,6 +885,8 @@ export function App() {
                     <strong>{DIFFICULTY_TR[puzzle.difficulty]}</strong>
                   </div>
                 )}
+                {/* Daily and campaign tasks are fixed puzzles; difficulty applies only to generated tasks. */}
+                {challengeMode !== "daily" && !activeCampaignLevel && !introActive && (
                 <div className="rule-row">
                   <span>Zorluk seçimi</span>
                   <div className="difficulty-pills" role="group" aria-label="Zorluk seçimi">
@@ -747,20 +897,23 @@ export function App() {
                         className={`btn-tiny ${requestedDifficulty === tier ? "is-active-tier" : ""}`}
                         onClick={() => {
                           setRequestedDifficulty(tier);
-                          setSelectedEdgeIds([]);
-                          setScoreResult(null);
+                          resetAttempt();
                         }}
                       >
-                        {tier === undefined ? "Oto" : tier === "easy" ? "Kolay" : tier === "medium" ? "Orta" : "Zor"}
+                        {tier === undefined ? "Karışık" : tier === "easy" ? "Kolay" : tier === "medium" ? "Orta" : "Zor"}
                       </button>
                     ))}
                   </div>
                 </div>
-                {puzzle?.simulatedDisruption && (
+                )}
+                {closedStopIds.size > 0 && (
                   <div className="rule-row">
-                    <span>Simüle kesinti</span>
-                    <strong>Oyun içi kurgu (gerçek değil)</strong>
+                    <span>Kapalı durak</span>
+                    <strong>{[...closedStopIds].map(closedLabel).join(", ")}</strong>
                   </div>
+                )}
+                {puzzle?.simulatedDisruption && (
+                  <p className="muted-note">Kesinti oyun içi bir kurgudur; gerçek sefer durumu değildir.</p>
                 )}
                 {maxTransfers !== undefined && (
                   <div className="rule-row">
@@ -769,8 +922,8 @@ export function App() {
                   </div>
                 )}
                 <div className="rule-row">
-                  <span>Referans maliyet</span>
-                  <strong>~{challenge.baseline.totalCost} sn (tahmini)</strong>
+                  <span>Hedef süre</span>
+                  <strong>{formatMinutes(challenge.baseline.totalCost)}</strong>
                 </div>
               </div>
 
@@ -800,12 +953,15 @@ export function App() {
                   <strong>{startName}</strong> → <strong>{destName}</strong>
                 </div>
                 <div className="metrics-strip">
-                  <span>~{currentCost} sn</span>
+                  <span>{selectedEdgeIds.length === 0 ? "0 dk" : formatMinutes(currentCost)}</span>
                   <span className={transfersBroken ? "status-fail" : ""}>
                     Aktarma: {currentTransfers}
                     {maxTransfers !== undefined ? ` / ${maxTransfers}` : ""}
                   </span>
                 </div>
+                {closedStopIds.size > 0 && (
+                  <p className="muted-note">Kapalı: {[...closedStopIds].map(closedLabel).join(", ")}</p>
+                )}
                 {transfersBroken && (
                   <p className="rule-error">
                     Aktarma sınırı aşıldı. Son adımı geri alın.
@@ -817,8 +973,8 @@ export function App() {
                 <div className="tutorial-strip">
                   <span>
                     {selectedEdgeIds.length === 0
-                      ? "1. adım: Haritadaki sarı durağa tıklayın veya 1–9 tuşlarını kullanın."
-                      : "Harika! Hedefe kadar devam edin; hata olursa Ctrl+Z ile geri alın."}
+                      ? "Bir seçenek seç: listeden, haritadaki sarı duraktan ya da 1–9 tuşlarıyla."
+                      : "Seçimsiz duraklar tek hamlede geçilir. Yanlış yola girersen Geri al."}
                   </span>
                   <button
                     type="button"
@@ -832,23 +988,27 @@ export function App() {
 
               {/* Straightened yellow player route */}
               <section className="route-track-section" aria-label="Rotan">
-                <h3 className="section-label">Rotan ({selectedEdgeIds.length} adım)</h3>
+                <h3 className="section-label">Rotan ({moves.length} adım)</h3>
                 <ol className="route-track">
                   <li className="route-node is-start">
                     <span className="track-dot" />
                     <span>{startName}</span>
                   </li>
-                  {selectedEdges.map((edge, idx) => {
-                    const name = graph.nodes.get(edge.to)?.stop.name ?? edge.to;
-                    const isCurrent = idx === selectedEdges.length - 1;
+                  {moves.map((move, idx) => {
+                    const first = edgeById.get(move[0]!)!;
+                    const end = edgeById.get(move[move.length - 1]!)!;
+                    const name = graph.nodes.get(end.to)?.stop.name ?? end.to;
+                    const isCurrent = idx === moves.length - 1;
                     return (
                       <li
-                        key={`${edge.id}-${idx}`}
-                        className={`route-node ${edge.kind === "transfer" ? "is-transfer" : ""} ${isCurrent ? "is-current" : ""}`}
+                        key={`${move[0]}-${idx}`}
+                        className={`route-node ${first.kind === "transfer" ? "is-transfer" : ""} ${isCurrent ? "is-current" : ""}`}
                       >
                         <span className="track-dot" />
                         <span>
-                          {name} {isCurrent ? <em>(buradasın)</em> : null}
+                          {name}
+                          {move.length > 1 ? <small className="ride-count"> · {move.length} durak</small> : null}{" "}
+                          {isCurrent ? <em>(buradasın)</em> : null}
                         </span>
                       </li>
                     );
@@ -860,11 +1020,14 @@ export function App() {
               <section className="next-stops-section" aria-label="Sıradaki durak">
                 <h3 className="section-label">Sıradaki durak</h3>
                 {nextEdges.length === 0 ? (
-                  <p className="muted-note">Bu duraktan çıkan bağlantı yok.</p>
+                  <p className="muted-note">Buradan yeni bir yöne gidilemiyor. Geri al ile bir önceki kavşağa dön.</p>
                 ) : (
                   <ul className="next-list">
-                    {nextEdges.map((edge, idx) => {
-                      const targetName = graph.nodes.get(edge.to)?.stop.name ?? edge.to;
+                    {moveOptions.map((option, idx) => {
+                      const edge = option.edges[0]!;
+                      const rideEnd = option.edges[option.edges.length - 1]!;
+                      const targetName = graph.nodes.get(rideEnd.to)?.stop.name ?? rideEnd.to;
+                      const rideCost = option.edges.reduce((sum, e) => sum + e.cost.value, 0);
                       const willTransfer =
                         edge.kind === "route" &&
                         lastRouteId !== null &&
@@ -873,10 +1036,11 @@ export function App() {
                         <li key={edge.id}>
                           <button
                             type="button"
-                            className={`next-row ${hoveredStopId === edge.to ? "is-hovered" : ""}`}
-                            onMouseEnter={() => setHoveredStopId(edge.to)}
+                            className={`next-row ${hoveredStopId === rideEnd.to ? "is-hovered" : ""} ${option.closed ? "is-closed" : ""}`}
+                            aria-disabled={option.closed || undefined}
+                            onMouseEnter={() => setHoveredStopId(rideEnd.to)}
                             onMouseLeave={() => setHoveredStopId(null)}
-                            onFocus={() => setHoveredStopId(edge.to)}
+                            onFocus={() => setHoveredStopId(rideEnd.to)}
                             onBlur={() => setHoveredStopId(null)}
                             onClick={() => handleSelectEdge(edge.id)}
                           >
@@ -887,11 +1051,30 @@ export function App() {
                             />
                             <span className="next-name">
                               {targetName}
-                              {(edge.kind === "transfer" || willTransfer) && (
-                                <span className="transfer-note">aktarma</span>
+                              {option.closed ? (
+                                <span className="transfer-note">kapalı</span>
+                              ) : (
+                                (edge.kind === "transfer" || willTransfer) && (
+                                  <span className="transfer-note">aktarma</span>
+                                )
+                              )}
+                              {edge.kind === "transfer" && (
+                                <small className="ride-count">
+                                  {" "}
+                                  · {FILTER_MODES.find((f) => f.mode === graph.nodes.get(edge.to)?.stop.mode)?.label ?? ""}
+                                </small>
+                              )}
+                              {edge.kind === "route" &&
+                                moveOptions.some((o, j) => j !== idx && o.edges[0]!.to === edge.to) && (
+                                  <small className="ride-count"> · Hat {ROUTE_SHORT_NAMES.get(edge.routeId) ?? edge.routeId}</small>
+                                )}
+                              {option.edges.length > 1 && (
+                                <small className="ride-count"> · {option.edges.length} durak</small>
                               )}
                             </span>
-                            <span className="next-cost">~{edge.cost.value}s</span>
+                            <span className="next-cost">
+                              {edge.kind === "transfer" ? "yürü" : formatMinutes(rideCost)}
+                            </span>
                           </button>
                         </li>
                       );
@@ -928,7 +1111,7 @@ export function App() {
                     const nextLevel = Math.min(3, hintsUsed + 1) as 1 | 2 | 3;
                     setHintsUsed(nextLevel);
                     soundEngine.playHint();
-                    setActiveHintText(getProgressiveHint(graph, challenge, currentStopId, nextLevel));
+                    setActiveHintText(getProgressiveHint(graph, challenge, currentStopId, nextLevel, routeStopIds));
                   }}
                 >
                   İpucu ({hintsUsed}/3)
@@ -971,13 +1154,13 @@ export function App() {
                   <div>
                     <span className="kicker">Rotan</span>
                     <strong>
-                      ~{scoreResult.validation.totalCost} sn · {scoreResult.validation.transferCount} aktarma
+                      {formatMinutes(scoreResult.validation.totalCost)} · {scoreResult.validation.transferCount} aktarma
                     </strong>
                   </div>
                   <div>
-                    <span className="kicker">Referans</span>
+                    <span className="kicker">En iyi rota</span>
                     <strong>
-                      ~{challenge.baseline.totalCost} sn · {challenge.baseline.transferCount} aktarma
+                      {formatMinutes(challenge.baseline.totalCost)} · {challenge.baseline.transferCount} aktarma
                     </strong>
                   </div>
                 </div>
@@ -986,7 +1169,13 @@ export function App() {
 
               <ul className="breakdown">
                 {scoreResult.breakdown.map((item, idx) => {
-                  const tr = formatBreakdownTr(item.code, item.points, item.label, item.explanation);
+                  const tr = formatBreakdownTr(
+                    item.code,
+                    item.points,
+                    item.label,
+                    scoreResult.validation.errors.map((e) => describeRuleErrorTr(e, stopLabel)).join(" ") ||
+                      item.explanation,
+                  );
                   return (
                     <li
                       key={item.code}
@@ -1006,19 +1195,24 @@ export function App() {
               </ul>
 
               <div className="panel-actions-stack">
-                {challengeMode === "daily" && !activeCampaignLevel && (
+                {challengeMode === "daily" && !activeCampaignLevel && !introActive && (
+                  <pre className="share-preview" aria-label="Paylaşım önizlemesi">
+                    {formatShareableDailyResult(todayKey, scoreResult, lastMastery)}
+                  </pre>
+                )}
+                {challengeMode === "daily" && !activeCampaignLevel && !introActive && (
                   <button
                     type="button"
                     className="btn-outline"
                     onClick={() => {
-                      const text = formatShareableDailyResult(todayKey, scoreResult);
+                      const text = formatShareableDailyResult(todayKey, scoreResult, lastMastery);
                       // Clipboard can be missing (insecure context) or denied; never surface an uncaught rejection.
                       (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error("clipboard unavailable")))
                         .then(() => setCopiedShare(true))
                         .catch(() => setCopiedShare(false));
                     }}
                   >
-                    {copiedShare ? "Sonuç Kopyalandı" : "Sonucu Paylaş (Sürprizsiz)"}
+                    {copiedShare ? "Sonuç Kopyalandı" : "Sonucu Paylaş"}
                   </button>
                 )}
                 {activeCampaignLevel && (() => {
@@ -1038,10 +1232,16 @@ export function App() {
                 <button type="button" className="btn-outline" onClick={handleReplay}>
                   Rotayı Tekrar İzle
                 </button>
-                {!activeCampaignLevel && (
-                  <button type="button" className="btn-ink chamfer" onClick={handleNextChallenge}>
-                    Yeni Görev
+                {introActive ? (
+                  <button type="button" className="btn-ink chamfer" onClick={() => startMode("daily")}>
+                    Günün Görevine Geç
                   </button>
+                ) : (
+                  !activeCampaignLevel && challengeMode !== "daily" && (
+                    <button type="button" className="btn-ink chamfer" onClick={handleNextChallenge}>
+                      Yeni Görev
+                    </button>
+                  )
                 )}
                 <button type="button" className="btn-outline" onClick={() => setScreen("home")}>
                   Ana Menü

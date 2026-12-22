@@ -15,7 +15,8 @@ interface TransitMapProps {
   currentStopId: string;
   selectedEdgeIds: readonly string[];
   baselineEdgeIds?: readonly string[];
-  nextEdges: readonly GraphEdge[];
+  /** Choices at the current stop: each is the chosen edge plus its forced ride; the ride end is the target. */
+  nextRides: readonly (readonly GraphEdge[])[];
   hoveredStopId: string | null;
   visibleModes: ReadonlySet<TransitMode>;
   onHoverStop: (stopId: string | null) => void;
@@ -30,7 +31,7 @@ export function TransitMap({
   currentStopId,
   selectedEdgeIds,
   baselineEdgeIds = [],
-  nextEdges,
+  nextRides,
   hoveredStopId,
   visibleModes,
   onHoverStop,
@@ -42,11 +43,11 @@ export function TransitMap({
   const [mapUnavailable, setMapUnavailable] = useState(false);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const districtMarkersRef = useRef<maplibregl.Marker[]>([]);
-  const nextEdgesRef = useRef(nextEdges);
+  const nextRidesRef = useRef(nextRides);
   const onSelectEdgeRef = useRef(onSelectEdge);
   const onHoverStopRef = useRef(onHoverStop);
 
-  nextEdgesRef.current = nextEdges;
+  nextRidesRef.current = nextRides;
   onSelectEdgeRef.current = onSelectEdge;
   onHoverStopRef.current = onHoverStop;
 
@@ -377,9 +378,9 @@ export function TransitMap({
       map.on("click", "stops-circle", (e) => {
         const stopId = e.features?.[0]?.properties?.id as string | undefined;
         if (!stopId) return;
-        const matchingEdge = nextEdgesRef.current.find((edge) => edge.to === stopId);
-        if (matchingEdge) {
-          onSelectEdgeRef.current(matchingEdge.id);
+        const ride = nextRidesRef.current.find((r) => rideEnd(r) === stopId);
+        if (ride) {
+          onSelectEdgeRef.current(ride[0]!.id);
         }
       });
 
@@ -387,7 +388,7 @@ export function TransitMap({
         const stopId = e.features?.[0]?.properties?.id as string | undefined;
         if (stopId) {
           onHoverStopRef.current(stopId);
-          const isNext = nextEdgesRef.current.some((edge) => edge.to === stopId);
+          const isNext = nextRidesRef.current.some((r) => rideEnd(r) === stopId);
           map.getCanvas().style.cursor = isNext ? "pointer" : "";
         }
       });
@@ -456,7 +457,7 @@ export function TransitMap({
     if (!map || !mapLoaded) return;
 
     const selectedSet = new Set(selectedEdgeIds);
-    const nextEdgeSet = new Set(nextEdges.map((e) => e.id));
+    const nextEdgeSet = new Set(nextRides.flatMap((r) => r.map((e) => e.id)));
     const edgeFeatures = graph.edges.flatMap((edge) => {
       const fromNode = graph.nodes.get(edge.from);
       const toNode = graph.nodes.get(edge.to);
@@ -552,7 +553,7 @@ export function TransitMap({
       features: baselineFeatures,
     });
 
-    const nextStopIds = new Set(nextEdges.map((e) => e.to));
+    const nextStopIds = new Set(nextRides.map(rideEnd));
     const interchangeIds = new Set(
       graph.edges.filter((e) => e.kind === "transfer").flatMap((e) => [e.from, e.to]),
     );
@@ -606,9 +607,9 @@ export function TransitMap({
 
     if (screen !== "home") {
       const nextIndexByStop = new Map<string, number>();
-      nextEdges.forEach((edge, idx) => {
-        if (!nextIndexByStop.has(edge.to)) {
-          nextIndexByStop.set(edge.to, idx + 1);
+      nextRides.forEach((ride, idx) => {
+        if (!nextIndexByStop.has(rideEnd(ride))) {
+          nextIndexByStop.set(rideEnd(ride), idx + 1);
         }
       });
 
@@ -654,7 +655,7 @@ export function TransitMap({
     currentStopId,
     selectedEdgeIds,
     baselineEdgeIds,
-    nextEdges,
+    nextRides,
     hoveredStopId,
     visibleModes,
     mapLoaded,
@@ -683,8 +684,8 @@ export function TransitMap({
         const bounds = new maplibregl.LngLatBounds();
         bounds.extend([startNode.stop.lon, startNode.stop.lat]);
         bounds.extend([destNode.stop.lon, destNode.stop.lat]);
-        for (const edge of nextEdges) {
-          const nextNode = graph.nodes.get(edge.to);
+        for (const ride of nextRides) {
+          const nextNode = graph.nodes.get(rideEnd(ride));
           if (nextNode) bounds.extend([nextNode.stop.lon, nextNode.stop.lat]);
         }
         map.fitBounds(bounds, { padding, maxZoom: 13.3, duration });
@@ -697,7 +698,7 @@ export function TransitMap({
     return () => {
       map.off("resize", onResize);
     };
-  }, [graph, screen, startStopId, destinationStopId, nextEdges]);
+  }, [graph, screen, startStopId, destinationStopId, nextRides]);
 
   return (
     <div
@@ -754,6 +755,11 @@ function overlayHeight(scope: HTMLElement | null, selector: string): number {
  * MapLibre marks every marker as a "Map marker" button, so hide them from
  * assistive technology and keep the accessible stop list in the panel.
  */
+/** A ride's target stop: where the player lands after choosing it. */
+function rideEnd(ride: readonly GraphEdge[]): string {
+  return ride[ride.length - 1]!.to;
+}
+
 function decorative(el: HTMLElement) {
   el.setAttribute("role", "presentation");
   el.setAttribute("aria-hidden", "true");

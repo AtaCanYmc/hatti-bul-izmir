@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--prefix", "apps/web", "vite", "preview", "apps/web", "--port", "4180", "--strictPort", "--host", "127.0.0.1"],
+      "port": 4180
+    }
+  ]
+}
