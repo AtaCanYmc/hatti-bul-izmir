@@ -52,7 +52,7 @@ Toplu taşıma haritası okumak bir beceridir. HATTI BUL bu beceriyi kısa, tekr
 | 🗺️ **Gerçek ağ** | 5 ulaşım türü, 307 durak, 14 hat, kanıtı kayıtlı 32 yönlü aktarma. Sürümlü, SHA-256 doğrulamalı veri paketi (`2026.12.22-izmir-m14`). |
 | 🎯 **Dört mod** | 30 aşamalı **Seferberlik**; Europe/Istanbul saatine göre herkese aynı **Günün Görevi**; sınırsız, zorluk seçimli **Serbest Yolculuk**; simüle kapanmalı **Kesinti Görevleri**. |
 | 🧭 **Kararlar, tıklamalar değil** | Zorunlu duraklar tek hamlede geçilir, aynı hattın kopyaları birleşir, geçtiğin duraklar listeden çıkar. Günün görevi 14 tıklamadan 5 karara iner. |
-| ⚖️ **Şeffaf puan** | Tamamlama, süre ve aktarma kalemleri. Ustalık, Pareto (süre × aktarma) dengesine göre 3 kademe: tek "en hızlı" cevap yok. |
+| ⚖️ **Şeffaf puan** | Tamamlama, süre, aktarma ve planlama kalemleri. Ustalık, Pareto (süre × aktarma) dengesine göre 3 kademe: tek "en hızlı" cevap yok. |
 | 💡 **Kademeli ipucu** | 3 seviye; son seviye seçilebilir bir kavşağı adlandırır. İpucu kullanmak ustalığı 2/3 ile sınırlar. |
 | 🟦 **Spoiler'sız paylaşım** | Günün sonucu: puan, ustalık elmasları ve kullanılan türlerin renk kareleri. Durak adı yok. |
 | 🏅 **İlerleme** | 12 başarım, günlük seri ve Yolculuk Günlüğü; hepsi cihazında. |

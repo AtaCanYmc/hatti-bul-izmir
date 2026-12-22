@@ -7,6 +7,11 @@ import type { TransitMode } from "../transit-schema/index.js";
 
 export const RULESET_VERSION = "1.0.0" as const;
 export const CHALLENGE_GENERATOR_VERSION = "3.0.0" as const;
+/**
+ * Version of the score rules, apart from RULESET_VERSION (which seeds puzzle generation and must not
+ * change with scoring). 2.0.0 adds the planning bonus for finishing without undo (F27, D-021).
+ */
+export const SCORING_VERSION = "2.0.0" as const;
 
 export type ChallengeMode = "daily" | "free_journey" | "scenario";
 
@@ -56,6 +61,7 @@ export interface ScoreResult {
   valid: boolean;
   totalScore: number;
   rulesetVersion: string;
+  scoringVersion: string;
   datasetVersion: string;
   challengeId: string;
   seed: string;

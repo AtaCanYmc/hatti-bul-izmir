@@ -43,6 +43,7 @@ function makeScore(totalScore: number, totalCost: number, transferCount: number)
     valid: true,
     totalScore,
     rulesetVersion: "1.0.0",
+    scoringVersion: "2.0.0",
     datasetVersion: "test",
     challengeId: "test",
     seed: "s",

@@ -7,9 +7,9 @@ export {
   generatePuzzle,
   MIN_CHOICE_POINTS,
 } from "./puzzleEngine.js";
-export { scorePlayerRoute } from "./scoring.js";
+export { PLANNING_BONUS_CODE, routeScore, scorePlayerRoute, type PlayContext } from "./scoring.js";
 export { findConstrainedSolutions, solveChallenge } from "./solver.js";
-export { CHALLENGE_GENERATOR_VERSION, RULESET_VERSION } from "./types.js";
+export { CHALLENGE_GENERATOR_VERSION, RULESET_VERSION, SCORING_VERSION } from "./types.js";
 export type {
   BenchmarkReport,
   DifficultyTier,

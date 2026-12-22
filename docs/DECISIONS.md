@@ -182,6 +182,21 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Apply the rule only to Free Journey and Disruption (dailies keep zero-choice days); rebuild all 30 levels (clears every best score); keep the campaign; retune the difficulty classifier (changes every label and the meaning of F15 cases).
 - **Consequences:** Generated puzzles take about twice as long on average (benchmark mean about 1.5 ms instead of 0.8 ms) because more candidates are rejected. Free Journey and Disruption task sequences change. The golden campaign fingerprint changes; a second fingerprint pins the 21 unrevised levels to their revision-1 value.
 
+## D-021 — Planning bonus for finishing without undo (scoring 2.0.0)
+
+- **Status:** Accepted
+- **Date:** 2026-12-22
+- **Context:** The AI playtest (F27) found that every valid route scored 120–150 and undo was free, so trying lines until one worked scored the same as planning the route. Scoring was not versioned on its own: `RULESET_VERSION` also seeds puzzle generation, so changing it would reshuffle every generated puzzle and daily.
+- **Decision:**
+  - A new `SCORING_VERSION = "2.0.0"`, recorded in every score result, versions the score rules apart from `RULESET_VERSION`, which stays `1.0.0`. Puzzles, dailies and campaign fingerprints are unchanged.
+  - The breakdown gains a "Planlama" row: +20 with no undo, +10 with one, 0 with more. Each undo counts, and so does a reset that clears a started route; the reset confirmation press does not. The maximum becomes 170.
+  - The count lives in the attempt and in the saved play session, so a reload cannot clear it. A session saved before 2.0.0 has no count and restores as 0; a malformed count makes the session untrusted.
+  - Mastery compares the route score without the planning bonus (`routeScore`), so the same route earns the same mastery however it was found. Hints still cap mastery at 2/3 (D-016).
+  - The briefing's mastery line tells the player about the bonus before they start.
+  - Route-only callers (benchmarks, tests, code-built routes) score without undo, so the best route scores 170.
+- **Alternatives:** An undo penalty of −5 per undo down to −20 (keeps the 150 maximum, but old best scores of 150 could then be matched only without undo); a move-count bonus (the time and transfer rows already score detours); bumping `RULESET_VERSION` (would change every generated puzzle).
+- **Consequences:** Best scores recorded under scoring 1.0.0 (at most 150) stay as they are and can be beaten by a planned run. Daily share text shows the new total. A hint that suggests going back costs planning points if the player follows it.
+
 ## How to add a decision
 
 Use this format:

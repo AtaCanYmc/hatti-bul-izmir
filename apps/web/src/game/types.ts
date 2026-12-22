@@ -15,6 +15,8 @@ export type HintLevel = 0 | 1 | 2 | 3;
 export interface Attempt {
   moves: readonly (readonly string[])[];
   hintsUsed: HintLevel;
+  /** Undos, plus resets of a started route: the planning bonus counts them (F27, D-021). */
+  undoCount: number;
   hintText: string | null;
   confirmReset: boolean;
 }

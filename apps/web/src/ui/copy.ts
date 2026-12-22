@@ -73,6 +73,17 @@ export function formatBreakdownTr(code: string, points: number, fallbackLabel: s
             : "En iyi rotadan birkaçtan fazla aktarma yaptın.",
     };
   }
+  if (code === "PLANNING_BONUS") {
+    return {
+      label: "Planlama",
+      explanation:
+        points >= 20
+          ? "Hiç geri almadan bitirdin."
+          : points > 0
+            ? "Bir kez geri aldın."
+            : "Birden fazla kez geri aldın ya da rotayı sıfırladın.",
+    };
+  }
   if (code === "CYCLE_PENALTY") {
     return { label: "Aynı durağa dönüş", explanation: "Rota aynı durağa birden fazla kez uğradı." };
   }

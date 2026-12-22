@@ -40,14 +40,17 @@ Sağ üstteki filtrelerle türleri gizleyip açabilirsin; rotandaki ve sıradaki
 | Geçerli tamamlama | +100 |
 | Süre (en iyi rotaya yakınlık) | en fazla +30 |
 | Aktarma | en fazla +20 |
+| Planlama: hiç geri almadan +20, bir kez geri alırsan +10 | en fazla +20 |
 | Aynı durağa geri dönme (döngü) | −15 |
+
+Geri alma ve rota sıfırlama yalnız planlama puanını etkiler; ustalık yalnız rotana bakar.
 
 Ustalık üç kademedir: **Tamamlandı (1/3)**, **Verimli (2/3)**, **Ustalık (3/3)**. Ustalık için tek doğru cevap yoktur: süre ve aktarma sayısında başka bir çözüm tarafından geçilmeyen (Pareto) her rota 3/3 alabilir. Daha yavaş ama aktarmasız bir rota da ustalık sayılabilir.
 
 ## 5. İpucu, geri alma, sıfırlama
 
 - **İpucu** üç kademelidir: önce aktarma ve tür sayısı, sonra bir aktarma noktası, en son listeden seçebileceğin kavşak. İpucu kullanırsan o görevde ustalık en fazla 2/3 olur.
-- **Geri al** son hamleyi siler (`Ctrl`/`Cmd` + `Z`).
+- **Geri al** son hamleyi siler (`Ctrl`/`Cmd` + `Z`). Her geri alma ve başlamış bir rotayı sıfırlamak planlama puanından düşer.
 - **Sıfırla** iki ve daha fazla hamlede onay ister.
 - `Esc` oyunu duraklatır.
 

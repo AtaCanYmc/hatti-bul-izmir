@@ -130,7 +130,8 @@ Do not say “fastest” unless the objective represents defensible travel time 
 
 ## 10. Tie-breaking and score reproducibility
 
-- Scores are pure functions of route, challenge, dataset version and ruleset version.
+- Scores are pure functions of route, challenge, dataset version, scoring version and the play context (undo count, D-021). `SCORING_VERSION` versions the score rules apart from `RULESET_VERSION`, which seeds puzzle generation.
+- Mastery uses the route score without the planning bonus (`routeScore`), so it depends on the route only.
 - Rounding occurs once at a documented stage.
 - Equivalent routes have deterministic ordering.
 - The result record stores metrics and component breakdown, not only a total score.
