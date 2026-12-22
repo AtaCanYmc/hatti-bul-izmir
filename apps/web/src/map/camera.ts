@@ -69,7 +69,7 @@ export const LABEL_SIDE_RESERVE = 48;
 
 /**
  * Camera padding that keeps framed stops and their labels clear of the
- * overlays: the 372px play panel on desktop, the mode filters, zoom control
+ * overlays: the 400px play panel on desktop, the mode filters, zoom control
  * and credits on narrow screens. Labels sit above their stop by default, so
  * the top grows by the label height and each side by up to
  * LABEL_SIDE_RESERVE (F07).
@@ -84,7 +84,7 @@ export function cameraPadding(
 ): Padding {
   const base =
     viewportWidth > 900
-      ? { left: 470, right: 96, top: 88, bottom: 72 }
+      ? { left: 500, right: 96, top: 88, bottom: 72 }
       : { left: 16, right: 48, top: filtersBottom + 12, bottom: 32 };
   const labelTop = labels.height > 0 ? labels.height + LABEL_GAP : 0;
   const side = Math.min(labels.halfWidth, LABEL_SIDE_RESERVE);

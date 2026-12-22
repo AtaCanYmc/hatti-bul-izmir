@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ModeTag } from "../components/ModeTag.js";
+import { TicketPunches } from "../components/TicketPunches.js";
+import type { TransitMode } from "../domain.js";
 import type { RouteView } from "../game/selectors.js";
 import type { Attempt } from "../game/types.js";
 import { lineLabel, stopName, type World } from "../game/world.js";
@@ -50,21 +52,48 @@ export function PlanningScreen({
     return () => window.clearTimeout(timer);
   }, [invalidPulse]);
 
+  // Lines that leave from here, in board order, as on the station's name sign.
+  const linesHere = [
+    ...new Set(
+      moveOptions.flatMap((o) => (o.edges[0]!.kind === "route" ? [o.edges[0]!.mode as TransitMode] : [])),
+    ),
+  ];
+
   return (
     <div className="panel-body planning-body">
-      <div className="task-block compact">
-        <div className="task-inline">
-          <strong>{startName}</strong> → <strong>{destName}</strong>
-        </div>
-        <div className="metrics-strip">
-          <span>{edgeCount === 0 ? "0 dk" : formatMinutes(route.cost)}</span>
-          <span className={route.transfersBroken ? "status-fail" : ""}>
-            Aktarma: {route.transfers}
-            {maxTransfers !== undefined ? ` / ${maxTransfers}` : ""}
+      <section className="station-sign" aria-label="Bulunduğun durak">
+        <p className="sign-where">{stopName(world, route.currentStopId)}</p>
+        {linesHere.length > 0 && (
+          <p className="sign-lines">
+            {linesHere.map((mode) => (
+              <ModeTag key={mode} mode={mode} />
+            ))}
+            <span className="sr-only">Buradan: {linesHere.map(modeLabel).join(", ")}</span>
+          </p>
+        )}
+        <p className="sign-goal">
+          <span className="goal-mark" aria-hidden="true" />
+          <span>Hedef</span>
+          <strong>{destName}</strong>
+        </p>
+      </section>
+
+      <div className="ticket ticket-live">
+        <p className="task-inline">
+          <strong>{startName}</strong>
+          <span aria-hidden="true"> → </span>
+          <span className="sr-only"> hedef </span>
+          <strong>{destName}</strong>
+        </p>
+        <div className="ticket-meta">
+          <span className="ticket-time">
+            <span className="sr-only">Süre: </span>
+            {edgeCount === 0 ? "0 dk" : formatMinutes(route.cost)}
           </span>
+          <TicketPunches used={route.transfers} max={maxTransfers} />
         </div>
-        {closedLabels.length > 0 && <p className="muted-note">Kapalı: {closedLabels.join(", ")}</p>}
-        {route.transfersBroken && <p className="rule-error">Aktarma sınırı aşıldı. Son adımı geri alın.</p>}
+        {closedLabels.length > 0 && <p className="ticket-note">Kapalı: {closedLabels.join(", ")}</p>}
+        {route.transfersBroken && <p className="rule-error">Aktarma sınırı aşıldı. Son adımı geri al.</p>}
       </div>
 
       {!tutorialDismissed && edgeCount < 2 && (
@@ -73,43 +102,14 @@ export function PlanningScreen({
             {edgeCount > 0
               ? "Seçimsiz duraklar tek hamlede geçilir. Yanlış yola girersen Geri al."
               : touch
-                ? "Bir seçenek seç: listeden ya da haritadaki sarı durağa dokunarak."
-                : "Bir seçenek seç: listeden, haritadaki sarı duraktan ya da 1–9 tuşlarıyla."}
+                ? "Bir seçenek seç: listeden ya da haritadaki mavi durağa dokunarak."
+                : "Bir seçenek seç: listeden, haritadaki mavi duraktan ya da 1–9 tuşlarıyla."}
           </span>
           <button type="button" className="btn-tiny" onClick={actions.dismissTutorial}>
             Kapat
           </button>
         </div>
       )}
-
-      {/* Straightened yellow player route */}
-      <section className="route-track-section" aria-label="Rotan">
-        <h3 className="section-label">Rotan ({moves.length} adım)</h3>
-        <ol className="route-track">
-          <li className="route-node is-start">
-            <span className="track-dot" />
-            <span>{startName}</span>
-          </li>
-          {moves.map((move, idx) => {
-            const first = world.edgeById.get(move[0]!)!;
-            const end = world.edgeById.get(move[move.length - 1]!)!;
-            const isCurrent = idx === moves.length - 1;
-            return (
-              <li
-                key={`${move[0]}-${idx}`}
-                className={`route-node ${first.kind === "transfer" ? "is-transfer" : ""} ${isCurrent ? "is-current" : ""}`}
-              >
-                <span className="track-dot" />
-                <span>
-                  {stopName(world, end.to)}
-                  {move.length > 1 ? <small className="ride-count"> · {move.length} durak</small> : null}{" "}
-                  {isCurrent ? <em>(buradasın)</em> : null}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
 
       <section className="next-stops-section" aria-label="Sıradaki durak">
         <h3 className="section-label" tabIndex={-1} data-view-focus>
@@ -136,42 +136,69 @@ export function PlanningScreen({
                     onBlur={() => onHoverStop(null)}
                     onClick={() => actions.pick(option)}
                   >
-                    <span className="key-badge">{idx < 9 ? idx + 1 : "·"}</span>
                     <ModeTag mode={edge.kind === "route" ? edge.mode : undefined} isTransfer={edge.kind === "transfer"} />
-                    {/* The mode letter is decorative; screen readers get the mode and line in words. */}
+                    {/* The bullet is decorative; screen readers get the mode and line in words first. */}
                     <span className="sr-only">
                       {edge.kind === "route"
                         ? `${modeLabel(edge.mode)}, ${lineLabel(world, edge.routeId)}: `
                         : "Yürüyerek aktarma: "}
                     </span>
                     <span className="next-name">
-                      {stopName(world, rideEnd.to)}
+                      <strong>{stopName(world, rideEnd.to)}</strong>
                       {option.closed ? (
-                        <span className="transfer-note">kapalı</span>
+                        <span className="transfer-note is-closed-note">kapalı</span>
                       ) : (
                         ((edge.kind === "transfer" && lastRouteId !== null) || willTransfer) && (
                           <span className="transfer-note">aktarma</span>
                         )
                       )}
-                      {edge.kind === "transfer" && (
-                        <small className="ride-count">
-                          {" "}
-                          · {modeLabel(world.graph.nodes.get(edge.to)?.stop.mode)}
-                        </small>
-                      )}
-                      {edge.kind === "route" &&
-                        moveOptions.some((o, j) => j !== idx && o.edges[0]!.to === edge.to) && (
-                          <small className="ride-count"> · {lineLabel(world, edge.routeId)}</small>
-                        )}
-                      {option.edges.length > 1 && <small className="ride-count"> · {option.edges.length} durak</small>}
+                      <small className="ride-count">
+                        {edge.kind === "transfer"
+                          ? `Yürüyerek, ${modeLabel(world.graph.nodes.get(edge.to)?.stop.mode).toLocaleLowerCase("tr")} durağına`
+                          : `${modeLabel(edge.mode)} ${lineLabel(world, edge.routeId).replace("Hat ", "")}, ${option.edges.length} durak`}
+                      </small>
                     </span>
                     <span className="next-cost">{edge.kind === "transfer" ? "yürü" : formatMinutes(rideCost)}</span>
+                    {!touch && idx < 9 && (
+                      <kbd className="key-badge" aria-hidden="true">
+                        {idx + 1}
+                      </kbd>
+                    )}
                   </button>
                 </li>
               );
             })}
           </ul>
         )}
+      </section>
+
+      {/* The itinerary so far, as the line strip above a train door. */}
+      <section className="route-track-section" aria-label="Rotan">
+        <h3 className="section-label">Rotan ({moves.length} adım)</h3>
+        <ol className="route-track">
+          <li className="route-node is-start">
+            <span className="track-dot" />
+            <span>{startName}</span>
+          </li>
+          {moves.map((move, idx) => {
+            const first = world.edgeById.get(move[0]!)!;
+            const end = world.edgeById.get(move[move.length - 1]!)!;
+            const isCurrent = idx === moves.length - 1;
+            return (
+              <li
+                key={`${move[0]}-${idx}`}
+                className={`route-node ${first.kind === "transfer" ? "is-transfer" : ""} ${isCurrent ? "is-current" : ""}`}
+              >
+                <span className="track-dot" />
+                <span>
+                  {stopName(world, end.to)}
+                  {move.length > 1 ? <small className="ride-count">, {move.length} durak</small> : null}{" "}
+                  {isCurrent ? <em className="sr-only">(buradasın)</em> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
       <div className="panel-footer-actions">
@@ -183,19 +210,19 @@ export function PlanningScreen({
           <button type="button" className="btn-outline" onClick={actions.reset} disabled={edgeCount === 0}>
             {confirmReset ? "Emin misin?" : "Sıfırla"}
           </button>
+          <button
+            type="button"
+            className="btn-outline"
+            disabled={hintsUsed >= 3 || atDestination}
+            onClick={actions.hint}
+          >
+            İpucu ({hintsUsed}/3)
+          </button>
         </div>
-        <button
-          type="button"
-          className="btn-outline"
-          disabled={hintsUsed >= 3 || atDestination}
-          onClick={actions.hint}
-        >
-          İpucu ({hintsUsed}/3)
-        </button>
         <button
           ref={finishRef}
           type="button"
-          className={`btn-ink chamfer ${!atDestination ? "is-disabled-look" : ""} ${invalidPulse ? "is-shake" : ""}`}
+          className={`btn-ink ${!atDestination ? "is-disabled-look" : ""} ${invalidPulse ? "is-shake" : ""}`}
           aria-disabled={!atDestination}
           onClick={() => {
             if (!actions.finish()) setInvalidPulse(true);
@@ -203,7 +230,7 @@ export function PlanningScreen({
         >
           Rotayı bitir
         </button>
-        {!atDestination && <p className="submit-hint">Bitirmek için {destName} durağına ulaşın.</p>}
+        {!atDestination && <p className="submit-hint">Bitirmek için {destName} durağına ulaş.</p>}
       </div>
     </div>
   );

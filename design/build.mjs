@@ -14,6 +14,13 @@ for (const [a, b, min] of [
   ["mode-metro", "land", 3], ["mode-izban", "land", 3], ["mode-tram", "land", 3], ["mode-bus", "land", 3],
   ["mode-ferry", "sea", 3], ["mode-ferry", "sea-shallow", 3], ["player", "sea", 3], ["player", "gulf", 3], ["player", "ink", 3],
   ["status-ok", "lime", 4.5], ["status-fail", "lime", 4.5],
+  // Peron game UI (D-022)
+  ["type-ink", "paper", 7], ["type-ink", "paper-warm", 7], ["type-soft", "paper", 4.5], ["type-soft", "paper-warm", 4.5],
+  ["paper", "sign", 7], ["sign-text", "sign", 4.5], ["paper", "olive", 4.5], ["paper", "terra", 4.5], ["type-ink", "player", 7],
+  ["type-ink", "map-land", 7], ["map-district", "map-land", 3], ["sign", "map-land", 3], ["terra", "map-land", 3], ["olive", "paper", 4.5],
+  ["line-metro", "map-land", 3], ["line-izban", "map-land", 3], ["line-tram", "map-land", 3], ["line-bus", "map-land", 3],
+  ["line-ferry", "map-sea", 3], ["line-metro", "paper", 4.5], ["line-izban", "paper", 4.5], ["line-tram", "paper", 4.5], ["line-ferry", "paper", 4.5],
+  ["player", "type-ink", 3],
 ]) {
   const c = L.contrast(t[a], t[b]);
   if (c < min) throw new Error(`Contrast ${a} on ${b} is ${c.toFixed(2)}, needs ${min}`);

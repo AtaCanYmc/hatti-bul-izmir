@@ -6,6 +6,10 @@ import { stopName, type World } from "../game/world.js";
 import type { GameActions } from "../hooks/useGameActions.js";
 import { describeRuleErrorTr, formatBreakdownTr, formatMinutes } from "../ui/copy.js";
 
+function transferWords(count: number): string {
+  return count === 0 ? "aktarmasız" : `${count} aktarma`;
+}
+
 /** Guard window that swallows the extra clicks of a multi-tap on "Rotayı bitir". */
 const RESULTS_LOCK_MS = 350;
 
@@ -33,42 +37,54 @@ export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: 
   const ruleErrors = score.validation.errors.map((e) => describeRuleErrorTr(e, (id) => stopName(world, id))).join(" ");
 
   return (
-    <div className="panel-body">
-      <div className="result-header">
+    <div className="panel-body results-body">
+      <section
+        className={`station-sign arrival-sign ${score.valid ? "" : "is-invalid"}`}
+        aria-label={score.valid ? "Varış" : "Geçersiz rota"}
+      >
         <h2 className="sr-only" tabIndex={-1} data-view-focus>
           Sonuç
         </h2>
-        {/* One image to assistive tech: the diamonds plus the verdict, named by the verdict. */}
-        <div className="mastery-stamps" role="img" aria-label={verdict}>
-          {[1, 2, 3].map((tier) => (
-            <span
-              key={tier}
-              aria-hidden="true"
-              className={`mastery-pip ${mastery >= tier ? "is-earned" : ""}`}
-              style={{ animationDelay: `${(tier - 1) * 110}ms` }}
-            >
-              ◆
+        <p className="sign-caption">{score.valid ? "Vardın" : "Rota geçersiz"}</p>
+        <p className="sign-where">{stopName(world, challenge.destinationStopId)}</p>
+      </section>
+
+      <div className="ticket result-ticket">
+        <div className="score-line">
+          <div className="score-big">
+            {score.totalScore}
+            <span>puan</span>
+          </div>
+          {/* The punched ticket gets its stamp. One image to assistive tech, named by the verdict. */}
+          <div
+            className={`mastery-stamps stamp-tier-${score.valid ? mastery : 0}`}
+            role="img"
+            aria-label={verdict}
+          >
+            <span className="stamp-pips" aria-hidden="true">
+              {[1, 2, 3].map((tier) => (
+                <span key={tier} className={`mastery-pip ${mastery >= tier ? "is-earned" : ""}`} />
+              ))}
             </span>
-          ))}
-          <span className="kicker">{verdict}</span>
+            <span className="stamp-word" aria-hidden="true">
+              {verdict.replace(/\s*\(\d\/3\)/, "")}
+            </span>
+          </div>
         </div>
-        <div className="score-big">{score.totalScore}</div>
         <div className="compare-strip">
           <div>
             <span className="kicker">Rotan</span>
-            <strong>
-              {formatMinutes(score.validation.totalCost)} · {score.validation.transferCount} aktarma
-            </strong>
+            <strong>{formatMinutes(score.validation.totalCost)}</strong>
+            <span>{transferWords(score.validation.transferCount)}</span>
           </div>
           <div>
             <span className="kicker">En iyi rota</span>
-            <strong>
-              {formatMinutes(challenge.baseline.totalCost)} · {challenge.baseline.transferCount} aktarma
-            </strong>
+            <strong>{formatMinutes(challenge.baseline.totalCost)}</strong>
+            <span>{transferWords(challenge.baseline.transferCount)}</span>
           </div>
         </div>
         {masteryReason && <p className="mastery-reason">{masteryReason}</p>}
-        <p className="muted-note">{tradeoffNote}</p>
+        {tradeoffNote && <p className="ticket-note">{tradeoffNote}</p>}
       </div>
 
       <ul className="breakdown">
@@ -80,7 +96,7 @@ export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: 
                 <strong>{tr.label}</strong>
                 <div className="muted-note">{tr.explanation}</div>
               </div>
-              <span className={`pts ${item.points < 0 ? "status-fail" : "status-ok"}`}>
+              <span className={`pts ${item.points < 0 ? "status-fail" : ""}`}>
                 {item.points >= 0 ? `+${item.points}` : item.points}
               </span>
             </li>
@@ -103,7 +119,7 @@ export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: 
           <p className="muted-note">Kopyalanamadı. Önizlemedeki metni seçip kendin kopyala.</p>
         )}
         {nextLevel && (
-          <button type="button" className="btn-ink chamfer" onClick={() => actions.startLevel(nextLevel)}>
+          <button type="button" className="btn-ink" onClick={() => actions.startLevel(nextLevel)}>
             Sonraki Bölüm: {nextLevel.title}
           </button>
         )}
@@ -111,12 +127,12 @@ export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: 
           Rotayı Tekrar İzle
         </button>
         {task.kind === "intro" && (
-          <button type="button" className="btn-ink chamfer" onClick={actions.startDaily}>
+          <button type="button" className="btn-ink" onClick={actions.startDaily}>
             Günün Görevine Geç
           </button>
         )}
         {task.kind === "generated" && (
-          <button type="button" className="btn-ink chamfer" onClick={actions.nextTask}>
+          <button type="button" className="btn-ink" onClick={actions.nextTask}>
             Yeni Görev
           </button>
         )}

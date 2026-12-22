@@ -1,8 +1,89 @@
 # Visual Design System
 
-Colours, type, map drawing and components for the Körfez direction. The reasons behind it are in [BRAND_IDENTITY.md](BRAND_IDENTITY.md).
+Colours, type, map drawing and components. The game UI uses the **Peron** direction (D-022). The Körfez palette (D-014) remains for brand assets only: the logo, capsule art and diagrams in `design/`. The reasons behind the brand are in [BRAND_IDENTITY.md](BRAND_IDENTITY.md); the three concepts Peron was chosen from are in [`design/concepts/`](../design/concepts/README.md).
 
 [`design/tokens.css`](../design/tokens.css) is the source of truth. This document explains the tokens; if a value differs, the CSS wins. Domain packages must not import it (see [UX_UI_DESIGN.md](UX_UI_DESIGN.md), section 3).
+
+## Game UI: Peron
+
+The map is the concourse wall; the interface is the signage hung on it. Each screen is built from objects a traveller in İzmir already reads: a station name sign, a departures board, a ticket, a line strip map above a train door, a rubber stamp.
+
+### Principles
+
+1. **The map is the game surface.** The panel is one column on its left edge (400 px on desktop, below the map on phones). Nothing floats over the network except labels and the line filters.
+2. **Yellow is the player.** The route, where you are and where you started. Choices are sign blue, the destination terracotta. Yellow is never text and never a button.
+3. **One sign per screen.** Planning shows where you are (blue), Results where you arrived (olive, terracotta if the route is invalid), Home the game's name. The sign is the loudest thing on the screen; everything around it is paper and ink.
+4. **Objects carry information.** The ticket's punch holes are the transfer allowance; the stamp is the mastery tier; the campaign's stations are levels in unlock order. No decorative numbering, badges or cards.
+5. **A line is told by bullet and pattern, then colour.** Every mode keeps its letter and line pattern, so a greyscale screenshot still reads.
+
+### Colour
+
+| Token | Value | Use |
+|---|---|---|
+| `--paper` | `#fbfaf5` | Boards, tickets, map labels, stop fill |
+| `--paper-warm` | `#f3efe3` | The concourse: panel background behind boards |
+| `--rule` | `#d5d1c4` | Row rules on paper |
+| `--type-ink` | `#17202b` | Text, casings, the platform strip |
+| `--type-soft` | `#546070` | Secondary text |
+| `--sign` | `#164a6e` | Aegean sign blue: current stop sign, options on the map and board, primary action |
+| `--sign-text` | `#cfe1ea` | Secondary text on sign blue |
+| `--olive` | `#5f6b2c` | Arrival sign, mastery stamp, finished campaign levels |
+| `--terra` | `#b6492c` | Destination, closed stops, refusals, invalid routes |
+| `--player` | `#ffc629` | The player only |
+| `--map-land` | `#ebe7dc` | Printed land |
+| `--map-sea` | `#c9dee4` | Printed Aegean |
+| `--map-coast` | `#9cb9c2` | Coast line |
+| `--map-district` | `#7f7a6b` | District names |
+| `--map-bus` | `#a89a83` | Bus network, drawn as city fabric |
+
+| Mode | Bullet | Colour | On the map |
+|---|---|---|---|
+| Metro | M, square | `--line-metro #23408e` | 8 px solid, paper casing |
+| İZBAN | İ, square | `--line-izban #b8202f` | 8 px with a paper centre line |
+| Tramvay | T, square | `--line-tram #0b6f69` | 5 px solid |
+| Otobüs | O, round | `--line-bus #5a4632` | 2.2 px in `--map-bus` |
+| Vapur | V, square | `--line-ferry #2a7790` | 3 px dashed, on water only |
+
+Measured contrast (`design/build.mjs` fails the build if a pair drops below 4.5 for text or 3 for lines and marks):
+
+| Pair | Ratio | Pair | Ratio |
+|---|---:|---|---:|
+| ink on paper | 15.7 | metro on land | 7.7 |
+| soft on paper | 6.1 | İZBAN on land | 5.2 |
+| soft on concourse | 5.6 | tram on land | 4.9 |
+| paper on sign | 9.0 | bus bullet on land | 7.2 |
+| sign text on sign | 7.0 | ferry on sea | 3.6 |
+| paper on olive | 5.5 | sign on land | 7.6 |
+| paper on terra | 5.1 | terra on land | 4.3 |
+| ink on yellow | 10.5 | **yellow on land** | **1.3** |
+
+Yellow on land has almost no contrast, so the route always has its ink casing and the current stop an ink ring.
+
+### Type
+
+- **Overpass** (700–900) for signs, stop names, times and scores: the type you look for on a platform. Loaded with Atkinson through the existing Google Fonts link; no npm dependency.
+- **Atkinson Hyperlegible Next** (400–800) for sentences, notes and controls.
+- Sentence case everywhere. No all-caps labels; district names on the map are the one tracked exception, as on a printed atlas.
+
+### Components
+
+| Component | Where | What it encodes |
+|---|---|---|
+| Station sign | Planning, Results, Home | Where you are (blue), where you arrived (olive), the game's name; lines that leave from here as bullets; the destination with a terracotta square |
+| Ticket | Briefing, Planning, Results | The task: start and destination, target time, difficulty, closed stops. Punch holes are the transfer allowance: printed ring = unused, ink = used, terracotta = over the limit. The torn stub carries the mastery rule |
+| Departures board | Planning, Home | One row per way out: bullet, destination, line and stop count, minutes, key. Hover and focus mark the row with sign blue, matching the blue stop on the map |
+| Itinerary strip | Planning | The route so far as a yellow strip with stations; transfers dashed |
+| Mastery stamp | Results | Olive ring with three pips and the tier word, struck once at an angle; terracotta when invalid |
+| Line strip map | Campaign | A chapter is one line; each level a station: filled olive = done, ink ring = open, grey = locked |
+| Stamp page | Journal | Achievements as stamps: inked olive when earned, a dashed blank when not |
+
+### Motion
+
+One entrance per view (the panel slides in from the map edge), the stamp landing on arrival, a shake on a refused move. All three stop under `prefers-reduced-motion`.
+
+## Brand assets: Körfez (D-014)
+
+The sections below describe the Körfez palette used by the logo, capsule art and diagrams. The game UI no longer uses it.
 
 ## 1. Principles
 

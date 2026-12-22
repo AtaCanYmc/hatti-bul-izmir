@@ -46,7 +46,7 @@ export function AboutDialog({ world, onClose }: { world: World; onClose: () => v
         Sürüm {__APP_VERSION__} · Veri paketi: {world.graph.datasetVersion} · Süreler tahmini oyun maliyetidir; canlı
         sefer veya navigasyon verisi değildir. Harita oluşturucu: MapLibre GL JS (BSD-3-Clause).
       </p>
-      <button type="button" className="btn-ink chamfer" onClick={onClose}>
+      <button type="button" className="btn-ink" onClick={onClose}>
         Kapat
       </button>
     </Dialog>

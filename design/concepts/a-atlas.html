@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Konsept A: Kent Atlası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..700&family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet" />
+<style>
+  /* Concept A: a plate from a printed city atlas. Paper, lithographic sea, grid references in the margin. */
+  :root {
+    --paper: #ebe4d3;
+    --paper-deep: #ddd3bb;
+    --ink: #1f2b33;
+    --ink-soft: #55606a;
+    --litho: #8fb1c1;
+    --aegean: #2f6684;
+    --olive: #6c7536;
+    --terra: #b04a32;
+    --route: #f2b705;
+    --metro: #23408e; --rail: #b8202f; --tram: #0b6f69; --bus: #5a4632; --ferry: #2f6684;
+    --serif-free: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 400 16px/1.45 var(--serif-free); }
+  .plate { display: grid; grid-template-columns: 1fr 380px; height: 100vh; }
+  .sheet { position: relative; padding: 26px 0 26px 26px; }
+  .frame { position: relative; height: 100%; border: 1.5px solid var(--ink); }
+  .frame svg { display: block; }
+  .ref { position: absolute; font: 600 11px/1 Archivo, sans-serif; font-stretch: 80%; color: var(--ink-soft); letter-spacing: .04em; }
+  .ref.top { top: -18px; transform: translateX(-50%); }
+  .ref.side { left: -17px; transform: translateY(-50%); }
+  .tick { position: absolute; background: var(--ink); }
+  .district { font: 600 12px Archivo, sans-serif; font-stretch: 112%; letter-spacing: .32em; fill: #7d7563; }
+  .water { font: italic 500 22px Archivo, sans-serif; font-stretch: 90%; fill: #315468; letter-spacing: .06em; }
+  .pl { font: 650 14px Archivo, sans-serif; font-stretch: 85%; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+  .pl.big { font-size: 17px; font-weight: 750; }
+  .pl.opt { fill: var(--ink); }
+  .pl.ref-tag { font-size: 11px; fill: var(--ink-soft); font-weight: 500; }
+
+  .leaf { border-left: 1.5px solid var(--ink); margin: 26px 26px 26px 0; padding: 0 0 0 28px; display: flex; flex-direction: column; gap: 22px; overflow: hidden; }
+  .runner { display: flex; justify-content: space-between; font: 500 12px Archivo, sans-serif; font-stretch: 85%; color: var(--ink-soft); padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+  h1, h2 { font-family: Archivo, sans-serif; font-weight: 800; letter-spacing: -.01em; }
+  .trip { font-size: 34px; line-height: 1.02; font-stretch: 78%; }
+  .trip small { display: block; font: 400 15px/1.4 var(--serif-free); color: var(--ink-soft); margin-top: 10px; letter-spacing: 0; }
+  .rules { font-size: 15px; color: var(--ink); }
+  .rules b { font-weight: 600; }
+  .ways { display: grid; gap: 0; border-top: 1px solid var(--ink); }
+  .way { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #b9ae95; background: none; border-left: 0; border-right: 0; border-top: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 56px; }
+  .way:hover, .way:focus-visible { background: var(--paper-deep); outline: none; box-shadow: inset 3px 0 0 var(--ink); }
+  .swatch { width: 28px; height: 6px; border-radius: 3px; }
+  .swatch.walk { height: 0; border-top: 3px dotted var(--ink); background: none; border-radius: 0; }
+  .way strong { font: 700 17px Archivo, sans-serif; font-stretch: 88%; display: block; }
+  .way span { font-size: 14px; color: var(--ink-soft); }
+  .way em { font: 600 14px Archivo, sans-serif; font-style: normal; font-stretch: 85%; color: var(--ink-soft); text-align: right; }
+  .log { font-size: 15px; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; }
+  .log dt { font: 600 13px Archivo, sans-serif; font-stretch: 85%; color: var(--ink-soft); }
+  .log dd { margin: 0; }
+  .act { display: flex; gap: 10px; margin-top: auto; }
+  .btn { font: 700 15px Archivo, sans-serif; font-stretch: 92%; padding: 12px 18px; min-height: 46px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .note { font-size: 14px; color: var(--ink-soft); }
+
+  /* home cartouche */
+  .cartouche { position: absolute; left: 54px; bottom: 54px; width: 430px; background: var(--paper); border: 1.5px solid var(--ink); padding: 26px 28px 22px; }
+  .cartouche h1 { font-size: 58px; line-height: .9; font-stretch: 125%; font-weight: 800; letter-spacing: -.03em; }
+  .cartouche p.sub { font: italic 500 17px Archivo, sans-serif; font-stretch: 90%; color: var(--ink-soft); margin: 8px 0 18px; }
+  .menu { display: grid; border-top: 1px solid var(--ink); }
+  .menu a { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 11px 0; border-bottom: 1px solid #b9ae95; color: var(--ink); text-decoration: none; }
+  .menu a strong { font: 750 19px Archivo, sans-serif; font-stretch: 90%; }
+  .menu a span { font-size: 13px; color: var(--ink-soft); }
+  .menu a.today strong::after { content: ""; display: inline-block; width: 18px; height: 4px; background: var(--route); margin-left: 10px; vertical-align: middle; }
+  .colophon { font-size: 13px; color: var(--ink-soft); margin-top: 12px; }
+  .colophon a { color: inherit; }
+
+  .score { display: flex; align-items: baseline; gap: 14px; }
+  .score b { font: 800 64px/1 Archivo, sans-serif; font-stretch: 70%; }
+  .score span { font-size: 15px; color: var(--ink-soft); }
+  .seal { display: inline-flex; gap: 6px; }
+  .seal i { width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 50%; }
+  .seal i.on { background: var(--ink); }
+  .rows { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 15px; border-top: 1px solid var(--ink); padding-top: 10px; }
+  .rows span:nth-child(even) { font: 700 15px Archivo, sans-serif; text-align: right; }
+
+  @media (max-width: 760px) {
+    .plate { grid-template-columns: 1fr; grid-template-rows: 54vh 1fr; height: auto; min-height: 100vh; }
+    .sheet { padding: 18px 18px 0 22px; height: 54vh; }
+    .leaf { border-left: 0; border-top: 1.5px solid var(--ink); margin: 14px 18px 18px; padding: 14px 0 0; gap: 16px; }
+    .trip { font-size: 28px; }
+    .cartouche { position: static; width: auto; border: 0; padding: 0; }
+    .cartouche h1 { font-size: 44px; }
+    .home .plate { grid-template-rows: 46vh auto; }
+    .home .sheet { height: 46vh; }
+    .score b { font-size: 52px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script>
+  const C = window.CONCEPT, T = C.task;
+  const screen = new URLSearchParams(location.search).get("s") || "plan";
+  const mobile = innerWidth <= 760;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const modes = { bus: { c: "#a59a80", w: 1.2 }, ferry: { c: css("--aegean"), w: 2 }, rail: { c: css("--rail"), w: 3.4 }, tram: { c: css("--tram"), w: 3.2 }, metro: { c: css("--metro"), w: 4 } };
+  const pal = { sea: css("--litho"), land: css("--paper"), shore: "#c9d8dd", shoreW: 14, coast: "#33505f", coastW: 1.2 };
+  // Lithographic water lines: horizontal hairlines across the sea, under the land.
+  const seaTexture = (w, h) => { let s = ""; for (let y = 6; y < h; y += 7) s += `<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="#a9c3cf" stroke-width=".8"/>`; return s; };
+  const COLS = "ABCDEFGH", ROWS = 6;
+  const gridRef = (x, y, w, h) => COLS[Math.min(7, Math.floor((x / w) * 8))] + (Math.min(ROWS - 1, Math.floor((y / h) * ROWS)) + 1);
+  const modeName = { metro: "Metro", rail: "İZBAN", tram: "Tramvay", bus: "Otobüs", ferry: "Vapur" };
+
+  function frame(svgOpts) {
+    const sheet = document.querySelector(".frame");
+    const r = sheet.getBoundingClientRect();
+    const w = Math.round(r.width), h = Math.round(r.height);
+    sheet.insertAdjacentHTML("afterbegin", C.render({ ...svgOpts, w, h, pal, modes, seaTexture, districtStyle: "district", waterLabel: { lat: 38.447, lon: 27.075, text: "İzmir Körfezi", cls: "water" } }));
+    let refs = "";
+    for (let i = 0; i < 8; i++) refs += `<span class="ref top" style="left:${((i + .5) / 8) * 100}%">${COLS[i]}</span>`;
+    for (let j = 0; j < ROWS; j++) refs += `<span class="ref side" style="top:${((j + .5) / ROWS) * 100}%">${j + 1}</span>`;
+    sheet.insertAdjacentHTML("beforeend", refs);
+    return { w, h };
+  }
+
+  const marker = {
+    start: (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="${css("--paper")}" stroke="${css("--ink")}" stroke-width="2.5"/>`,
+    dest: (x, y) => `<g><circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${css("--terra")}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="3.5" fill="${css("--terra")}"/></g>`,
+    here: (x, y) => `<g><circle cx="${x}" cy="${y}" r="9" fill="${css("--route")}" stroke="${css("--ink")}" stroke-width="2.5"/></g>`,
+    opt: (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="${css("--paper")}" stroke="${css("--ink")}" stroke-width="2"/>`,
+  };
+
+  const app = document.getElementById("app");
+  if (screen === "home") {
+    document.body.classList.add("home");
+    app.innerHTML = `<main class="plate"><section class="sheet"><div class="frame"></div></section>
+      <aside class="leaf">
+        <div class="runner"><span>Levha 1</span><span>Körfez ve çevresi</span></div>
+        <div class="cartouche" ${mobile ? "" : 'style="position:static;width:auto;border:0;padding:0"'}>
+          <h1>Hattı<br/>Bul</h1>
+          <p class="sub">İzmir’in raylı, deniz ve otobüs hatlarıyla bir rota bulmacası</p>
+          <nav class="menu" aria-label="Oyun modları">
+            <a class="today" href="#"><strong>Günün görevi</strong><span>22 Aralık</span></a>
+            <a href="#"><strong>Seferberlik</strong><span>12 / 30 durak</span></a>
+            <a href="#"><strong>Serbest yolculuk</strong><span>Sınırsız</span></a>
+            <a href="#"><strong>Kesinti</strong><span>Kapalı duraklarla</span></a>
+          </nav>
+          <p class="colophon"><a href="#">Yolculuk günlüğü</a>, <a href="#">Hakkında ve veri</a></p>
+        </div>
+      </aside></main>`;
+    frame({ view: [38.36, 27.0, 38.5, 27.26], stopDots: { r: 2.2, fill: css("--paper"), stroke: css("--ink"), sw: 1.2 }, pad: 0.006 });
+  } else if (screen === "plan") {
+    app.innerHTML = `<main class="plate"><section class="sheet"><div class="frame"></div></section>
+      <aside class="leaf">
+        <div class="runner"><span>Serbest yolculuk, görev 1</span><span>14:40</span></div>
+        <h2 class="trip">Poligon’dan Kavaflar’a<small>En fazla bir aktarma. Hedef <span data-ref="dest"></span> karesinde.</small></h2>
+        <dl class="log"><dt data-ref="start"></dt><dd>Poligon, metro ile beş durak</dd><dd>11 dk</dd><dt data-ref="here"></dt><dd><b>Konak</b>, şimdi buradasın</dd><dd></dd></dl>
+        <div>
+          <p class="rules">Konak’tan <b>dört yol</b> var:</p>
+          <div class="ways" id="ways"></div>
+        </div>
+        <p class="note">${mobile ? "Haritadaki durağa da dokunabilirsin." : "Haritadaki durağa tıklayabilir ya da 1–4 tuşlarını kullanabilirsin."}</p>
+        <div class="act"><button class="btn">Geri al</button><button class="btn">İpucu</button></div>
+      </aside></main>`;
+    const sz = frame({});
+    // re-render with route focus
+    document.querySelector(".frame svg").remove();
+    const sheet = document.querySelector(".frame");
+    const labels = [
+      { id: T.dest, text: "Kavaflar", cls: "pl big", dx: 14, dy: -10 },
+      { id: T.start, text: "Poligon", cls: "pl", dx: 4, dy: 24 },
+      { id: T.ride[T.ride.length - 1], text: "Konak", cls: "pl big", dx: -14, dy: -12, anchor: "end" },
+      ...C.mid.filter((m) => m.mode !== "bus" && m.mode !== "tram" && m.mode !== "ferry").map((m) => ({ id: m.to, text: m.name, cls: "pl opt", dx: 12, dy: 5 })),
+    ];
+    sheet.insertAdjacentHTML("afterbegin", C.render({ w: sz.w, h: sz.h, pal, modes, seaTexture, ferryDash: "6 5", districtStyle: "district", focus: C.focusIds, pad: mobile ? 0.004 : 0.006,
+      inset: { l: 30, r: 30, t: 30, b: 30 }, route: T.ride, routeColor: css("--route"), routeW: 9, routeCasing: css("--ink"),
+      stopDots: { r: 2.6, fill: css("--paper"), stroke: css("--ink"), sw: 1.3 }, busDots: true,
+      markers: [{ id: T.start, svg: marker.start }, ...C.mid.map((m) => ({ id: m.to, svg: marker.opt })), { id: T.dest, svg: marker.dest }, { id: T.ride[T.ride.length - 1], svg: marker.here }],
+      labels, waterLabel: { lat: 38.428, lon: 27.112, text: "Körfez", cls: "water" } }));
+    document.getElementById("ways").innerHTML = C.mid.map((m, i) => `<button class="way" type="button">
+        <i class="swatch ${m.walk ? "walk" : ""}" style="background:${m.walk ? "none" : css("--" + m.mode)}"></i>
+        <div><strong>${m.walk ? m.name + " " + modeName[m.mode].toLowerCase() + " durağı" : m.name + " yönü"}</strong>
+        <span>${m.walk ? "Yürüyerek aktarma" : modeName[m.mode] + ", " + m.stops + " durak"}</span></div>
+        <em>${m.walk ? "1 dk" : C.fmtMin(m.sec)}</em></button>`).join("");
+  } else {
+    const b = C.best;
+    app.innerHTML = `<main class="plate"><section class="sheet"><div class="frame"></div></section>
+      <aside class="leaf">
+        <div class="runner"><span>Serbest yolculuk, görev 1</span><span>Vardın</span></div>
+        <h2 class="trip">Kavaflar’a 16 dakikada vardın<small>Metroyla Konak’a, oradan otobüse. En iyi rota da bu.</small></h2>
+        <div class="score"><b>170</b><span>puan</span><span class="seal" aria-label="Ustalık 3 üzerinden 3"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+        <div class="rows"><span>Geçerli rota</span><span>100</span><span>Süre: en iyi rotayla aynı</span><span>30</span><span>Aktarma: bir, en iyi rotayla aynı</span><span>20</span><span>Planlama: geri almadan</span><span>20</span></div>
+        <dl class="log"><dt data-ref="start"></dt><dd>Poligon</dd><dd>0 dk</dd><dt data-ref="here"></dt><dd>Konak, otobüse geç</dd><dd>11 dk</dd><dt data-ref="dest"></dt><dd>Kavaflar</dd><dd>16 dk</dd></dl>
+        <div class="act"><button class="btn solid">Yeni görev</button><button class="btn">Rotayı izle</button></div>
+      </aside></main>`;
+    const sheet = document.querySelector(".frame");
+    const r = sheet.getBoundingClientRect();
+    sheet.insertAdjacentHTML("afterbegin", C.render({ w: Math.round(r.width), h: Math.round(r.height), pal, modes, seaTexture, focus: C.focusIds, pad: 0.005, inset: { l: 30, r: 30, t: 30, b: 30 },
+      route: b.stops, routeColor: css("--route"), routeW: 9, routeCasing: css("--ink"), stopDots: { r: 2.4, fill: css("--paper"), stroke: css("--ink"), sw: 1.2 }, busDots: true,
+      markers: [{ id: T.start, svg: marker.start }, { id: T.dest, svg: marker.dest }],
+      labels: [{ id: T.dest, text: "Kavaflar", cls: "pl big", dx: 14, dy: -10 }, { id: T.start, text: "Poligon", cls: "pl", dx: -12, dy: 20, anchor: "end" }, { id: T.ride[T.ride.length - 1], text: "Konak", cls: "pl", dx: -14, dy: -12, anchor: "end" }] }));
+    let refs = ""; for (let i = 0; i < 8; i++) refs += `<span class="ref top" style="left:${((i + .5) / 8) * 100}%">${COLS[i]}</span>`; for (let j = 0; j < ROWS; j++) refs += `<span class="ref side" style="top:${((j + .5) / ROWS) * 100}%">${j + 1}</span>`;
+    sheet.insertAdjacentHTML("beforeend", refs);
+  }
+  const fr = document.querySelector(".frame").getBoundingClientRect();
+  const ids = { start: T.start, dest: T.dest, here: T.ride[T.ride.length - 1] };
+  if (C.at) for (const el of document.querySelectorAll("[data-ref]")) { const [x, y] = C.at(ids[el.dataset.ref]); el.textContent = gridRef(x, y, fr.width, fr.height); }
+</script>
+</body>
+</html>

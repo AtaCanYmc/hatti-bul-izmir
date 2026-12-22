@@ -37,7 +37,7 @@ export const BASE_STYLE: StyleSpecification = {
     {
       id: "gulf-bg",
       type: "background",
-      paint: { "background-color": "#123b40" }, // --sea
+      paint: { "background-color": "#c9dee4" }, // --map-sea
     },
     {
       id: "gulf-shelf",
@@ -45,24 +45,24 @@ export const BASE_STYLE: StyleSpecification = {
       source: "izmir-land",
       layout: { "line-join": "round" },
       paint: {
-        "line-color": "#24545a", // --sea-shallow
-        "line-width": 16,
+        "line-color": "#9cb9c2", // --map-coast
+        "line-width": 5,
       },
     },
     {
       id: "land-fill",
       type: "fill",
       source: "izmir-land",
-      paint: { "fill-color": "#cdd6bb" },
+      paint: { "fill-color": "#ebe7dc" }, // --map-land
     },
     {
       id: "land-shore-rule",
       type: "line",
       source: "izmir-land",
       paint: {
-        "line-color": "#220c29",
-        "line-width": 1.5,
-        "line-opacity": 0.45,
+        "line-color": "#7f9ea8",
+        "line-width": 1,
+        "line-opacity": 0.8,
       },
     },
   ],
@@ -85,8 +85,8 @@ export function addGameLayers(map: maplibregl.Map): void {
     filter: ["!=", ["get", "mode"], "ferry"],
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
-      "line-color": "#cdd6bb",
-      "line-width": 12,
+      "line-color": "#fbfaf5", // --paper casing, as on a printed line map
+      "line-width": 10,
     },
   });
 
@@ -97,8 +97,8 @@ export function addGameLayers(map: maplibregl.Map): void {
     filter: ["==", ["get", "mode"], "ferry"],
     layout: { "line-cap": "butt", "line-join": "round" },
     paint: {
-      "line-color": "#a9e3dc",
-      "line-width": 4,
+      "line-color": "#2a7790", // --line-ferry
+      "line-width": 3,
       "line-dasharray": [3, 2],
     },
   });
@@ -110,9 +110,8 @@ export function addGameLayers(map: maplibregl.Map): void {
     filter: ["==", ["get", "mode"], "bus"],
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
-      "line-color": "#38281a",
-      "line-width": 3,
-      "line-opacity": 0.85,
+      "line-color": "#a89a83", // --map-bus: the bus network reads as city fabric
+      "line-width": 2.2,
     },
   });
 
@@ -123,7 +122,7 @@ export function addGameLayers(map: maplibregl.Map): void {
     filter: ["==", ["get", "mode"], "tram"],
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
-      "line-color": "#09716e",
+      "line-color": "#0b6f69", // --line-tram
       "line-width": 5,
     },
   });
@@ -135,7 +134,7 @@ export function addGameLayers(map: maplibregl.Map): void {
     filter: ["==", ["get", "mode"], "rail"],
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
-      "line-color": "#c1152c",
+      "line-color": "#b8202f", // --line-izban
       "line-width": 8,
     },
   });
@@ -147,7 +146,7 @@ export function addGameLayers(map: maplibregl.Map): void {
     filter: ["==", ["get", "mode"], "rail"],
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
-      "line-color": "#f2f6e9",
+      "line-color": "#fbfaf5",
       "line-width": 2,
     },
   });
@@ -159,7 +158,7 @@ export function addGameLayers(map: maplibregl.Map): void {
     filter: ["==", ["get", "mode"], "metro"],
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
-      "line-color": "#243c8f",
+      "line-color": "#23408e", // --line-metro
       "line-width": 8,
     },
   });
@@ -170,8 +169,8 @@ export function addGameLayers(map: maplibregl.Map): void {
     source: "network-edges",
     filter: ["==", ["get", "mode"], "transfer"],
     paint: {
-      "line-color": "#220c29",
-      "line-width": 3,
+      "line-color": "#17202b",
+      "line-width": 2.5,
       "line-dasharray": [2, 2],
     },
   });
@@ -182,13 +181,13 @@ export function addGameLayers(map: maplibregl.Map): void {
     data: EMPTY,
   });
 
-  // Limewash casing keeps the ink dash readable where ferry legs cross the sea (ink on sea is 1.5:1).
+  // Paper casing keeps the ink dash readable where it crosses lines and water.
   map.addLayer({
     id: "baseline-route-casing",
     type: "line",
     source: "baseline-route",
     paint: {
-      "line-color": "#f2f6e9",
+      "line-color": "#fbfaf5",
       "line-width": 7,
       "line-offset": 8,
     },
@@ -199,14 +198,14 @@ export function addGameLayers(map: maplibregl.Map): void {
     type: "line",
     source: "baseline-route",
     paint: {
-      "line-color": "#220c29",
+      "line-color": "#17202b",
       "line-width": 4,
       "line-dasharray": [1.5, 1.5],
       "line-offset": 8,
     },
   });
 
-  // Player's route: 12px yellow inside 20px ink casing
+  // Player's route: the only yellow on the map, 10px inside an 18px ink casing
   map.addSource("selected-route", {
     type: "geojson",
     data: EMPTY,
@@ -218,8 +217,8 @@ export function addGameLayers(map: maplibregl.Map): void {
     source: "selected-route",
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
-      "line-color": "#220c29",
-      "line-width": 20,
+      "line-color": "#17202b",
+      "line-width": 18,
     },
   });
 
@@ -230,7 +229,7 @@ export function addGameLayers(map: maplibregl.Map): void {
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
       "line-color": "#ffc629",
-      "line-width": 12,
+      "line-width": 10,
     },
   });
 
@@ -254,7 +253,7 @@ export function addGameLayers(map: maplibregl.Map): void {
       "circle-radius": 15,
       "circle-color": "transparent",
       "circle-stroke-width": 3,
-      "circle-stroke-color": "#ffc629",
+      "circle-stroke-color": "#164a6e", // --sign: hover marks a choice, not the route
     },
   });
 
@@ -266,9 +265,9 @@ export function addGameLayers(map: maplibregl.Map): void {
     filter: ["==", ["get", "role"], "interchange"],
     paint: {
       "circle-radius": 10.5,
-      "circle-color": "#f2f6e9",
+      "circle-color": "#fbfaf5",
       "circle-stroke-width": 2.5,
-      "circle-stroke-color": "#220c29",
+      "circle-stroke-color": "#17202b",
     },
   });
 
@@ -292,6 +291,8 @@ export function addGameLayers(map: maplibregl.Map): void {
         7,
         5.5,
       ],
+      // Yellow is the player only: where you are and where you started. Choices are sign blue,
+      // the destination terracotta, visited stops ink.
       "circle-color": [
         "match",
         ["get", "role"],
@@ -300,30 +301,32 @@ export function addGameLayers(map: maplibregl.Map): void {
         "start",
         "#ffc629",
         "destination",
-        "#f2f6e9",
+        "#b6492c",
         "next",
-        "#ffc629",
+        "#164a6e",
         "visited",
-        "#220c29",
-        "#f2f6e9",
+        "#17202b",
+        "#fbfaf5",
       ],
       "circle-stroke-width": [
         "match",
         ["get", "role"],
         "destination",
-        4,
+        3.5,
         "next",
         3,
         "current",
         3,
-        2.5,
+        2,
       ],
       "circle-stroke-color": [
         "match",
         ["get", "role"],
         "destination",
-        "#ffc629",
-        "#220c29",
+        "#fbfaf5",
+        "next",
+        "#fbfaf5",
+        "#17202b",
       ],
     },
   });

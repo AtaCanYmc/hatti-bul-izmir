@@ -6,15 +6,16 @@ interface Props {
   onMenu: () => void;
 }
 
+/** The platform strip above the sign: menu, game mode and which task this is. */
 export function PanelHeader({ modeLabel, taskLabel, menuLabel, onMenu }: Props) {
   return (
     <header className="panel-brand">
-      <div className="panel-brand-left">
-        <button type="button" className="btn-icon-gulf" onClick={onMenu} aria-label={menuLabel}>
-          <span aria-hidden="true">≡</span>
-        </button>
-        <span className="panel-mode-label">{modeLabel}</span>
-      </div>
+      <button type="button" className="btn-icon-gulf" onClick={onMenu} aria-label={menuLabel}>
+        <svg viewBox="0 0 20 14" width="20" height="14" aria-hidden="true">
+          <path d="M0 1H20M0 7H20M0 13H20" stroke="currentColor" strokeWidth="2.4" />
+        </svg>
+      </button>
+      <span className="panel-mode-label">{modeLabel}</span>
       <span className="panel-seed">{taskLabel}</span>
     </header>
   );

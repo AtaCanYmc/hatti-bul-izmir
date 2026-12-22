@@ -7,10 +7,7 @@ export function JournalDialog({ progress, onClose }: { progress: PlayerProgressS
   return (
     <Dialog label="Yolculuk Günlüğü" onClose={onClose} panelClassName="modal-panel campaign-modal panel-in">
       <div className="campaign-header">
-        <div>
-          <span className="kicker">İzmir Sefer Defteri</span>
-          <h2>Yolculuk Günlüğü</h2>
-        </div>
+        <h2>Yolculuk Günlüğü</h2>
         <button type="button" className="btn-tiny" onClick={onClose}>
           Kapat
         </button>
@@ -21,17 +18,15 @@ export function JournalDialog({ progress, onClose }: { progress: PlayerProgressS
       <div className="journal-hero-strip">
         <div className="journal-stat">
           <strong>{progress.totalCompletedMissions}</strong>
-          <span>Görev</span>
+          <span>Görev bitti</span>
         </div>
         <div className="journal-stat">
           <strong>{progress.visitedStopIds.length}</strong>
-          <span>Durak</span>
+          <span>Durak gördün</span>
         </div>
         <div className="journal-stat">
-          <strong>
-            {progress.dailyStreak.current}/{progress.dailyStreak.best}
-          </strong>
-          <span>Günlük Seri</span>
+          <strong>{progress.dailyStreak.current}</strong>
+          <span>Günlük seri (en iyi {progress.dailyStreak.best})</span>
         </div>
       </div>
       <div className="mode-usage-strip" aria-label="Ulaşım türü kullanımı">
@@ -44,17 +39,15 @@ export function JournalDialog({ progress, onClose }: { progress: PlayerProgressS
         ))}
       </div>
       <h3 className="section-label">
-        Başarım Damgaları ({progress.unlockedAchievements.length}/{ACHIEVEMENTS.length})
+        Damgalar ({progress.unlockedAchievements.length}/{ACHIEVEMENTS.length})
       </h3>
-      <div className="level-grid">
+      {/* Achievements as rubber stamps on the journal page: inked when earned, a blank ring when not. */}
+      <div className="stamp-grid">
         {ACHIEVEMENTS.map((ach) => {
           const unlocked = progress.unlockedAchievements.includes(ach.id);
           return (
-            <div key={ach.id} className={`level-tile ${unlocked ? "is-done" : ""}`}>
-              <strong>
-                <span aria-hidden="true">{unlocked ? "◆ " : "◇ "}</span>
-                {ach.title}
-              </strong>
+            <div key={ach.id} className={`level-tile journal-stamp ${unlocked ? "is-done" : ""}`}>
+              <strong>{ach.title}</strong>
               <span className="muted-note">{ach.description}</span>
               <span className="level-meta">{unlocked ? "Kazanıldı" : "Kilitli"}</span>
             </div>

@@ -7,7 +7,31 @@
    design/build.mjs reads the colours below and fails if a contrast rule breaks.
    Rationale: docs/VISUAL_DESIGN_SYSTEM.md */
 :root {
-  /* Base */
+  /* Peron: the game UI (D-022). Station wayfinding hung on a printed city map.
+     The map is the concourse wall; panels are signs and departure boards on it. */
+  --paper: #fbfaf5;         /* sign white: boards, labels, stop fill */
+  --paper-warm: #f3efe3;    /* concourse: the panel behind the boards */
+  --rule: #d5d1c4;          /* row rules on paper */
+  --map-land: #ebe7dc;      /* printed land */
+  --map-sea: #c9dee4;       /* printed Aegean */
+  --map-coast: #9cb9c2;     /* coast line */
+  --map-district: #7f7a6b;  /* district names on land */
+  --map-bus: #a89a83;       /* bus network as city fabric */
+  --type-ink: #17202b;      /* text, casings */
+  --type-soft: #546070;     /* secondary text on paper */
+  --sign: #164a6e;          /* Aegean sign blue: where you are, options, primary action */
+  --sign-deep: #0f3550;     /* pressed sign */
+  --sign-text: #cfe1ea;     /* secondary text on sign blue */
+  --olive: #5f6b2c;         /* arrival, mastery */
+  --terra: #b6492c;         /* destination, closures, refusals */
+  --line-metro: #23408e;
+  --line-izban: #b8202f;
+  --line-tram: #0b6f69;
+  --line-bus: #5a4632;
+  --line-ferry: #2a7790;
+  --font-sign: Overpass, "Atkinson Hyperlegible Next", system-ui, sans-serif;
+
+  /* Brand assets (logo, capsule art in design/). Not used by the game UI since D-022. */
   --gulf: #35173d;          /* brand plum: menus, brand header, signature UI. Not water */
   --gulf-shelf: #47264f;    /* raised surface on plum */
   --gulf-rule: #6b4a72;     /* hairlines and disabled on plum */
@@ -60,12 +84,12 @@
   --target: 44px;
 
   /* Line weights at 1x map zoom */
-  --line-player: 14px;
-  --line-metro: 8px;
-  --line-izban: 8px;
-  --line-tram: 5px;
-  --line-bus: 3px;
-  --line-ferry: 4px;
+  --stroke-player: 14px;
+  --stroke-metro: 8px;
+  --stroke-izban: 8px;
+  --stroke-tram: 5px;
+  --stroke-bus: 3px;
+  --stroke-ferry: 4px;
 
   /* Motion */
   --move-step: 180ms;       /* one stop added to the route */

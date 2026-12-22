@@ -38,7 +38,12 @@ export function CampaignDialog({ world, progress, onStartLevel, onClose }: Props
   return (
     <Dialog label="Seferberlik" onClose={onClose} panelClassName="modal-panel campaign-modal">
       <div className="campaign-header">
-        <h2>Seferberlik — 5 Bölüm</h2>
+        <div>
+          <h2>Seferberlik</h2>
+          <p className="campaign-sub">
+            {world.chapters.length} bölüm, {world.levels.length} görev. Her görev bir sonrakinin kapısını açar.
+          </p>
+        </div>
         <button type="button" className="btn-tiny" onClick={onClose}>
           Kapat
         </button>
@@ -79,49 +84,43 @@ export function CampaignDialog({ world, progress, onStartLevel, onClose }: Props
           aria-labelledby={`chapter-tab-${chapter.id}`}
         >
           <p className="muted-note">{chapter.description}</p>
-          <div className="level-grid">
+          {/* The chapter as a line strip map: each level a station, finished ones filled in. */}
+          <ol className="level-line">
             {chapter.levels.map((lvl) => {
               const unlocked = isCampaignLevelUnlocked(progress, world.levelIds, lvl.id);
               const rec = progress.campaignLevels[lvl.id];
+              const state = rec?.completed ? "is-done" : unlocked ? "is-open" : "is-locked";
               return (
-                <button
-                  key={lvl.id}
-                  type="button"
-                  className={`level-tile ${rec?.completed ? "is-done" : ""}`}
-                  disabled={!unlocked}
-                  onClick={() => onStartLevel(lvl)}
-                >
-                  <strong>
-                    {lvl.order}. {lvl.title}
-                  </strong>
-                  <span className="muted-note">{lvl.subtitle}</span>
-                  <span className="level-meta">
-                    {rec?.completed && rec.bestMastery === 0 ? (
-                      // Completed before its puzzle was replaced (D-020): still unlocks the next level.
-                      <>
-                        <span aria-hidden="true">◇◇◇ · </span>Yeni bulmaca
-                      </>
-                    ) : rec?.completed ? (
-                      <>
-                        <span aria-hidden="true">
-                          {"◆".repeat(rec.bestMastery)}
-                          {"◇".repeat(3 - rec.bestMastery)}
-                        </span>
-                        <span className="sr-only">Ustalık {rec.bestMastery}/3</span> · {rec.bestScore}
-                      </>
-                    ) : unlocked ? (
-                      <>
-                        <span aria-hidden="true">◇◇◇ · </span>
-                        {DIFFICULTY_TR[lvl.difficulty]}
-                      </>
-                    ) : (
-                      "Kilitli"
-                    )}
-                  </span>
-                </button>
+                <li key={lvl.id} className={`level-station ${state}`}>
+                  <span className="station-dot" aria-hidden="true" />
+                  <button type="button" className={`level-tile ${rec?.completed ? "is-done" : ""}`} disabled={!unlocked} onClick={() => onStartLevel(lvl)}>
+                    <strong>{lvl.title}</strong>
+                    <span className="muted-note">{lvl.subtitle}</span>
+                    <span className="level-meta">
+                      {rec?.completed && rec.bestMastery === 0 ? (
+                        // Completed before its puzzle was replaced (D-020): still unlocks the next level.
+                        "Yeni bulmaca"
+                      ) : rec?.completed ? (
+                        <>
+                          <span className="level-pips" aria-hidden="true">
+                            {[1, 2, 3].map((t) => (
+                              <span key={t} className={t <= rec.bestMastery ? "is-earned" : ""} />
+                            ))}
+                          </span>
+                          <span className="sr-only">Ustalık {rec.bestMastery}/3, </span>
+                          {rec.bestScore} puan
+                        </>
+                      ) : unlocked ? (
+                        DIFFICULTY_TR[lvl.difficulty]
+                      ) : (
+                        "Kilitli"
+                      )}
+                    </span>
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </div>
       )}
     </Dialog>

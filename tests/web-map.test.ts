@@ -168,7 +168,7 @@ describe("map camera", () => {
   });
 
   it("padding clears the desktop panel and never eats the canvas", () => {
-    expect(cameraPadding({ width: 1440, height: 900 }, 1440, 0)).toEqual({ left: 470, right: 96, top: 88, bottom: 72 });
+    expect(cameraPadding({ width: 1440, height: 900 }, 1440, 0)).toEqual({ left: 500, right: 96, top: 88, bottom: 72 });
     const tiny = cameraPadding({ width: 360, height: 200 }, 360, 180);
     expect(tiny.left + tiny.right).toBeLessThanOrEqual(360 * 0.85 + 1);
     expect(tiny.top + tiny.bottom).toBeLessThanOrEqual(200 * 0.85 + 1);

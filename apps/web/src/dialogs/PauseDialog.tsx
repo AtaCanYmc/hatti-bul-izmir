@@ -11,7 +11,7 @@ export function PauseDialog({ onResume, onAbout, onQuit }: Props) {
     <Dialog label="Duraklatıldı" onClose={onResume}>
       <h2>Duraklatıldı</h2>
       <div className="panel-actions-stack">
-        <button type="button" className="btn-ink chamfer" onClick={onResume}>
+        <button type="button" className="btn-ink" onClick={onResume}>
           Devam Et
         </button>
         <button type="button" className="btn-outline" onClick={onAbout}>
