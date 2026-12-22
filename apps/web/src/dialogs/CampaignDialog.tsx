@@ -96,7 +96,12 @@ export function CampaignDialog({ world, progress, onStartLevel, onClose }: Props
                   </strong>
                   <span className="muted-note">{lvl.subtitle}</span>
                   <span className="level-meta">
-                    {rec?.completed ? (
+                    {rec?.completed && rec.bestMastery === 0 ? (
+                      // Completed before its puzzle was replaced (D-020): still unlocks the next level.
+                      <>
+                        <span aria-hidden="true">◇◇◇ · </span>Yeni bulmaca
+                      </>
+                    ) : rec?.completed ? (
                       <>
                         <span aria-hidden="true">
                           {"◆".repeat(rec.bestMastery)}

@@ -93,6 +93,9 @@ export function labelRect(item: PlacementItem, side: Side, gap: number, dx = 0):
   return { left, top, right: left + w, bottom: top + h };
 }
 
+/** How much worse covering an overlay is than covering another label, per pixel. */
+const OVERLAY_WEIGHT = 1000;
+
 const overlapArea = (a: Rect, b: Rect) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
@@ -103,7 +106,8 @@ const overlapArea = (a: Rect, b: Rect) =>
  * map and clear of earlier labels and of the overlays. A label above or below
  * its stop slides sideways to stay inside the map near an edge, as long as it
  * still spans the stop. When every side collides it takes the side inside the
- * map that overlaps least.
+ * map that overlaps least, where covering an overlay (a button the player taps)
+ * counts far more than covering another label.
  */
 export function placeLabels(
   items: readonly PlacementItem[],
@@ -111,10 +115,12 @@ export function placeLabels(
   obstacles: readonly Rect[],
   gap: number,
 ): Map<string, Placement> {
-  const placed: Rect[] = [...obstacles];
+  const placed: Rect[] = [];
   const result = new Map<string, Placement>();
   const inside = (r: Rect) => r.left >= 0 && r.top >= 0 && r.right <= bounds.width && r.bottom <= bounds.height;
-  const cost = (r: Rect) => placed.reduce((sum, p) => sum + overlapArea(r, p), 0);
+  const cost = (r: Rect) =>
+    obstacles.reduce((sum, o) => sum + OVERLAY_WEIGHT * overlapArea(r, o), 0) +
+    placed.reduce((sum, p) => sum + overlapArea(r, p), 0);
   for (const item of items) {
     const slide = (side: Side) => {
       if (side === "left" || side === "right") return 0;

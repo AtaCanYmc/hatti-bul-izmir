@@ -244,7 +244,7 @@ export function TransitMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
   }, [map, graph, screen, startStopId, destinationStopId, currentStopId, nextKey, hoveredStopId]);
 
-  // Camera framing on screen transitions and container resizes.
+  // Camera framing on screen transitions, container resizes and legend resizes.
   useEffect(() => {
     if (!map) return;
     const frame = (animate: boolean) => {
@@ -267,8 +267,20 @@ export function TransitMap({
     frame(true);
     const onResize = () => frame(false);
     map.on("resize", onResize);
+    // On phones the opened legend covers the top of the map; the padding already counts its height,
+    // so reframe when it changes, or a stop under the legend keeps its label under a button.
+    const legend = map.getContainer().parentElement?.querySelector(".map-filters");
+    let legendHeight = legend?.getBoundingClientRect().height ?? 0;
+    const observer = new ResizeObserver(() => {
+      const height = legend?.getBoundingClientRect().height ?? 0;
+      if (Math.abs(height - legendHeight) < 1) return;
+      legendHeight = height;
+      frame(true);
+    });
+    if (legend) observer.observe(legend);
     return () => {
       map.off("resize", onResize);
+      observer.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
   }, [map, graph, screen, startStopId, destinationStopId, nextKey]);

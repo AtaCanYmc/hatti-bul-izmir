@@ -1,5 +1,6 @@
-import { resolvePuzzle } from "./puzzle.js";
-import type { Attempt, HintLevel, Screen, Task } from "./types.js";
+import type { DifficultyTier } from "../domain.js";
+import { difficultyChoices, resolvePuzzle } from "./puzzle.js";
+import type { Attempt, GeneratedMode, HintLevel, Screen, Task } from "./types.js";
 import type { World } from "./world.js";
 
 /** What survives a reload mid-route (F11): the task and the moves so far. Hints count too. */
@@ -26,6 +27,7 @@ function parseTask(raw: unknown): Task | null {
       if (typeof t.mode !== "string" || !GENERATED_MODES.has(t.mode)) return null;
       if (!Number.isInteger(t.seedIndex) || (t.seedIndex as number) < 0) return null;
       if (t.difficulty !== undefined && !DIFFICULTIES.has(t.difficulty as string)) return null;
+      if (!difficultyChoices(t.mode as GeneratedMode).includes(t.difficulty as DifficultyTier | undefined)) return null;
       return {
         kind: "generated",
         mode: t.mode as Extract<Task, { kind: "generated" }>["mode"],

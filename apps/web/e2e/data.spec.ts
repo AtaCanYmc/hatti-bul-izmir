@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openApp, trackErrors } from "./helpers.js";
+import { openApp, STORAGE_KEY, trackErrors } from "./helpers.js";
 
 test.describe("data credibility (M14 phase 5)", () => {
   test("Hakkında ve Veri lists a retrieval date for every source and explains İZBAN times", async ({ page }) => {
@@ -12,6 +12,33 @@ test.describe("data credibility (M14 phase 5)", () => {
     for (const text of await sources.allTextContents()) expect(text).toMatch(/Alındı: 21 Aralık 2026/);
     await expect(dialog.getByText(/İZBAN sürelerinin çoğu/)).toBeVisible();
     await expect(dialog.getByText(/2026\.12\.22-izmir-m14/)).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("campaign revision 2 (M14 phase 6, D-020)", () => {
+  test("a save from before keeps Konak 1 completed, clears its score and leaves Konak 2 open", async ({ page }) => {
+    const errors = trackErrors(page);
+    const legacy = JSON.stringify({
+      schemaVersion: 2,
+      campaignLevels: {
+        "konak-1": { completed: true, bestScore: 148, bestMastery: 3, attempts: 2 },
+        "konak-4": { completed: true, bestScore: 131, bestMastery: 2, attempts: 1 },
+      },
+    });
+    await page.addInitScript(({ key, value }) => {
+      if (!sessionStorage.getItem("seeded")) {
+        localStorage.setItem(key, value);
+        sessionStorage.setItem("seeded", "1");
+      }
+    }, { key: STORAGE_KEY, value: legacy });
+    await openApp(page);
+    await page.getByRole("button", { name: /Seferberlik/ }).click();
+    const tiles = page.getByRole("dialog", { name: "Seferberlik" }).locator(".level-tile");
+    await expect(tiles.nth(0)).toContainText("Yeni bulmaca");
+    await expect(tiles.nth(0)).not.toContainText("148");
+    await expect(tiles.nth(1)).toBeEnabled();
+    await expect(tiles.nth(3)).toContainText("131");
     expect(errors).toEqual([]);
   });
 });

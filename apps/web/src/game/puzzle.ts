@@ -1,4 +1,4 @@
-import { buildDailyPuzzle, buildIntroPuzzle, generatePuzzle, type GeneratedPuzzle } from "../domain.js";
+import { buildDailyPuzzle, buildIntroPuzzle, generatePuzzle, type DifficultyTier, type GeneratedPuzzle } from "../domain.js";
 import type { GeneratedMode, Task } from "./types.js";
 import type { World } from "./world.js";
 
@@ -11,6 +11,15 @@ const SEED_PREFIX: Record<GeneratedMode, string> = {
   free_journey: "serbest",
   scenario: "senaryo-korfez",
 };
+
+/**
+ * Difficulties a player can choose per mode (undefined is "Karışık"). A closed stop alone puts a
+ * task near "hard", and with at least two real choices almost every Disruption task is hard, so
+ * Disruption offers only Karışık and Zor: a chosen tier is always met (D-020).
+ */
+export function difficultyChoices(mode: GeneratedMode): readonly (DifficultyTier | undefined)[] {
+  return mode === "scenario" ? [undefined, "hard"] : [undefined, "easy", "medium", "hard"];
+}
 
 export function seedFor(task: Extract<Task, { kind: "generated" }>): string {
   return `${SEED_PREFIX[task.mode]}-${task.seedIndex + 1}`;
@@ -96,6 +105,7 @@ export function resolvePuzzle(world: World, task: Task): GeneratedPuzzle | null 
         simulatedDisruption: level.simulatedDisruption,
         quality: {
           decisionPoints: 0,
+          choicePoints: 0,
           alternativeRouteCount: 1,
           paretoTradeoffCount: 1,
           transferComplexity: level.challenge.baseline.transferCount,
