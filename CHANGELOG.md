@@ -8,6 +8,14 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Fixed
 
+- Mobile map and layout (M14 Phase 3, from the AI playtest):
+  - On screens 900px wide or narrower the five mode filters fold behind one "Hatlar (n/5)" toggle, so the legend no longer covers stops (F07).
+  - Stop labels stay inside the map and clear of the legend, zoom buttons and credits: each label goes above, below or beside its stop, slides sideways near an edge, and the destination and options are placed first. The camera leaves room for the label above the top stop (F07).
+  - A hover from the previous task no longer leaves its label on the next task's map (F07).
+  - On touch screens a tap up to 24px from an option's stop picks it, and so does a tap on its map label (F14).
+  - Touch screens no longer suggest the 1–9 keys (F17).
+  - Briefing, planning and the result open scrolled to the top; reaching the destination scrolls "Rotayı bitir" into view (F19).
+  - "Kapat" in the tip box is no longer squeezed by long tip text.
 - Accessibility (M14 Phase 2, from the AI playtest):
   - Dialogs: Escape and Tab work even when focus was lost to the page (F04). The game behind an open dialog is inert. Closing a dialog returns focus to its opener or the current view's heading.
   - Focus moves to the new view's heading after "Başla", a move, finishing and returning to the menu.

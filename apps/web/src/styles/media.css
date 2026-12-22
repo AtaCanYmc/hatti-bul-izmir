@@ -42,6 +42,24 @@
     justify-content: flex-end;
   }
 
+  /* One "Hatlar" toggle instead of five buttons covering a third of the map (F07). */
+  .filter-toggle {
+    display: inline-flex;
+  }
+
+  .mode-filter-set {
+    display: none;
+  }
+
+  .map-filters.is-open .mode-filter-set {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    order: 3;
+    width: 100%;
+  }
+
   .home-gulf-menu,
   .play-panel {
     position: relative;

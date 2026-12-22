@@ -51,21 +51,49 @@ export interface Padding {
   bottom: number;
 }
 
+/** Size of the biggest stop label: labels sit centred above their stop. */
+export interface LabelExtent {
+  halfWidth: number;
+  height: number;
+}
+
+/** Gap between a stop and the bottom of its label (the marker offset). */
+export const LABEL_GAP = 13;
+
 /**
- * Camera padding that keeps framed stops clear of the overlays: the 372px play
- * panel on desktop, the wrapped mode filters, zoom control and credits on
- * narrow screens. Clamped to 85% of the canvas so padding never consumes it,
- * which would make MapLibre refuse to fit the bounds.
+ * Most side padding reserved for labels. Placement moves a label beside or
+ * below its stop when the default spot is off the map, so reserving half of
+ * the widest label on both sides would only zoom the map out.
+ */
+export const LABEL_SIDE_RESERVE = 48;
+
+/**
+ * Camera padding that keeps framed stops and their labels clear of the
+ * overlays: the 372px play panel on desktop, the mode filters, zoom control
+ * and credits on narrow screens. Labels sit above their stop by default, so
+ * the top grows by the label height and each side by up to
+ * LABEL_SIDE_RESERVE (F07).
+ * Clamped to 85% of the canvas so padding never consumes it, which would make
+ * MapLibre refuse to fit the bounds.
  */
 export function cameraPadding(
   canvas: { width: number; height: number },
   viewportWidth: number,
   filtersBottom: number,
+  labels: LabelExtent = { halfWidth: 0, height: 0 },
 ): Padding {
-  const raw =
+  const base =
     viewportWidth > 900
       ? { left: 470, right: 96, top: 88, bottom: 72 }
       : { left: 16, right: 48, top: filtersBottom + 12, bottom: 32 };
+  const labelTop = labels.height > 0 ? labels.height + LABEL_GAP : 0;
+  const side = Math.min(labels.halfWidth, LABEL_SIDE_RESERVE);
+  const raw = {
+    left: base.left + side,
+    right: base.right + side,
+    top: base.top + labelTop,
+    bottom: base.bottom,
+  };
   const scaleX = Math.min(1, (canvas.width * 0.85) / (raw.left + raw.right));
   const scaleY = Math.min(1, (canvas.height * 0.85) / (raw.top + raw.bottom));
   return {

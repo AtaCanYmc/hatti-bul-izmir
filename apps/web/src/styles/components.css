@@ -20,6 +20,11 @@
   gap: var(--space-2);
 }
 
+/* The long tip text must not squeeze "Kapat" narrower than its label. */
+.tutorial-strip .btn-tiny {
+  flex-shrink: 0;
+}
+
 .section-label {
   margin: 0 0 var(--space-2);
   font-size: var(--text-xs);

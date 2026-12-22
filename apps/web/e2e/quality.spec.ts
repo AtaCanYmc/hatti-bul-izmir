@@ -16,6 +16,7 @@ const VIEWPORTS = [
   [768, 1024],
   [390, 844],
   [360, 640],
+  [320, 480],
 ] as const;
 
 const SHOTS = process.env.SCREENSHOT_DIR;
@@ -33,17 +34,21 @@ async function expectMapPlayable(page: Page) {
 /** Every framed stop marker (start, destination, next) lies inside the visible canvas. */
 async function expectKeyStopsInView(page: Page) {
   const canvasBox = (await page.locator(".map-canvas canvas").boundingBox())!;
+  const filters = (await page.locator(".map-filters").boundingBox())!;
   const labels = page.locator(".map-stop-label.is-key, .map-stop-label.is-dest");
   const count = await labels.count();
   expect(count).toBeGreaterThan(0);
   for (let i = 0; i < count; i++) {
     const b = (await labels.nth(i).boundingBox())!;
-    const cx = b.x + b.width / 2;
-    const bottom = b.y + b.height; // anchor point sits just below the label
-    expect(cx).toBeGreaterThanOrEqual(canvasBox.x);
-    expect(cx).toBeLessThanOrEqual(canvasBox.x + canvasBox.width);
-    expect(bottom).toBeGreaterThanOrEqual(canvasBox.y);
-    expect(bottom).toBeLessThanOrEqual(canvasBox.y + canvasBox.height);
+    const name = await labels.nth(i).innerText();
+    // The whole label is on the map and not under the mode legend (F07).
+    expect(b.x, name).toBeGreaterThanOrEqual(canvasBox.x - 1);
+    expect(b.x + b.width, name).toBeLessThanOrEqual(canvasBox.x + canvasBox.width + 1);
+    expect(b.y, name).toBeGreaterThanOrEqual(canvasBox.y - 1);
+    expect(b.y + b.height, name).toBeLessThanOrEqual(canvasBox.y + canvasBox.height + 1);
+    const underFilters =
+      b.x < filters.x + filters.width && b.x + b.width > filters.x && b.y < filters.y + filters.height && b.y + b.height > filters.y;
+    expect(underFilters, `${name} under the mode legend`).toBe(false);
   }
 }
 
@@ -89,8 +94,12 @@ test.describe("responsive matrix", () => {
       await shot("planning");
 
       await playEdges(page, testInfo, challenges.daily());
+      // F19: on arrival "Rotayı bitir" is on screen; the result opens at its top with the score showing.
+      // 0.95, not 1: scrollIntoView can stop half a CSS pixel short on fractional layouts.
+      await expect(page.getByRole("button", { name: "Rotayı bitir" })).toBeInViewport({ ratio: 0.95 });
       await page.getByRole("button", { name: "Rotayı bitir" }).click();
-      await expect(page.locator(".mastery-stamps")).toBeVisible();
+      await expect(page.locator(".mastery-stamps")).toBeInViewport();
+      expect(await page.locator(".play-panel").evaluate((el) => el.scrollTop)).toBe(0);
       await expectNoHorizontalOverflow(page);
       await expectMapPlayable(page);
       await shot("results");
@@ -321,6 +330,91 @@ test.describe("screen reader and keyboard (M14 phase 2)", () => {
       return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
     });
     expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+test.describe("phone layout (M14 phase 3)", () => {
+  test.skip(({ isMobile }) => !isMobile, "phones only");
+
+  test("legend folds, the panel opens at the top, touch copy", async ({ page }) => {
+    // The camera settles before the legend opens, so only the legend's resize can move the labels.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openApp(page);
+    await page.getByRole("button", { name: /Serbest Yolculuk/ }).tap();
+    await page.getByRole("button", { name: "Başla", exact: true }).tap();
+    const panel = page.locator(".play-panel");
+    await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBe(0);
+    await expect(page.getByText("1–9")).toHaveCount(0);
+    await expect(page.getByText(/haritadaki sarı durağa dokunarak/)).toBeVisible();
+
+    const toggle = page.getByRole("button", { name: /^Hatlar/ });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("button", { name: "Metro", exact: true })).toBeHidden();
+    await toggle.tap();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    // The opened legend is bigger: option and destination labels move out from under it without the map moving.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const buttons = [...document.querySelectorAll(".map-filters button")].map((b) => b.getBoundingClientRect());
+          return [...document.querySelectorAll(".map-stop-label.is-next, .map-stop-label.is-dest")].filter((el) => {
+            const r = el.getBoundingClientRect();
+            return buttons.some((b) => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top);
+          }).length;
+        }),
+      )
+      .toBe(0);
+    await page.getByRole("button", { name: "Otobüs", exact: true }).tap();
+    await expect(page.getByRole("button", { name: "Otobüs", exact: true })).toHaveAttribute("aria-pressed", "false");
+    await expect(toggle).toHaveText("Hatlar (4/5)");
+  });
+
+  test("tapping an option's map label picks it", async ({ page }) => {
+    // The camera jumps instead of easing, so labels are still when the finger lands.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openApp(page);
+    await page.getByRole("button", { name: /Serbest Yolculuk/ }).tap();
+    await page.getByRole("button", { name: "Başla", exact: true }).tap();
+    // The label drawn on top at its own centre: that is the one a finger reaches.
+    const labels = page.locator(".map-stop-label.is-next");
+    await expect(labels.first()).toBeVisible();
+    const index = await labels.evaluateAll((els) =>
+      els.findIndex((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      }),
+    );
+    expect(index).toBeGreaterThanOrEqual(0);
+    const option = labels.nth(index);
+    const name = (await option.locator("span").last().innerText()).trim();
+    await option.tap();
+    await expect(page.locator(".route-track")).toContainText(name);
+  });
+
+  test("no label from the previous task survives Yeni Görev", async ({ page }, testInfo) => {
+    await openApp(page);
+    await page.getByRole("button", { name: /Serbest Yolculuk/ }).tap();
+    await page.getByRole("button", { name: "Başla", exact: true }).tap();
+    await playEdges(page, testInfo, challenges.free());
+    await page.getByRole("button", { name: "Rotayı bitir" }).tap();
+    await page.getByRole("button", { name: "Yeni Görev" }).tap();
+    await page.getByRole("button", { name: "Başla", exact: true }).tap();
+    const allowed = [
+      await page.locator(".task-inline").innerText(),
+      ...(await page.locator(".next-name").allInnerTexts()),
+    ].join(" | ");
+    const labels = await page.locator(".map-stop-label span:last-child").allInnerTexts();
+    expect(labels.length).toBeGreaterThan(0);
+    for (const name of labels) expect(allowed, `stale label ${name}`).toContain(name.trim());
+  });
+
+  test("reaching the destination brings Rotayı bitir on screen", async ({ page }, testInfo) => {
+    await openApp(page);
+    await page.getByRole("button", { name: /Günün Görevi/ }).tap();
+    await page.getByRole("button", { name: "Başla", exact: true }).tap();
+    await playEdges(page, testInfo, challenges.daily());
+    // 0.95, not 1: scrollIntoView can stop half a CSS pixel short on fractional layouts.
+    await expect(page.getByRole("button", { name: "Rotayı bitir" })).toBeInViewport({ ratio: 0.95 });
   });
 });
 

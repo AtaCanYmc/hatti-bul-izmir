@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ModeTag } from "../components/ModeTag.js";
 import type { RouteView } from "../game/selectors.js";
 import type { Attempt } from "../game/types.js";
 import { lineLabel, stopName, type World } from "../game/world.js";
 import type { GameActions } from "../hooks/useGameActions.js";
+import { usePointerCoarse } from "../hooks/usePointerCoarse.js";
 import { formatMinutes, modeLabel } from "../ui/copy.js";
 
 interface Props {
@@ -34,9 +35,15 @@ export function PlanningScreen({
   const { moves, hintsUsed, hintText, confirmReset } = attempt;
   const { moveOptions, lastRouteId, atDestination, maxTransfers } = route;
   const edgeCount = route.selectedEdgeIds.length;
+  const touch = usePointerCoarse();
 
   // Shakes "Rotayı bitir" when the player tries to finish before the destination.
   const [invalidPulse, setInvalidPulse] = useState(false);
+  // On reaching the destination, bring "Rotayı bitir" on screen if the panel was scrolled past it (F19).
+  const finishRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (atDestination) finishRef.current?.scrollIntoView({ block: "nearest" });
+  }, [atDestination]);
   useEffect(() => {
     if (!invalidPulse) return;
     const timer = window.setTimeout(() => setInvalidPulse(false), 320);
@@ -63,9 +70,11 @@ export function PlanningScreen({
       {!tutorialDismissed && edgeCount < 2 && (
         <div className="tutorial-strip">
           <span>
-            {edgeCount === 0
-              ? "Bir seçenek seç: listeden, haritadaki sarı duraktan ya da 1–9 tuşlarıyla."
-              : "Seçimsiz duraklar tek hamlede geçilir. Yanlış yola girersen Geri al."}
+            {edgeCount > 0
+              ? "Seçimsiz duraklar tek hamlede geçilir. Yanlış yola girersen Geri al."
+              : touch
+                ? "Bir seçenek seç: listeden ya da haritadaki sarı durağa dokunarak."
+                : "Bir seçenek seç: listeden, haritadaki sarı duraktan ya da 1–9 tuşlarıyla."}
           </span>
           <button type="button" className="btn-tiny" onClick={actions.dismissTutorial}>
             Kapat
@@ -175,10 +184,16 @@ export function PlanningScreen({
             {confirmReset ? "Emin misin?" : "Sıfırla"}
           </button>
         </div>
-        <button type="button" className="btn-outline" disabled={hintsUsed >= 3 || atDestination} onClick={actions.hint}>
+        <button
+          type="button"
+          className="btn-outline"
+          disabled={hintsUsed >= 3 || atDestination}
+          onClick={actions.hint}
+        >
           İpucu ({hintsUsed}/3)
         </button>
         <button
+          ref={finishRef}
           type="button"
           className={`btn-ink chamfer ${!atDestination ? "is-disabled-look" : ""} ${invalidPulse ? "is-shake" : ""}`}
           aria-disabled={!atDestination}
