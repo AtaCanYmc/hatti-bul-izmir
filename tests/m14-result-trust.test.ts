@@ -22,6 +22,7 @@ function score(totalCost: number, transferCount: number, totalScore = 130): Scor
     valid: true,
     totalScore,
     rulesetVersion: "1.0.0",
+    scoringVersion: "2.0.0",
     datasetVersion: "test",
     challengeId: "test",
     seed: "s",

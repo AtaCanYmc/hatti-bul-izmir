@@ -14,6 +14,8 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
   - Disruption offers only Karışık and Zor: a closed stop makes nearly every Disruption task hard, so Kolay and Orta could not be met.
   - On phones, opening the "Hatlar" legend reframes the map below it, so a stop it would cover keeps its label clear of the buttons. When labels cannot all fit, they now cover each other before they cover a button.
 
+- Scoring 2.0.0 (M14 F27; D-021): a new "Planlama" row gives +20 for finishing without undo and +10 with one undo or reset, so planning a route scores more than trial and error. The best score is now 170. Mastery still judges the route only, so undo never costs mastery. Puzzles and dailies are unchanged.
+
 ### Fixed
 
 - Data credibility (M14 Phase 5, from the AI playtest; D-019, dataset `2026.12.22-izmir-m14`):

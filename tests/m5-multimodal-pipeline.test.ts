@@ -81,7 +81,7 @@ describe("M5 multi-modal İzmir dataset pipeline", () => {
         baseline.edges.map((e) => e.id),
       );
       expect(score.valid).toBe(true);
-      expect(score.totalScore).toBe(150);
+      expect(score.totalScore).toBe(170);
     }
   });
 

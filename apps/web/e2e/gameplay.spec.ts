@@ -45,6 +45,10 @@ test.describe("gameplay loops", () => {
     await expect(stamps).toHaveAttribute("aria-label", "Ustalık (3/3)");
     // M14 F01: the tier comes with its reason.
     await expect(page.locator(".mastery-reason")).toHaveText(/^Ustalık: /);
+    // F27 (D-021): the one undo above costs half the planning bonus, not the mastery.
+    const planningRow = page.locator(".breakdown-row", { hasText: "Planlama" });
+    await expect(planningRow).toContainText("Bir kez geri aldın.");
+    await expect(planningRow.locator(".pts")).toHaveText("+10");
 
     await press(page, testInfo, page.getByRole("button", { name: /Sonucu Paylaş/ }));
     await expect(page.getByRole("button", { name: "Sonuç Kopyalandı" })).toBeVisible();

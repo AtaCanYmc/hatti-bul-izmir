@@ -59,13 +59,14 @@ describe("route kept across reload (M14 phase 4)", () => {
     startStopId: c.startStopId,
     targetStopId: c.destinationStopId,
   }).solutions[0]!.edges.map((e) => e.id);
-  const saved = { task: FREE, moves: [path.slice(0, 1), path.slice(1, 2)], hintsUsed: 1 };
+  const saved = { task: FREE, moves: [path.slice(0, 1), path.slice(1, 2)], hintsUsed: 1, undoCount: 2 };
 
   it("restores the task, the moves and the hints used", () => {
     const screen = restorePlanning(world, JSON.parse(JSON.stringify(saved)), TODAY)!;
     expect(screen).toMatchObject({ name: "planning", task: FREE });
     expect(screen.attempt.moves).toEqual(saved.moves);
     expect(screen.attempt.hintsUsed).toBe(1);
+    expect(screen.attempt.undoCount).toBe(2);
     expect(toPlaySession(screen)).toEqual(saved);
   });
 

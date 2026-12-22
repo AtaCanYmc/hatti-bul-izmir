@@ -93,7 +93,7 @@ export function BriefingScreen({ task, puzzle, kicker, startName, destName, clos
         </div>
       </div>
       <p className="muted-note mastery-rule">
-        Ustalık (3/3): süre ve aktarmada seni geçen bir rota yoksa. İpucu kullanırsan en fazla 2/3.
+        Ustalık (3/3): süre ve aktarmada seni geçen bir rota yoksa. İpucu kullanırsan en fazla 2/3. Geri almadan bitirirsen +20 planlama puanı.
       </p>
 
       <div className="panel-actions-stack">

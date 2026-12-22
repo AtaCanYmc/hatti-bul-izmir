@@ -20,7 +20,7 @@ export function evaluateAttempt(
   paretoFront: readonly ConstrainedSolution[],
   attempt: Attempt,
 ): Outcome {
-  const score = scorePlayerRoute(world.graph, challenge, attempt.moves.flat());
+  const score = scorePlayerRoute(world.graph, challenge, attempt.moves.flat(), { undoCount: attempt.undoCount });
   const mastery = evaluateMasteryTier(score, paretoFront, attempt.hintsUsed);
   return {
     score,

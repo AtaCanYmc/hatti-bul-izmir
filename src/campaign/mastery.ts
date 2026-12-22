@@ -1,5 +1,6 @@
 import {
   findConstrainedSolutions,
+  routeScore,
   type Challenge,
   type ConstrainedSolution,
   type ScoreResult,
@@ -44,10 +45,12 @@ export function evaluateMasteryTier(
     (opt) => playerTransfers <= opt.transferCount && playerCost <= opt.totalCost * 1.25,
   );
 
-  if (hintsUsed === 0 && (isParetoOptimal || scoreResult.totalScore >= 145)) {
+  // Route score without the planning bonus: undo changes the score, not the mastery (D-021).
+  const routePoints = routeScore(scoreResult);
+  if (hintsUsed === 0 && (isParetoOptimal || routePoints >= 145)) {
     return 3;
   }
-  if (scoreResult.totalScore >= 130 || matchesTransferBudget || isParetoOptimal) {
+  if (routePoints >= 130 || matchesTransferBudget || isParetoOptimal) {
     return 2;
   }
   return 1;
@@ -129,7 +132,7 @@ export function explainMasteryTr(
     return "İpucu kullandın: bu görevde en fazla 2/3 alınabilir.";
   }
   if (tier === 3) {
-    if (faster) return "Ustalık: puanın ustalık sınırının (145) üzerinde.";
+    if (faster) return "Ustalık: rota puanın ustalık sınırının (145) üzerinde.";
     const fastest = [...paretoFront].sort((a, b) => a.totalCost - b.totalCost)[0]!;
     if (playerTransfers < fastest.transferCount) {
       return "Ustalık: daha az aktarmalı rotalar içinde en hızlısı.";

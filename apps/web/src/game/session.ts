@@ -3,11 +3,12 @@ import { difficultyChoices, resolvePuzzle } from "./puzzle.js";
 import type { Attempt, GeneratedMode, HintLevel, Screen, Task } from "./types.js";
 import type { World } from "./world.js";
 
-/** What survives a reload mid-route (F11): the task and the moves so far. Hints count too. */
+/** What survives a reload mid-route (F11): the task and the moves so far. Hints and undos count too. */
 export interface PlaySession {
   task: Task;
   moves: string[][];
   hintsUsed: HintLevel;
+  undoCount: number;
 }
 
 const DIFFICULTIES = new Set(["easy", "medium", "hard"]);
@@ -51,6 +52,9 @@ export function restorePlanning(world: World, raw: unknown, todayKey: string): E
   if (!task || (task.kind === "daily" && task.dateKey !== todayKey)) return null;
   const hints = s.hintsUsed;
   if (hints !== 0 && hints !== 1 && hints !== 2 && hints !== 3) return null;
+  // Saved before scoring 2.0.0: no count, so no undo is known. A malformed count is not trusted.
+  const undos = s.undoCount ?? 0;
+  if (!Number.isInteger(undos) || (undos as number) < 0) return null;
   // No moves yet (or undone back to the start) is still a session: the task and hints used must survive.
   if (!Array.isArray(s.moves)) return null;
   const puzzle = resolvePuzzle(world, task);
@@ -66,11 +70,16 @@ export function restorePlanning(world: World, raw: unknown, todayKey: string): E
     }
     moves.push(move as string[]);
   }
-  const attempt: Attempt = { moves, hintsUsed: hints, hintText: null, confirmReset: false };
+  const attempt: Attempt = { moves, hintsUsed: hints, undoCount: undos as number, hintText: null, confirmReset: false };
   return { name: "planning", task, attempt };
 }
 
 /** The part of a planning screen worth saving. */
 export function toPlaySession(screen: Extract<Screen, { name: "planning" }>): PlaySession {
-  return { task: screen.task, moves: screen.attempt.moves.map((m) => [...m]), hintsUsed: screen.attempt.hintsUsed };
+  return {
+    task: screen.task,
+    moves: screen.attempt.moves.map((m) => [...m]),
+    hintsUsed: screen.attempt.hintsUsed,
+    undoCount: screen.attempt.undoCount,
+  };
 }

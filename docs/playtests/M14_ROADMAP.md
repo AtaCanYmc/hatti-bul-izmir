@@ -2,7 +2,7 @@
 
 Source: [AI Playtest Report 2026-12-22](AI_PLAYTEST_REPORT.md). Finding IDs (F01…) refer to that report and to [AI_PLAYTEST_RESULTS.json](AI_PLAYTEST_RESULTS.json).
 
-**Status:** Phases 1–5 are implemented and merged; Phase 6 is implemented and in review (D-020). F27 (undo or move efficiency in the score) is still open and needs a scoring-version decision. The live checklist is in [ROADMAP.md](../ROADMAP.md).
+**Status:** Phases 1–5 are implemented and merged; Phase 6 is implemented and in review (D-020). F27 is implemented as scoring 2.0.0 and in review (D-021). The live checklist is in [ROADMAP.md](../ROADMAP.md).
 
 **Original status: proposal.** Nothing here is accepted until it is recorded in [DECISIONS.md](../DECISIONS.md). The feature freeze still holds: every item fixes, explains or rebalances what already exists, and none adds a mode, account or backend. Items marked **needs decision** change puzzles, scoring or data that are pinned or versioned.
 
@@ -72,7 +72,7 @@ A data change re-scores best routes, so record it as a decision with the new dat
 
 This changes daily puzzles and the pinned campaign fingerprints, which conflicts with D-016's compatibility guarantees. Ship it as a new generator and campaign version with a recorded decision, not as a silent change.
 
-**Outcome (D-020):** generator 3.0.0 requires at least 2 choice points (0 of 1,000 benchmark seeds below that; dailies change from 2026-12-23). Campaign revision 2 replaced the 9 levels with fewer than 2 choices, including Konak 1–3; Konak 4 already had enough and kept its puzzle. Disruption offers only Karışık and Zor. The optional F27 row was not done.
+**Outcome (D-020):** generator 3.0.0 requires at least 2 choice points (0 of 1,000 benchmark seeds below that; dailies change from 2026-12-23). Campaign revision 2 replaced the 9 levels with fewer than 2 choices, including Konak 1–3; Konak 4 already had enough and kept its puzzle. Disruption offers only Karışık and Zor. The optional F27 row followed separately as scoring 2.0.0 (D-021): a planning bonus for finishing without undo.
 
 ## Not planned
 

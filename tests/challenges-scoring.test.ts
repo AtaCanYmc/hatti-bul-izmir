@@ -144,7 +144,8 @@ describe("scorePlayerRoute", () => {
     );
 
     expect(result.valid).toBe(true);
-    expect(result.totalScore).toBe(150);
+    // 100 + 30 time + 20 transfers + 20 planning (no undo; scoring 2.0.0, D-021).
+    expect(result.totalScore).toBe(170);
     const sum = result.breakdown.reduce((acc, item) => acc + item.points, 0);
     expect(sum).toBe(result.totalScore);
   });

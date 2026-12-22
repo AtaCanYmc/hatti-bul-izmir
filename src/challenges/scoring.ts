@@ -2,19 +2,30 @@ import type { TransportGraph } from "../graph/index.js";
 import { validatePlayerRoute } from "../routing/index.js";
 import {
   RULESET_VERSION,
+  SCORING_VERSION,
   type Challenge,
   type ScoreBreakdownItem,
   type ScoreResult,
 } from "./types.js";
 
+/** How the player got to the route: each undo, and each reset of a started route, counts once. */
+export interface PlayContext {
+  undoCount: number;
+}
+
+/** Breakdown code of the planning bonus; everything else in the breakdown scores the route itself. */
+export const PLANNING_BONUS_CODE = "PLANNING_BONUS";
+
 /**
  * Evaluates a player's submitted route against a Challenge and produces a transparent score breakdown.
- * Hard constraint failures always yield valid=false and totalScore=0.
+ * Hard constraint failures always yield valid=false and totalScore=0. Without a play context the route
+ * counts as planned without undo, as for a route built by code.
  */
 export function scorePlayerRoute(
   graph: TransportGraph,
   challenge: Challenge,
   edgeIds: readonly string[],
+  play: PlayContext = { undoCount: 0 },
 ): ScoreResult {
   const validation = validatePlayerRoute(graph, edgeIds, {
     ...challenge.constraints,
@@ -27,6 +38,7 @@ export function scorePlayerRoute(
       valid: false,
       totalScore: 0,
       rulesetVersion: RULESET_VERSION,
+      scoringVersion: SCORING_VERSION,
       datasetVersion: challenge.datasetVersion,
       challengeId: challenge.id,
       seed: challenge.seed,
@@ -94,6 +106,14 @@ export function scorePlayerRoute(
     });
   }
 
+  const undoCount = Math.max(0, Math.floor(play.undoCount));
+  breakdown.push({
+    code: PLANNING_BONUS_CODE,
+    label: "Planning",
+    points: undoCount === 0 ? 20 : undoCount === 1 ? 10 : 0,
+    explanation: undoCount === 0 ? "Finished without undo" : `${undoCount} undo${undoCount === 1 ? "" : "s"} before finishing`,
+  });
+
   const rawTotal = breakdown.reduce((sum, item) => sum + item.points, 0);
   const totalScore = Math.max(0, rawTotal);
 
@@ -101,10 +121,21 @@ export function scorePlayerRoute(
     valid: true,
     totalScore,
     rulesetVersion: RULESET_VERSION,
+    scoringVersion: SCORING_VERSION,
     datasetVersion: challenge.datasetVersion,
     challengeId: challenge.id,
     seed: challenge.seed,
     breakdown,
     validation,
   };
+}
+
+/**
+ * The score of the route alone, without the planning bonus: what mastery thresholds compare, so the
+ * same route earns the same mastery however it was found (D-021).
+ */
+export function routeScore(score: ScoreResult): number {
+  if (!score.valid) return 0;
+  const planning = score.breakdown.find((item) => item.code === PLANNING_BONUS_CODE)?.points ?? 0;
+  return Math.max(0, score.totalScore - planning);
 }

@@ -1,7 +1,7 @@
 import { difficultyChoices } from "./puzzle.js";
 import type { Attempt, GameAction, GameState, Screen, Task } from "./types.js";
 
-export const EMPTY_ATTEMPT: Attempt = { moves: [], hintsUsed: 0, hintText: null, confirmReset: false };
+export const EMPTY_ATTEMPT: Attempt = { moves: [], hintsUsed: 0, undoCount: 0, hintText: null, confirmReset: false };
 
 /** A fresh game on the home screen, or back in a route restored after a reload. */
 export function createInitialState(todayKey: string, resume: Extract<Screen, { name: "planning" }> | null = null): GameState {
@@ -96,7 +96,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return withAttempt(
           state,
           screen,
-          { ...screen.attempt, moves: screen.attempt.moves.slice(0, -1), confirmReset: false, hintText: null },
+          {
+            ...screen.attempt,
+            moves: screen.attempt.moves.slice(0, -1),
+            undoCount: screen.attempt.undoCount + 1,
+            confirmReset: false,
+            hintText: null,
+          },
           "Son adım geri alındı.",
         );
       });
@@ -108,7 +114,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         if (edgeCount(attempt) >= 2 && !attempt.confirmReset) {
           return withAttempt(state, screen, { ...attempt, confirmReset: true });
         }
-        return withAttempt(state, screen, { ...attempt, moves: [], confirmReset: false, hintText: null }, "Rota sıfırlandı.");
+        return withAttempt(
+          state,
+          screen,
+          { ...attempt, moves: [], undoCount: attempt.undoCount + 1, confirmReset: false, hintText: null },
+          "Rota sıfırlandı.",
+        );
       });
 
     case "hint":

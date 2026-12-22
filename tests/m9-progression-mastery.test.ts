@@ -21,6 +21,7 @@ function makeScore(valid: boolean, totalScore: number, totalCost: number, transf
     valid,
     totalScore,
     rulesetVersion: "1.0.0",
+    scoringVersion: "2.0.0",
     datasetVersion: "2026.12.21-izmir-m5",
     challengeId: "test",
     seed: "s1",
