@@ -1,0 +1,74 @@
+import { resolvePuzzle } from "./puzzle.js";
+import type { Attempt, HintLevel, Screen, Task } from "./types.js";
+import type { World } from "./world.js";
+
+/** What survives a reload mid-route (F11): the task and the moves so far. Hints count too. */
+export interface PlaySession {
+  task: Task;
+  moves: string[][];
+  hintsUsed: HintLevel;
+}
+
+const DIFFICULTIES = new Set(["easy", "medium", "hard"]);
+const GENERATED_MODES = new Set(["free_journey", "scenario"]);
+
+function parseTask(raw: unknown): Task | null {
+  if (!raw || typeof raw !== "object") return null;
+  const t = raw as Record<string, unknown>;
+  switch (t.kind) {
+    case "intro":
+      return { kind: "intro" };
+    case "campaign":
+      return typeof t.levelId === "string" ? { kind: "campaign", levelId: t.levelId } : null;
+    case "daily":
+      return typeof t.dateKey === "string" ? { kind: "daily", dateKey: t.dateKey } : null;
+    case "generated":
+      if (typeof t.mode !== "string" || !GENERATED_MODES.has(t.mode)) return null;
+      if (!Number.isInteger(t.seedIndex) || (t.seedIndex as number) < 0) return null;
+      if (t.difficulty !== undefined && !DIFFICULTIES.has(t.difficulty as string)) return null;
+      return {
+        kind: "generated",
+        mode: t.mode as Extract<Task, { kind: "generated" }>["mode"],
+        seedIndex: t.seedIndex as number,
+        difficulty: t.difficulty as Extract<Task, { kind: "generated" }>["difficulty"],
+      };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Turns a saved session back into a planning screen, or null when it cannot
+ * be trusted: unknown shape, a task that no longer resolves, a daily task from
+ * another day, or moves that do not chain from the start along real edges.
+ */
+export function restorePlanning(world: World, raw: unknown, todayKey: string): Extract<Screen, { name: "planning" }> | null {
+  if (!raw || typeof raw !== "object") return null;
+  const s = raw as Record<string, unknown>;
+  const task = parseTask(s.task);
+  if (!task || (task.kind === "daily" && task.dateKey !== todayKey)) return null;
+  const hints = s.hintsUsed;
+  if (hints !== 0 && hints !== 1 && hints !== 2 && hints !== 3) return null;
+  // No moves yet (or undone back to the start) is still a session: the task and hints used must survive.
+  if (!Array.isArray(s.moves)) return null;
+  const puzzle = resolvePuzzle(world, task);
+  if (!puzzle) return null;
+  let at = puzzle.challenge.startStopId;
+  const moves: string[][] = [];
+  for (const move of s.moves) {
+    if (!Array.isArray(move) || move.length === 0) return null;
+    for (const id of move) {
+      const edge = typeof id === "string" ? world.edgeById.get(id) : undefined;
+      if (!edge || edge.from !== at) return null;
+      at = edge.to;
+    }
+    moves.push(move as string[]);
+  }
+  const attempt: Attempt = { moves, hintsUsed: hints, hintText: null, confirmReset: false };
+  return { name: "planning", task, attempt };
+}
+
+/** The part of a planning screen worth saving. */
+export function toPlaySession(screen: Extract<Screen, { name: "planning" }>): PlaySession {
+  return { task: screen.task, moves: screen.attempt.moves.map((m) => [...m]), hintsUsed: screen.attempt.hintsUsed };
+}

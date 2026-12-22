@@ -8,6 +8,13 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Fixed
 
+- Progress integrity (M14 Phase 4, from the AI playtest):
+  - Free Journey and Disruption wins now count toward Yolculuk Günlüğü and the achievements, so a Disruption win unlocks "Kesinti Çözücü". The intro tour counts for nothing, and the journal says which modes count (F03, D-018).
+  - Browser and Android Back during play opens the pause menu instead of leaving the game (F11).
+  - A reload mid-route brings the route and the hints used back in the same tab (F11).
+  - The daily share text ends with the game's address; a failed copy says so on screen and to screen readers (F22).
+  - Refused input shows a short note as well as the announcement: a closed stop, a number key with no option, finishing before the destination (F21).
+  - A chosen difficulty is now the difficulty you get. Where the generator used to fall back to another tier, a few derived seeds are tried in a fixed order, so the puzzle is still the same for every player (F15).
 - Mobile map and layout (M14 Phase 3, from the AI playtest):
   - On screens 900px wide or narrower the five mode filters fold behind one "Hatlar (n/5)" toggle, so the legend no longer covers stops (F07).
   - Stop labels stay inside the map and clear of the legend, zoom buttons and credits: each label goes above, below or beside its stop, slides sideways near an edge, and the destination and options are placed first. The camera leaves room for the label above the top stop (F07).

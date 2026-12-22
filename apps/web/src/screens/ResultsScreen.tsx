@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { formatShareableDailyResult, MASTERY_LABELS_TR, type Challenge, type CampaignLevel } from "../domain.js";
+import { MASTERY_LABELS_TR, type Challenge, type CampaignLevel } from "../domain.js";
+import { dailyShareText } from "../ui/share.js";
 import type { Screen } from "../game/types.js";
 import { stopName, type World } from "../game/world.js";
 import type { GameActions } from "../hooks/useGameActions.js";
@@ -17,7 +18,7 @@ interface Props {
 }
 
 export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: Props) {
-  const { task, outcome, shareCopied } = screen;
+  const { task, outcome, shareStatus } = screen;
   const { score, mastery, masteryReason, tradeoffNote } = outcome;
   const isDaily = task.kind === "daily";
   const verdict = score.valid ? MASTERY_LABELS_TR[mastery] : "Geçersiz rota";
@@ -28,7 +29,7 @@ export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: 
     return () => window.clearTimeout(timer);
   }, []);
 
-  const shareText = task.kind === "daily" ? formatShareableDailyResult(task.dateKey, score, mastery) : "";
+  const shareText = task.kind === "daily" ? dailyShareText(task.dateKey, score, mastery) : "";
   const ruleErrors = score.validation.errors.map((e) => describeRuleErrorTr(e, (id) => stopName(world, id))).join(" ");
 
   return (
@@ -95,8 +96,11 @@ export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: 
         )}
         {isDaily && (
           <button type="button" className="btn-outline" onClick={actions.share}>
-            {shareCopied ? "Sonuç Kopyalandı" : "Sonucu Paylaş"}
+            {shareStatus === "copied" ? "Sonuç Kopyalandı" : "Sonucu Paylaş"}
           </button>
+        )}
+        {isDaily && shareStatus === "failed" && (
+          <p className="muted-note">Kopyalanamadı. Önizlemedeki metni seçip kendin kopyala.</p>
         )}
         {nextLevel && (
           <button type="button" className="btn-ink chamfer" onClick={() => actions.startLevel(nextLevel)}>

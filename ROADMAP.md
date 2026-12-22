@@ -118,7 +118,7 @@ Milestones M8–M13 (campaign, progression, production hardening, public beta, g
 - [x] Phase 1: results that explain themselves. Mastery reason line, gap-based trade-off copy, hint limit and wording, consistent transfer labels, multi-tap guard (F01, F05, F08, F09, F12, F13). Scoring rules unchanged.
 - [x] Phase 2: accessibility. Pause dialog focus, focus on view change, result and hint announcements (F04, F10, F18, F24).
 - [x] Phase 3: mobile map. Legend overlap, label clipping and collisions, touch targets (F07, F14, F17, F19).
-- [ ] Phase 4: progress integrity. Journal counts, Back button, route kept across reload, share feedback (F03, F11, F21, F22).
+- [x] Phase 4: progress integrity. Journal counts, Back button, route kept across reload, share feedback (F03, F11, F21, F22, F15; D-018).
 - [ ] Phase 5: data credibility. Check İZBAN costs and the Alsancak branch against the source (F06, F25). Needs a decision and a dataset version bump.
 - [ ] Phase 6: decision density. At least 2 real choices per task; re-author Konak 1–4 (F02, F16). Needs a decision: it changes daily puzzles and campaign fingerprints.
 

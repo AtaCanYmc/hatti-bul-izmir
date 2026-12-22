@@ -2,12 +2,14 @@ import type { Attempt, GameAction, GameState, Screen, Task } from "./types.js";
 
 export const EMPTY_ATTEMPT: Attempt = { moves: [], hintsUsed: 0, hintText: null, confirmReset: false };
 
-export function createInitialState(todayKey: string): GameState {
+/** A fresh game on the home screen, or back in a route restored after a reload. */
+export function createInitialState(todayKey: string, resume: Extract<Screen, { name: "planning" }> | null = null): GameState {
   return {
-    screen: { name: "home" },
+    screen: resume ?? { name: "home" },
     overlay: "none",
     todayKey,
     announcement: "",
+    notice: null,
     tutorialDismissed: false,
     completions: 0,
   };
@@ -23,6 +25,7 @@ function toBriefing(state: GameState, task: Task): GameState {
     screen: { name: "briefing", task },
     overlay: "none",
     announcement: "",
+    notice: null,
     todayKey: task.kind === "daily" ? task.dateKey : state.todayKey,
     tutorialDismissed: task.kind === "intro" ? false : state.tutorialDismissed,
   };
@@ -42,7 +45,8 @@ function withAttempt(
   attempt: Attempt,
   announcement = state.announcement,
 ): GameState {
-  return { ...state, screen: { ...screen, attempt }, announcement };
+  // Any change to the route makes an earlier refusal note stale.
+  return { ...state, screen: { ...screen, attempt }, announcement, notice: null };
 }
 
 /**
@@ -76,6 +80,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case "announce":
       return { ...state, announcement: action.text };
+
+    case "refuse":
+      if (state.screen.name !== "planning") return state;
+      return { ...state, announcement: action.text, notice: { id: (state.notice?.id ?? 0) + 1, text: action.text } };
+
+    case "clearNotice":
+      return state.notice?.id === action.id ? { ...state, notice: null } : state;
 
     case "undo":
       return inPlanning(state, (screen) => {
@@ -114,6 +125,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           completions: completionId,
           overlay: "none",
           announcement: action.announcement,
+          notice: null,
           screen: {
             name: "results",
             task: screen.task,
@@ -121,7 +133,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
             outcome: action.outcome,
             completionId,
             replayStep: null,
-            shareCopied: false,
+            shareStatus: "idle",
           },
         };
       });
@@ -134,7 +146,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     // Leaving play also clears the live region, so no stale "… durağına geçildi." remains.
     case "goHome":
-      return { ...state, screen: { name: "home" }, overlay: "none", announcement: "" };
+      return { ...state, screen: { name: "home" }, overlay: "none", announcement: "", notice: null };
 
     case "openOverlay":
       if (action.overlay === "pause" && state.screen.name !== "planning") return state;
@@ -170,7 +182,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case "shareCopied": {
       const { screen } = state;
       if (screen.name !== "results") return state;
-      return { ...state, screen: { ...screen, shareCopied: action.copied } };
+      // Visible on the button or as a note, and read out either way (F22).
+      return {
+        ...state,
+        screen: { ...screen, shareStatus: action.copied ? "copied" : "failed" },
+        announcement: action.copied ? "Sonuç panoya kopyalandı." : "Sonuç kopyalanamadı.",
+      };
     }
   }
 }

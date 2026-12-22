@@ -19,6 +19,7 @@ export {
   parseProgressState,
   recordCampaignAttempt,
   recordDailyAttempt,
+  recordJourneyCompletion,
   STORAGE_KEY,
 } from "../../../src/campaign/index.js";
 export type {

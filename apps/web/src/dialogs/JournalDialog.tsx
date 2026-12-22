@@ -15,6 +15,9 @@ export function JournalDialog({ progress, onClose }: { progress: PlayerProgressS
           Kapat
         </button>
       </div>
+      <p className="muted-note journal-scope">
+        Seferberlik, Günün Görevi, Serbest Yolculuk ve Kesinti Görevleri sayılır. Tanıtım turu sayılmaz.
+      </p>
       <div className="journal-hero-strip">
         <div className="journal-stat">
           <strong>{progress.totalCompletedMissions}</strong>

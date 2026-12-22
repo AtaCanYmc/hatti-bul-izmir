@@ -142,6 +142,15 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** A state library (new dependency for one reducer); keep a single file and only add tests (does not fix the coupling or the needless map work); an import-boundary plugin (no new dependency needed: `no-restricted-imports` and `no-restricted-globals` cover it).
 - **Consequences:** Gameplay, scoring, campaign definitions and visuals are unchanged (pixel-compared on six screens at desktop and mobile). One visible fix: the home map no longer shows the previous task's route. New code must respect the layers or lint fails in CI.
 
+## D-018 — Which modes count toward the journal and achievements
+
+- **Status:** Accepted
+- **Date:** 2026-12-22
+- **Context:** Only Campaign and Daily completions updated the Yolculuk Günlüğü stats (missions, stops, mode usage) and the achievements. The AI playtest (F03) found a fresh profile at "Görev 0" after an intro and a Free Journey win, and "Kesinti Çözücü" still locked after a Disruption win, because the Disruption mode itself never recorded anything.
+- **Decision:** Valid completions in Campaign, Daily, Free Journey and Disruption all count toward the journal stats and achievements. Free Journey and Disruption change only those stats: they keep no per-task record, best score or streak. The intro tour is a tutorial and records nothing. The journal says which modes count.
+- **Alternatives:** Count the intro too (a scripted tour would unlock "İlk Yolculuk" without a real choice); keep Campaign and Daily only and explain it (leaves "Kesinti Çözücü" unreachable from the mode named after it).
+- **Consequences:** Stored progress keeps its schema; existing saves gain counts only from new completions. Campaign unlocks, daily history and the daily streak are unchanged.
+
 ## How to add a decision
 
 Use this format:

@@ -23,6 +23,7 @@ export {
   parseProgressState,
   recordCampaignAttempt,
   recordDailyAttempt,
+  recordJourneyCompletion,
   STORAGE_KEY,
   STORAGE_SCHEMA_VERSION,
 } from "./storage.js";

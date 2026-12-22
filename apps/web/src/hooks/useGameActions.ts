@@ -1,7 +1,6 @@
 import { useMemo, type Dispatch } from "react";
 import { soundEngine } from "../audio/soundEngine.js";
 import {
-  formatShareableDailyResult,
   getIstanbulDailyDateKey,
   getProgressiveHint,
   MASTERY_LABELS_TR,
@@ -16,6 +15,7 @@ import { moveAnnouncement, type RouteView } from "../game/selectors.js";
 import type { GameAction, GameState, GeneratedMode, Outcome, Overlay } from "../game/types.js";
 import { lineLabel, stopName, type World } from "../game/world.js";
 import { copyText } from "../ui/clipboard.js";
+import { dailyShareText } from "../ui/share.js";
 
 interface Context {
   world: World;
@@ -57,13 +57,14 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
       },
       closeOverlay: () => dispatch({ type: "closeOverlay" }),
       togglePause: () => dispatch({ type: "togglePause" }),
+      pause: () => dispatch({ type: "openOverlay", overlay: "pause" }),
       dismissTutorial: () => dispatch({ type: "dismissTutorial" }),
 
       pick: (option: MoveOption) => {
         if (!attempt) return;
         const first = option.edges[0]!;
         if (option.closed) {
-          dispatch({ type: "announce", text: `${stopName(world, first.to)} bu görevde kapalı.` });
+          dispatch({ type: "refuse", text: `${stopName(world, first.to)} bu görevde kapalı.` });
           soundEngine.playInvalid();
           return;
         }
@@ -71,6 +72,9 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
         if (first.kind === "transfer") soundEngine.playTransfer();
         else soundEngine.playStep();
       },
+
+      /** A number key with no option behind it (F21). */
+      refuseKey: (n: number) => dispatch({ type: "refuse", text: `${n} numaralı seçenek yok.` }),
 
       undo: () => {
         if (!attempt || attempt.moves.length === 0) return;
@@ -101,7 +105,7 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
         if (!attempt || !challenge || !route) return false;
         if (!route.atDestination) {
           soundEngine.playInvalid();
-          dispatch({ type: "announce", text: "Henüz hedef durağa ulaşmadınız." });
+          dispatch({ type: "refuse", text: "Henüz hedef durağa ulaşmadınız." });
           return false;
         }
         const outcome = evaluateAttempt(world, challenge, paretoFront, attempt);
@@ -113,7 +117,7 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
 
       share: () => {
         if (screen.name !== "results" || screen.task.kind !== "daily") return;
-        const text = formatShareableDailyResult(screen.task.dateKey, screen.outcome.score, screen.outcome.mastery);
+        const text = dailyShareText(screen.task.dateKey, screen.outcome.score, screen.outcome.mastery);
         void copyText(text).then((copied) => dispatch({ type: "shareCopied", copied }));
       },
     };

@@ -74,13 +74,14 @@ interface KeyboardHandlers {
   onPick: (option: MoveOption) => void;
   onUndo: () => void;
   onPause: () => void;
+  onRefuse: (digit: number) => void;
 }
 
-/** Gameplay shortcuts: 1–9 pick an option, Ctrl/Cmd+Z undoes, Escape pauses. */
-export function useGameKeyboard({ enabled, options, onPick, onUndo, onPause }: KeyboardHandlers) {
-  const latest = useRef({ options, onPick, onUndo, onPause });
+/** Gameplay shortcuts: 1–9 pick an option (or say there is none), Ctrl/Cmd+Z undoes, Escape pauses. */
+export function useGameKeyboard({ enabled, options, onPick, onUndo, onPause, onRefuse }: KeyboardHandlers) {
+  const latest = useRef({ options, onPick, onUndo, onPause, onRefuse });
   useEffect(() => {
-    latest.current = { options, onPick, onUndo, onPause };
+    latest.current = { options, onPick, onUndo, onPause, onRefuse };
   });
 
   useEffect(() => {
@@ -99,10 +100,9 @@ export function useGameKeyboard({ enabled, options, onPick, onUndo, onPause }: K
       }
       if (e.key >= "1" && e.key <= "9") {
         const option = h.options[Number(e.key) - 1];
-        if (option) {
-          e.preventDefault();
-          h.onPick(option);
-        }
+        e.preventDefault();
+        if (option) h.onPick(option);
+        else h.onRefuse(Number(e.key));
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -110,3 +110,42 @@ export function useGameKeyboard({ enabled, options, onPick, onUndo, onPause }: K
   }, [enabled]);
 }
 
+
+const PLAY_ENTRY = { hattiBulPlay: true };
+const onPlayEntry = () => (window.history.state as typeof PLAY_ENTRY | null)?.hattiBulPlay === true;
+
+/**
+ * Browser and Android Back during play opens the pause menu instead of
+ * leaving the game (F11). Play adds one history entry with the same URL; Back
+ * lands on the entry below it, so the entry is pushed again and the menu
+ * opens. The entry is reused, never stacked, so at most one extra Back is
+ * needed to leave from the home screen.
+ */
+export function useBackOpensPause(inPlay: boolean, onBack: () => void) {
+  const latest = useRef(onBack);
+  useEffect(() => {
+    latest.current = onBack;
+  });
+
+  useEffect(() => {
+    if (!inPlay) return;
+    if (!onPlayEntry()) window.history.pushState(PLAY_ENTRY, "");
+    const onPop = () => {
+      if (onPlayEntry()) return;
+      window.history.pushState(PLAY_ENTRY, "");
+      latest.current();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [inPlay]);
+}
+
+/** Clears a refusal note after a moment; a newer note restarts the clock. */
+export function useNoticeTimer(notice: GameState["notice"], dispatch: Dispatch<GameAction>) {
+  const id = notice?.id;
+  useEffect(() => {
+    if (id === undefined) return;
+    const timer = window.setTimeout(() => dispatch({ type: "clearNotice", id }), 2600);
+    return () => window.clearTimeout(timer);
+  }, [id, dispatch]);
+}
