@@ -8,6 +8,9 @@ import izmirLandRaw from "./izmirLand.json";
  */
 export const IZMIR_LAND_GEOJSON = izmirLandRaw;
 
+/** When the coastline's OpenStreetMap data was taken (ISO time), from the asset's provenance. */
+export const IZMIR_LAND_OSM_TIMESTAMP: string = izmirLandRaw.metadata.osmTimestamp;
+
 /** District names drawn on the map board. */
 export const IZMIR_DISTRICTS_GEOJSON = {
   type: "FeatureCollection" as const,
