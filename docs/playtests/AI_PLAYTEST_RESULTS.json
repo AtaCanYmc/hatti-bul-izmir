@@ -1,0 +1,3629 @@
+{
+ "schema": "hatti-bul-ai-playtest/v1",
+ "date": "2026-12-22",
+ "target": "https://atacanymc.com.tr/hatti-bul-izmir/",
+ "build": "live GitHub Pages build (M13, dataset 2026.12.21-izmir-m5)",
+ "method": "10 independent AI agents, each driving its own headless Playwright browser context through a local HTTP step driver; UI-only knowledge (no source, solver, docs or app state).",
+ "disclaimer": "AI agent playtest. No human players took part. Scores are subjective AI judgments; measured fields come from driver output. Wall times are automation times, not human think time.",
+ "matrix": [
+  {
+   "persona": "First-time player (no instructions, fresh profile)",
+   "key": "first-time",
+   "browser": "chromium",
+   "device": "desktop",
+   "viewport": "1440x900"
+  },
+  {
+   "persona": "Casual gamer (short attention span, skips long text)",
+   "key": "casual",
+   "browser": "firefox (Playwright, headless)",
+   "device": "desktop",
+   "viewport": "1440x900"
+  },
+  {
+   "persona": "Hardcore puzzle gamer",
+   "key": "hardcore",
+   "browser": "chromium",
+   "device": "desktop",
+   "viewport": "1440x900 (from screenshot)"
+  },
+  {
+   "persona": "İzmir local",
+   "key": "izmir-local",
+   "browser": "webkit (Playwright, headless)",
+   "device": "desktop",
+   "viewport": "1440x900"
+  },
+  {
+   "persona": "Tourist (non-Turkish speaker, little Turkish, on phone)",
+   "key": "tourist",
+   "browser": "chromium",
+   "device": "mobile",
+   "viewport": "412x839"
+  },
+  {
+   "persona": "Mobile gamer (tap-only, no keyboard)",
+   "key": "mobile",
+   "browser": "webkit (Playwright)",
+   "device": "iPhone 13 emulation, touch",
+   "viewport": "390x664 portrait; 844x390 landscape tested"
+  },
+  {
+   "persona": "UI/UX expert",
+   "key": "uiux",
+   "browser": "chromium",
+   "device": "desktop",
+   "viewport": "1440x900 default; also measured 1920x1080, 1024x768, 768x1024"
+  },
+  {
+   "persona": "Professional game designer",
+   "key": "designer",
+   "browser": "firefox (Playwright, headless)",
+   "device": "desktop",
+   "viewport": "1440x900"
+  },
+  {
+   "persona": "Accessibility tester (keyboard-only, aria tree inspection)",
+   "key": "accessibility",
+   "browser": "chromium",
+   "device": "desktop",
+   "viewport": "1440x900; 720x450 (200% zoom approximation) for daily; reducedMotion=reduce emulated from daily onward"
+  },
+  {
+   "persona": "Adversarial tester",
+   "key": "adversarial",
+   "browser": "chromium",
+   "device": "mobile (Playwright mobile profile) + forced 320x480",
+   "viewport": "412x839 (default), 320x480 (tested)"
+  }
+ ],
+ "measured": {
+  "agents": 10,
+  "sessionsAttempted": 60,
+  "sessionsCompleted": 54,
+  "byMode": {
+   "intro": {
+    "attempted": 8,
+    "completed": 8
+   },
+   "daily": {
+    "attempted": 10,
+    "completed": 9
+   },
+   "campaign": {
+    "attempted": 27,
+    "completed": 25
+   },
+   "free": {
+    "attempted": 11,
+    "completed": 9
+   },
+   "disruption": {
+    "attempted": 4,
+    "completed": 3
+   }
+  },
+  "uncaughtErrors": 0,
+  "consoleErrors": 0,
+  "screenshotsCaptured": 236,
+  "noHorizontalOverflowAt": [
+   "1920x1080",
+   "1024x768",
+   "768x1024"
+  ],
+  "storageCorruptionFallback": "clean profile, no prototype pollution (adversarial)",
+  "reducedMotionRespected": true,
+  "completedProgressSurvivesReload": true
+ },
+ "scores": {
+  "fun": {
+   "n": 10,
+   "mean": 58,
+   "min": 55,
+   "max": 68
+  },
+  "uiux": {
+   "n": 10,
+   "mean": 68,
+   "min": 60,
+   "max": 72
+  },
+  "learnability": {
+   "n": 10,
+   "mean": 70,
+   "min": 50,
+   "max": 75
+  },
+  "strategicDepth": {
+   "n": 10,
+   "mean": 48,
+   "min": 40,
+   "max": 62
+  },
+  "visualIdentity": {
+   "n": 10,
+   "mean": 79,
+   "min": 70,
+   "max": 86
+  },
+  "replayability": {
+   "n": 10,
+   "mean": 56,
+   "min": 45,
+   "max": 66
+  },
+  "mobileUX": {
+   "n": 3,
+   "mean": 59,
+   "min": 55,
+   "max": 64
+  },
+  "audioMotion": {
+   "n": 1,
+   "mean": 65,
+   "min": 65,
+   "max": 65
+  },
+  "accessibility": {
+   "n": 3,
+   "mean": 64,
+   "min": 60,
+   "max": 66
+  },
+  "stability": {
+   "n": 10,
+   "mean": 89,
+   "min": 85,
+   "max": 92
+  }
+ },
+ "findings": [
+  {
+   "id": "F01",
+   "severity": "high",
+   "category": "scoring-feedback",
+   "title": "Mastery tier looks arbitrary because the rule behind it is never shown",
+   "reportedBy": [
+    "first-time",
+    "hardcore",
+    "tourist",
+    "mobile",
+    "uiux",
+    "designer",
+    "adversarial"
+   ],
+   "frequency": 7,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [
+    "Play the intro and stay on the T line to Karataş",
+    "Compare with the 2026-12-22 daily played optimally with one hint"
+   ],
+   "expected": "Result screen explains why a tier was given",
+   "actual": "Intro ~24 dk vs best ~17 dk, Süre +0, gets USTALIK 3/3; optimal daily with 1 hint gets VERİMLİ 2/3; no reason shown",
+   "evidence": [
+    "evidence/UX-06-intro-result.jpg",
+    "evidence/A11Y-14-daily-result-720.jpg"
+   ],
+   "recommendation": "Add one reason line under the mastery badge: 'Aktarmasız rotalar içinde en hızlısı' / 'İpucu kullandın: en fazla 2/3'. Show the Pareto idea in the briefing once.",
+   "triageNote": "Consistent with the documented rule (Pareto on time × transfers: a slower 0-transfer route is non-dominated; any hint caps mastery at 2/3). The defect is explanation, not scoring."
+  },
+  {
+   "id": "F02",
+   "severity": "high",
+   "category": "game-design",
+   "title": "Daily 2026-12-22 and campaign Konak 1–3 offer exactly one option; subtitles promise transfer lessons",
+   "reportedBy": [
+    "first-time",
+    "casual",
+    "hardcore",
+    "izmir-local",
+    "mobile",
+    "designer"
+   ],
+   "frequency": 6,
+   "effort": "L",
+   "confirmed": true,
+   "repro": [
+    "Open Günün Görevi on 2026-12-22",
+    "Open Seferberlik › Konak 1, 2, 3"
+   ],
+   "expected": "At least 2 real route choices per task; level 2 'Kısa aktarma denemesi' contains a transfer",
+   "actual": "Each task is one forced move, solved with one tap; 4 of 8 designer sessions had zero real choices",
+   "evidence": [
+    "evidence/first-14-c2-play.jpg"
+   ],
+   "recommendation": "Add a minimum-decision constraint (≥2 choice points) to generation; re-author Konak 1–3. Requires a decision: it changes daily puzzles and pinned campaign fingerprints.",
+   "triageNote": "Known follow-up from D-016."
+  },
+  {
+   "id": "F03",
+   "severity": "high",
+   "category": "progress",
+   "title": "Yolculuk Günlüğü and achievements do not reflect intro, free-journey or disruption completions",
+   "reportedBy": [
+    "uiux",
+    "designer"
+   ],
+   "frequency": 2,
+   "effort": "M",
+   "confirmed": true,
+   "repro": [
+    "Fresh profile",
+    "Complete the intro and one Serbest Yolculuk task",
+    "Open Yolculuk Günlüğü"
+   ],
+   "expected": "Completed tasks counted; 'İlk Yolculuk' unlocked",
+   "actual": "Görev 0, Durak 0, 0/12 badges, 'İlk Yolculuk' Kilitli; designer after 8 sessions saw 'Görev 5', 'Vapur 0' despite a ferry ride; 'Kesinti Çözücü' stays locked after a disruption win",
+   "evidence": [
+    "evidence/UX-14-journal.jpg",
+    "evidence/designer-30-journal.jpg"
+   ],
+   "recommendation": "Record every completed mode in the journal, or state in the journal which modes count. Add an E2E test per mode.",
+   "triageNote": "Verify whether only campaign/daily are meant to count; even then the copy must say so."
+  },
+  {
+   "id": "F04",
+   "severity": "high",
+   "category": "accessibility",
+   "title": "Pause dialog (Escape) does not take or trap focus and Escape does not close it",
+   "reportedBy": [
+    "accessibility"
+   ],
+   "frequency": 1,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [
+    "Start any task, press Escape",
+    "Press Tab, then Escape again"
+   ],
+   "expected": "Focus moves into 'Duraklatıldı', stays there, Escape closes it and returns focus",
+   "actual": "Focus stays on body, Tab walks the panel behind the modal, second Escape does nothing, Enter on a background option still advances the route",
+   "evidence": [
+    "evidence/A11Y-22-pause.jpg"
+   ],
+   "recommendation": "Reuse the focus-trap used by 'Hakkında ve Veri' (which works) for the pause dialog; make the background inert.",
+   "triageNote": "The About dialog passes the same checks, so this is a gap in one dialog."
+  },
+  {
+   "id": "F05",
+   "severity": "high",
+   "category": "integrity",
+   "title": "Hint limit not enforced after 3/3; hint usable after reaching the destination",
+   "reportedBy": [
+    "adversarial",
+    "tourist"
+   ],
+   "frequency": 2,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [
+    "Start a free task",
+    "Press İpucu 3 times, move once, press İpucu again"
+   ],
+   "expected": "İpucu disabled at 3/3 and after arrival",
+   "actual": "Keeps naming the next stop at every position, walking the player to the goal; after arrival it can still be pressed and mastery drops",
+   "evidence": [
+    "evidence/ADV-15-offlineHintSpam.jpg"
+   ],
+   "recommendation": "Disable İpucu at 3/3 and once the destination is reached; add a unit test on the hint counter.",
+   "triageNote": null
+  },
+  {
+   "id": "F06",
+   "severity": "high",
+   "category": "data",
+   "title": "İZBAN ride times implausible and Alsancak placed on the main line",
+   "reportedBy": [
+    "hardcore",
+    "izmir-local"
+   ],
+   "frequency": 2,
+   "effort": "M",
+   "confirmed": true,
+   "repro": [
+    "Campaign Konak 5, reach Halkapınar",
+    "Read the İZBAN options"
+   ],
+   "expected": "Times close to the timetable (Halkapınar–Aliağa is roughly an hour); Alsancak a spur off Halkapınar",
+   "actual": "'İ Aliağa · 19 durak ~7 dk', 'İ Selçuk · 18 durak ~12 dk' next to 'Alsancak Gar · 2 durak ~9 dk' by tram; drawn order Kemer–Hilal–Alsancak–Halkapınar",
+   "evidence": [
+    "evidence/hardcore-12-l5-aliaga.jpg",
+    "evidence/izmir-22-camp5.jpg",
+    "evidence/izmir-24-camp5-alsancak.jpg"
+   ],
+   "recommendation": "Re-derive İZBAN edge costs from the source timetable and fix the Alsancak branch; re-run campaign solvability and benchmark. Skews best routes (Konak 4: 2-transfer ~16 dk beats direct metro ~18 dk).",
+   "triageNote": "Observed by two personas from UI text; needs confirmation against the source snapshot before changing data."
+  },
+  {
+   "id": "F07",
+   "severity": "high",
+   "category": "mobile",
+   "title": "On phones, map overlays cover the stops and labels the player needs; labels clipped and left over from the previous task",
+   "reportedBy": [
+    "mobile",
+    "tourist",
+    "adversarial",
+    "first-time",
+    "casual",
+    "uiux"
+   ],
+   "frequency": 6,
+   "effort": "M",
+   "confirmed": true,
+   "repro": [
+    "iPhone 13 / 412 px, start a disruption or free task"
+   ],
+   "expected": "Start, destination and option labels visible",
+   "actual": "Mode legend (y 8–92) covers ~1/3 of the 279 px map; option and destination labels sit under it, under 'Ses Açık' and the zoom control; labels cut at the edge ('ettin Altay'); 'Üçkuyular İskele' from the daily stays on the next map; at 320×480 legend covers ~60% of the map",
+   "evidence": [
+    "evidence/mobile-11-disr-start.jpg",
+    "evidence/mobile-22-free.jpg",
+    "evidence/ADV-19-320kesinti.jpg",
+    "evidence/UX-18-plan-1024x768.jpg"
+   ],
+   "recommendation": "Collapse the mode legend into one toggle on narrow screens, add overlay heights to camera padding, clear labels on task change, enable label collision.",
+   "triageNote": null
+  },
+  {
+   "id": "F08",
+   "severity": "medium",
+   "category": "scoring-feedback",
+   "title": "Result copy contradicts the numbers on rounding ties",
+   "reportedBy": [
+    "casual",
+    "hardcore",
+    "izmir-local"
+   ],
+   "frequency": 3,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [
+    "Free task where your route shows '~27 dk · 0 aktarma' and the best '~27 dk · 2 aktarma'"
+   ],
+   "expected": "No 'faster route' claim when displayed times are equal; no 'least transfers' claim on a tie",
+   "actual": "'~27 dakikalık daha hızlı bir yol da var'; 'En az aktarmalı yolu seçtin' when transfers only tie",
+   "evidence": [
+    "evidence/CASUAL-16-free4-result.jpg",
+    "evidence/hardcore-18-l6-result.jpg"
+   ],
+   "recommendation": "Phrase the gap as a difference ('1 dk daha hızlı') and only when ≥1 displayed minute; distinguish 'eşit' from 'en az'.",
+   "triageNote": null
+  },
+  {
+   "id": "F09",
+   "severity": "medium",
+   "category": "scoring-feedback",
+   "title": "Transfer labels and counts disagree",
+   "reportedBy": [
+    "first-time",
+    "designer"
+   ],
+   "frequency": 2,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [
+    "Campaign Konak 4: first option 'A Konak aktarma · Metro yürü'",
+    "Finish"
+   ],
+   "expected": "Same transfer count in option, counter, hint and result",
+   "actual": "Result shows '0 aktarma' after an 'aktarma' row; hint 1's transfer count contradicts the Aktarma counter",
+   "evidence": [
+    "evidence/first-20-c4-s1.jpg"
+   ],
+   "recommendation": "Define whether a walk at the start counts, then use one helper for label, counter, hint and result.",
+   "triageNote": null
+  },
+  {
+   "id": "F10",
+   "severity": "medium",
+   "category": "accessibility",
+   "title": "Screen-reader gaps: focus drops to body on view change; result and hints not announced; option names omit the line badge; diamonds colour-only; difficulty buttons lack aria-pressed",
+   "reportedBy": [
+    "accessibility",
+    "casual",
+    "uiux",
+    "hardcore"
+   ],
+   "frequency": 4,
+   "effort": "M",
+   "confirmed": true,
+   "repro": [
+    "Keyboard-only: Başla, pick an option, finish"
+   ],
+   "expected": "Focus moves to the new view's heading; result and hint announced; names include mode/line",
+   "actual": "document.activeElement = BODY after each change; live region still 'Karataş durağına geçildi.' on the result; button name '1 Karantina · 6 durak ~16 dk'; 2/3 read as '◆ ◆ ◆'",
+   "evidence": [
+    "evidence/A11Y-14-daily-result-720.jpg"
+   ],
+   "recommendation": "Focus the heading on view change, announce result and hint text, include mode in option names, give diamonds a text equivalent, add aria-pressed.",
+   "triageNote": null
+  },
+  {
+   "id": "F11",
+   "severity": "medium",
+   "category": "progress",
+   "title": "Back button leaves the game; route in progress lost on reload",
+   "reportedBy": [
+    "tourist",
+    "mobile",
+    "adversarial"
+   ],
+   "frequency": 3,
+   "effort": "M",
+   "confirmed": true,
+   "repro": [
+    "Start a task, make 2 moves, press browser/Android Back (or reload)"
+   ],
+   "expected": "Back returns to the menu; reload resumes or warns",
+   "actual": "Back goes to the previous site/about:blank; reload restarts with no route",
+   "evidence": [],
+   "recommendation": "Push a history entry per screen and map Back to pause/menu; persist the current route per task.",
+   "triageNote": null
+  },
+  {
+   "id": "F12",
+   "severity": "medium",
+   "category": "integrity",
+   "title": "Rapid taps on 'Rotayı bitir' can skip the result screen",
+   "reportedBy": [
+    "adversarial"
+   ],
+   "frequency": 1,
+   "effort": "S",
+   "confirmed": false,
+   "repro": [
+    "Intro, reach the destination, triple-tap 'Rotayı bitir'"
+   ],
+   "expected": "Result screen shown",
+   "actual": "Opened Serbest Görev 1 directly (1 of 3 tries); triple-tap on Başla once fired İpucu",
+   "evidence": [
+    "evidence/ADV-06-finish.jpg"
+   ],
+   "recommendation": "Ignore input for ~300 ms after a view change or move result actions away from the finish button position.",
+   "triageNote": null
+  },
+  {
+   "id": "F13",
+   "severity": "medium",
+   "category": "hints",
+   "title": "Hint wording: shared stop names, refers to where you stand, stale hints remain",
+   "reportedBy": [
+    "casual",
+    "designer",
+    "adversarial"
+   ],
+   "frequency": 3,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [
+    "Free task with two Koruluk options (Hat 72, Hat 691); press İpucu 3 times",
+    "Undo to the start after a 'no path' hint"
+   ],
+   "expected": "Hint identifies one option; obsolete hints cleared",
+   "actual": "'Sıradaki önerilen durak Koruluk' with two Koruluk rows; hint 2 'Konak aktarma noktasını kullan' while at Konak; 'no valid path' hint still shown after undoing to start",
+   "evidence": [
+    "evidence/CASUAL-16-free4-result.jpg"
+   ],
+   "recommendation": "Name line + stop in hint 3, skip transfer points already reached, clear hints on undo/reset.",
+   "triageNote": null
+  },
+  {
+   "id": "F14",
+   "severity": "medium",
+   "category": "mobile",
+   "title": "Map labels are not clickable and taps must hit the dot",
+   "reportedBy": [
+    "mobile",
+    "uiux"
+   ],
+   "frequency": 2,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [
+    "Click a stop label on the map; tap 16 px from a stop centre"
+   ],
+   "expected": "Label and a ~44 px area select the stop",
+   "actual": "Canvas intercepts label clicks; off-centre tap ignored",
+   "evidence": [],
+   "recommendation": "Make labels part of the hit area or widen the stop hit radius on touch.",
+   "triageNote": null
+  },
+  {
+   "id": "F15",
+   "severity": "medium",
+   "category": "ui",
+   "title": "Difficulty click once produced a task of a different difficulty",
+   "reportedBy": [
+    "casual"
+   ],
+   "frequency": 1,
+   "effort": "S",
+   "confirmed": false,
+   "repro": [
+    "Serbest Yolculuk, click 'Orta', start"
+   ],
+   "expected": "'Zorluk: Orta'",
+   "actual": "'Zorluk: Kolay' (single occurrence)",
+   "evidence": [],
+   "recommendation": "Re-test; add E2E asserting the briefing difficulty.",
+   "triageNote": null
+  },
+  {
+   "id": "F16",
+   "severity": "medium",
+   "category": "content",
+   "title": "Campaign titles and chapter do not match where levels are set",
+   "reportedBy": [
+    "izmir-local",
+    "designer",
+    "hardcore"
+   ],
+   "frequency": 3,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [
+    "Seferberlik › Konak: read level titles vs. map"
+   ],
+   "expected": "Konak chapter levels in/near Konak; 'Körfez Kıyısı' on the shore",
+   "actual": "'Körfez Kıyısı' is a 0-transfer bus loop in Buca; a Konak level is set in Gaziemir; 'İki Mod' solvable with metro only",
+   "evidence": [],
+   "recommendation": "Rename or re-author levels; pair with F02.",
+   "triageNote": null
+  },
+  {
+   "id": "F17",
+   "severity": "low",
+   "category": "mobile",
+   "title": "Touch devices are told to press 1–9",
+   "reportedBy": [
+    "mobile"
+   ],
+   "frequency": 1,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [
+    "Start a task on a phone"
+   ],
+   "expected": "Touch wording",
+   "actual": "Keyboard instruction shown",
+   "evidence": [],
+   "recommendation": "Detect pointer: coarse and swap the hint text.",
+   "triageNote": null
+  },
+  {
+   "id": "F18",
+   "severity": "low",
+   "category": "accessibility",
+   "title": "Small targets: zoom 29×29, 'Kapat' 53×24, footer links 28 px",
+   "reportedBy": [
+    "mobile",
+    "accessibility"
+   ],
+   "frequency": 2,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [],
+   "expected": "≥44 px on touch",
+   "actual": "Measured boundingBox values",
+   "evidence": [],
+   "recommendation": "Enlarge on coarse pointers.",
+   "triageNote": null
+  },
+  {
+   "id": "F19",
+   "severity": "low",
+   "category": "ui",
+   "title": "Important controls out of view: 'Rotayı bitir' below fold at 768×1024; result opens scrolled to bottom at 720×450 and on phones",
+   "reportedBy": [
+    "uiux",
+    "accessibility",
+    "mobile"
+   ],
+   "frequency": 3,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [],
+   "expected": "Score and finish visible",
+   "actual": "Finish bottom 1066 > 1024; score scrolled away",
+   "evidence": [
+    "evidence/A11Y-14-daily-result-720.jpg"
+   ],
+   "recommendation": "Scroll result panel to top on open; keep finish sticky.",
+   "triageNote": null
+  },
+  {
+   "id": "F20",
+   "severity": "low",
+   "category": "i18n",
+   "title": "No English option; map controls mix English ('Zoom in')",
+   "reportedBy": [
+    "tourist",
+    "uiux"
+   ],
+   "frequency": 2,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [],
+   "expected": "Consistent language",
+   "actual": "Only English strings are MapLibre aria-labels",
+   "evidence": [],
+   "recommendation": "Translate MapLibre control labels; English UI stays a scope decision.",
+   "triageNote": null
+  },
+  {
+   "id": "F21",
+   "severity": "low",
+   "category": "feedback",
+   "title": "Refused inputs give no visible feedback (closed stop, out-of-range digit)",
+   "reportedBy": [
+    "designer",
+    "first-time"
+   ],
+   "frequency": 2,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [],
+   "expected": "Short visible message",
+   "actual": "Nothing happens",
+   "evidence": [],
+   "recommendation": "Show a toast/inline note alongside the existing announcement.",
+   "triageNote": null
+  },
+  {
+   "id": "F22",
+   "severity": "low",
+   "category": "feedback",
+   "title": "Share gives no visible feedback and the text has no game link",
+   "reportedBy": [
+    "adversarial",
+    "casual"
+   ],
+   "frequency": 2,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [],
+   "expected": "'Kopyalandı' and a URL",
+   "actual": "Clipboard text without link; no confirmation",
+   "evidence": [
+    "evidence/ADV-06-finish.jpg"
+   ],
+   "recommendation": "Append the play URL; show 'Kopyalandı'.",
+   "triageNote": null
+  },
+  {
+   "id": "F23",
+   "severity": "low",
+   "category": "ui",
+   "title": "Stale live-region text ('X durağına geçildi.') shown on the main menu",
+   "reportedBy": [
+    "designer"
+   ],
+   "frequency": 1,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [],
+   "expected": "Cleared on leaving play",
+   "actual": "Visible on menu",
+   "evidence": [],
+   "recommendation": "Clear on view change.",
+   "triageNote": null
+  },
+  {
+   "id": "F24",
+   "severity": "low",
+   "category": "accessibility",
+   "title": "Locked campaign stages ~1.4:1 contrast; campaign tabs ignore arrow keys; '≡' button name mismatch",
+   "reportedBy": [
+    "uiux",
+    "accessibility",
+    "hardcore"
+   ],
+   "frequency": 3,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [],
+   "expected": "3:1 for UI; roving tabindex",
+   "actual": "Measured",
+   "evidence": [],
+   "recommendation": "Raise locked-stage contrast, add arrow-key tabs, align accessible name.",
+   "triageNote": null
+  },
+  {
+   "id": "F25",
+   "severity": "low",
+   "category": "data",
+   "title": "Ferry 17 vs 15 dk by direction; no ESHOT line numbers; no per-source retrieval date in 'Hakkında ve Veri'",
+   "reportedBy": [
+    "izmir-local"
+   ],
+   "frequency": 1,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [],
+   "expected": "Symmetric or explained; line numbers; dates",
+   "actual": "As quoted",
+   "evidence": [],
+   "recommendation": "Show retrieval dates; review ferry costs with F06.",
+   "triageNote": null
+  },
+  {
+   "id": "F26",
+   "severity": "low",
+   "category": "integrity",
+   "title": "Clock rollback replays past dailies; offline reload fails",
+   "reportedBy": [
+    "adversarial"
+   ],
+   "frequency": 1,
+   "effort": "S",
+   "confirmed": true,
+   "repro": [],
+   "expected": "—",
+   "actual": "Works as client-only design implies",
+   "evidence": [],
+   "recommendation": "Accept (no backend by design); document. Offline is out of scope.",
+   "triageNote": "By design for a backend-free game; listed for completeness."
+  },
+  {
+   "id": "F27",
+   "severity": "low",
+   "category": "game-design",
+   "title": "Scoring is coarse (120–150) and undo is free, so trial and error equals planning",
+   "reportedBy": [
+    "hardcore",
+    "designer"
+   ],
+   "frequency": 2,
+   "effort": "M",
+   "confirmed": true,
+   "repro": [],
+   "expected": "Skill visible in score",
+   "actual": "All completions 120–150; +100 for finishing",
+   "evidence": [],
+   "recommendation": "Consider a small undo/move-efficiency component in a future scoring version (needs a decision: scoring compatibility).",
+   "triageNote": "Design proposal, not a defect."
+  }
+ ],
+ "limitations": [
+  "Headless browsers: audio could not be heard; only the sound toggle was checked.",
+  "No real screen reader and no axe scan; accessibility judged from the accessibility tree and keyboard behaviour.",
+  "Mobile is device emulation (Pixel 7, iPhone 13); no real devices, no pinch-zoom.",
+  "Only the 2026-12-22 daily was available.",
+  "Personas are simulated by AI; the tourist persona still parsed Turkish text.",
+  "Campaign play reached Konak levels 1–6 only; later chapters untested."
+ ],
+ "agents": [
+  {
+   "persona": "First-time player (no instructions, fresh profile)",
+   "browser": "chromium",
+   "device": "desktop",
+   "viewport": "1440x900",
+   "sessions": [
+    {
+     "mode": "intro",
+     "task": "Fahrettin Altay → Karataş (Tanıtım, Zorluk: Orta, limit 1 aktarma, ~17 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 8.8,
+     "moves": 3,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3), 120 puan; ROTAN ~24 dk · 0 aktarma vs EN İYİ ROTA ~17 dk · 1 aktarma; Süre +0 'En iyi rotadan epey uzun sürdü.'",
+     "mistakes": [
+      "Took the tram all the way (only obvious path) instead of the faster metro+transfer; tutorial never pointed at it"
+     ],
+     "confusion": [
+      "Start 'Fahrettin Altay' appears twice (tram stop and metro stop) with stacked labels on map",
+      "Map labels for options 2 and 3 overlap ('Üçkuyular İskele Son Durak' / 'Üçkuyular') at step 2",
+      "Unclear which direction a tram option goes until after choosing",
+      "Got full 3/3 mastery despite +0 time score — unclear what mastery measures"
+     ]
+    },
+    {
+     "mode": "daily",
+     "task": "Göztepe (Deniz) → Üçkuyular İskele (2026-12-22, Kolay, ~7 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 9.9,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3), 150; share text 'HATTI BUL: İzmir (2026-12-22) | Puan: 150 | 3 durak · 0 aktarma'",
+     "mistakes": [
+      "Pressed key '5' (no such option): silently ignored, no feedback",
+      "Clicked 'Rotayı bitir' before reaching destination: nothing happened (button looks disabled, hint text 'Bitirmek için … ulaşın' shown)"
+     ],
+     "confusion": [
+      "Only one option offered from the start — no decision at all; solved in one keypress",
+      "Daily route is a sub-segment of the tutorial route just played"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 1. İlk Hat: Yağhaneler 2 → Yıldız (Kolay, ~18 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 6.8,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 1,
+     "result": "VERİMLİ (2/3), 150 — then replayed without hint: USTALIK (3/3), 150",
+     "mistakes": [],
+     "confusion": [
+      "Single option only; hint 1 'Hedefe aktarma yapmadan tek hat üzerinden ulaşabilirsiniz.' stated the obvious",
+      "Result screen showed 2/3 with perfect 150 score and 'Hem en kısa süreyi hem en az aktarmayı yakaladın' but never explained the hint penalty",
+      "Level is in Buca area though region tab is 'Konak'"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 2. Körfez Kıyısı: Gül → Selviler (Kolay, ~14 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 6.95,
+     "moves": 2,
+     "undos": 1,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3), 150",
+     "mistakes": [],
+     "confusion": [
+      "Subtitle 'Kısa aktarma denemesi' but route has a single bus option and no transfer",
+      "Named 'Körfez Kıyısı' (gulf shore) but is inland in Buca",
+      "Gül and Selviler are drawn almost adjacent yet the only route is a 14-stop bus loop",
+      "'Gül' start label clipped by the 'Selviler' option label"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 3. Meydan Geçişi: Gaziemir Merkez Cami → Ege Serbest Bölge (Kolay, ~9 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 5.5,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3), 150; 'Rotayı Tekrar İzle' animated the route on the map",
+     "mistakes": [],
+     "confusion": [
+      "Subtitle 'Aktarma sınırına dikkat' but single option, no transfer possible"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 4. İki Mod: Konak → Ege Üniversitesi (Zor, limit 3, ~16 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 8.7,
+     "moves": 4,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3), 135; ROTAN ~18 dk · 0 aktarma vs EN İYİ ~16 dk · 2 aktarma",
+     "mistakes": [
+      "Chose metro-only path; a faster 2-transfer route existed"
+     ],
+     "confusion": [
+      "First move was a walk labelled 'aktarma · Metro' yet result counts 0 aktarma",
+      "Level titled 'İki Mod' (combine modes) gave 3/3 for using metro only",
+      "Difficulty jumped Kolay, Kolay, Kolay → Zor; metro options lack a direction/terminus label (Fahrettin Altay vs Hilal)"
+     ]
+    }
+   ],
+   "bugs": [
+    {
+     "title": "Option labelled 'aktarma' not counted as a transfer",
+     "severity": "medium",
+     "steps": [
+      "Seferberlik → Konak → 4. İki Mod → Başla",
+      "Choose '2 A Konak aktarma · Metro yürü'",
+      "Ride metro Hilal → Halkapınar → Ege Üniversitesi, Rotayı bitir"
+     ],
+     "expected": "Either the first walk counts as 1 aktarma or it is not labelled 'aktarma'",
+     "actual": "Result: 'ROTAN ~18 dk · 0 aktarma'",
+     "evidence": "shots-9301/first-20-c4-s1.png, first-23-c4-done.png"
+    },
+    {
+     "title": "Early campaign levels and daily have only one choice; subtitles promise transfers",
+     "severity": "medium",
+     "steps": [
+      "Play Konak 1–3 and Günün Görevi 2026-12-22"
+     ],
+     "expected": "'Kısa aktarma denemesi' / 'Aktarma sınırına dikkat' levels require a transfer decision",
+     "actual": "Each start offers exactly one option ('1 O Selviler · 14 durak' etc.); solved with one keypress",
+     "evidence": "shots-9301/first-14-c2-play.png, first-16-c3-play.png, first-08-daily-play.png"
+    },
+    {
+     "title": "Mastery penalty for hint unexplained; mastery and score inconsistent",
+     "severity": "low",
+     "steps": [
+      "Konak 1, use İpucu once, finish optimally"
+     ],
+     "expected": "Result explains why 2/3",
+     "actual": "'VERİMLİ (2/3)' with 150 pts and 'Hem en kısa süreyi hem en az aktarmayı yakaladın.'; meanwhile intro gives 3/3 with 120 and Süre +0",
+     "evidence": "shots-9301/first-13-c1-done.png, first-06-intro-done.png"
+    },
+    {
+     "title": "Map label collisions",
+     "severity": "low",
+     "steps": [
+      "Intro step 2 (at Üçkuyular İskele)",
+      "Campaign 2 start (Gül)"
+     ],
+     "expected": "Readable option labels",
+     "actual": "Option labels 2 and 3 overlap; 'Gül' label clipped; region label ALSANCAK/KONAK overdrawn by station markers on menu map",
+     "evidence": "shots-9301/first-04-intro-step1.png, first-14-c2-play.png, first-01-landing.png"
+    },
+    {
+     "title": "Invalid number key gives no feedback",
+     "severity": "low",
+     "steps": [
+      "Daily start (1 option), press '5'"
+     ],
+     "expected": "Brief feedback",
+     "actual": "Silently ignored",
+     "evidence": "step text unchanged"
+    }
+   ],
+   "observations": [
+    "Landing shows 4 modes + 'İlk kez mi oynuyorsun?' card (a button) above them; no forced onboarding",
+    "Tutorial brief: 4 numbered rules; difficulty shown as 'Orta' while next daily is 'Kolay'",
+    "Otobüs filter appears struck-through on landing/intro map but active in campaign",
+    "0 page/console errors across ~32 driver steps",
+    "Daily 2026-12-22 has exactly 1 option at start; Konak 1–3 each have exactly 1 option at start",
+    "Konak 4 jumps to 'Zor' with limit 3; Konak 5 also 'Zor'",
+    "Undo (Geri al) restores previous step and did not lower mastery (3/3 after 1 undo)",
+    "Replaying Konak 1 without hint upgraded list badge from ◆◆◇ to ◆◆◆",
+    "Journal after 7 completions: '6 Görev', '44 Durak', 3/12 stamps",
+    "Sound toggle text changes 'Ses: Açık' → 'Ses: Kapalı' (audio not audible headless)",
+    "Keyboard 1–9 selection and map-station click both advanced the route",
+    "Driver wall time per completed task 5.5–9.9 s (automation, not human time)"
+   ],
+   "opinions": [
+    "AI judgment: first 60 s read clearly as an İzmir transit route-finding puzzle; striking map and palette",
+    "AI judgment: the tutorial is good but its own route lets a newcomer 'win' 3/3 while missing the lesson (faster metro transfer)",
+    "AI judgment: first 3 campaign levels + daily felt like clicking 'next' — no puzzle, which risks churn for a first-timer",
+    "AI judgment: Konak 4 was the first real decision and was engaging; lack of direction/terminus labels on options made it guesswork",
+    "AI judgment: the result breakdown (Geçerli tamamlama/Süre/Aktarma) is clear and teaches the scoring"
+   ],
+   "scores": {
+    "fun": 55,
+    "uiux": 72,
+    "learnability": 70,
+    "strategicDepth": 40,
+    "visualIdentity": 85,
+    "replayability": 55,
+    "mobileUX": null,
+    "audioMotion": null,
+    "accessibility": null,
+    "stability": 92
+   },
+   "scoreRationale": "fun 55: only 1 of 6 tasks had a real choice. uiux 72: clean panel, clear breakdown; label collisions, unexplained mastery. learnability 70: 4-rule brief + inline tips work; 'aktarma' count and direction ambiguity. strategicDepth 40: early content trivial; Konak 4 shows depth exists. visualIdentity 85: distinctive İzmir map, mode colours, bold typography. replayability 55: mastery upgrade and daily exist but early levels have no alternative routes. stability 92: zero errors, all flows worked. mobile/audio/a11y not tested by this persona.",
+   "recommendations": [
+    {
+     "title": "Make every level from Konak 2 onward contain ≥2 viable options and match its subtitle",
+     "why": "Levels advertised as transfer lessons have a single option",
+     "effort": "M"
+    },
+    {
+     "title": "Show line direction/terminus on ride options (e.g. 'M → Evka 3 yönü')",
+     "why": "First-timer guessed which metro option heads to target",
+     "effort": "S"
+    },
+    {
+     "title": "Explain mastery deductions on result screen (e.g. 'İpucu kullanıldı: −1 ◆')",
+     "why": "2/3 next to a perfect score confused the player",
+     "effort": "S"
+    },
+    {
+     "title": "Align intro reward with its lesson: don't award 3/3 when Süre +0; or nudge toward the metro transfer",
+     "why": "Tutorial's teaching moment (transfer) is skippable with full reward",
+     "effort": "S"
+    },
+    {
+     "title": "Count or relabel the initial walk-to-line 'aktarma'",
+     "why": "UI says aktarma, result says 0",
+     "effort": "S"
+    },
+    {
+     "title": "Smooth difficulty ramp (Kolay×3 → Zor)",
+     "why": "Abrupt jump at Konak 4",
+     "effort": "M"
+    },
+    {
+     "title": "Map label collision avoidance for option and region labels",
+     "why": "Overlapping labels at junctions",
+     "effort": "M"
+    }
+   ],
+   "limitations": [
+    "Desktop Chromium only; mobile not tested by this persona",
+    "Audio not audible in headless browser; only toggle text verified",
+    "Accessibility (screen reader, contrast) not systematically tested",
+    "Free journey and disruption modes not attempted (persona scope)",
+    "Wall times are automation timings incl. fixed waits, not human solve times",
+    "One driver step timed out (30 s) on a role-name regex for the Karataş option; retried with keyboard '2' — test-harness issue, not counted as a game bug"
+   ],
+   "screenshots": [
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-01-landing.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-02-intro.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-03-intro-play.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-04-intro-step1.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-06-intro-done.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-08-daily-play.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-09-daily-done.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-10-campaign.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-12-c1-hint.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-13-c1-done.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-14-c2-play.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-16-c3-play.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-17-replay-mid.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-20-c4-s1.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-23-c4-done.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9301/first-25-journal.png"
+   ],
+   "port": 9301
+  },
+  {
+   "persona": "Casual gamer (short attention span, skips long text)",
+   "browser": "firefox (Playwright, headless)",
+   "device": "desktop",
+   "viewport": "1440x900",
+   "sessions": [
+    {
+     "mode": "daily",
+     "task": "Göztepe (Deniz) → Üçkuyular İskele (2026-12-22, Kolay, max 1 transfer, ~7 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 7.8,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) · 150 pts (+100/+30/+20); share copied to clipboard",
+     "mistakes": [],
+     "confusion": [
+      "Only one option offered at start (direct tram); no decision to make"
+     ]
+    },
+    {
+     "mode": "free",
+     "task": "Görev 1: Üçkuyular → Eşrefpaşa (Zor, max 5, ~29 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 19.3,
+     "moves": 7,
+     "undos": 1,
+     "hintsUsed": 2,
+     "result": "VERİMLİ (2/3) · 135 pts; my route ~30 dk/2 transfers vs best ~29 dk/4 transfers",
+     "mistakes": [
+      "Took bus Fahrettin Altay Meydan 5 (49 stops, ~74 dk) first, undid"
+     ],
+     "confusion": [
+      "Hint 1 ('3 aktarma, 2 ulaşım türü') not actionable",
+      "At Fahrettin Altay metro, two metro options (Kaymakamlık 7 stops ~13 dk, Konak 6 stops ~13 dk) with same time"
+     ]
+    },
+    {
+     "mode": "free",
+     "task": "Görev 2: Eşrefpaşa → Aktepe (Kolay, max 1, ~25 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 5.0,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) · 150 pts",
+     "mistakes": [],
+     "confusion": [
+      "Single direct option only — solved by pressing 1"
+     ]
+    },
+    {
+     "mode": "free",
+     "task": "Görev 3: Betonyol → Konak (labelled Kolay although 'Orta' was clicked)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 5.0,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) · 150 pts",
+     "mistakes": [],
+     "confusion": [
+      "Clicked Orta but task stayed 'Zorluk: Kolay'"
+     ]
+    },
+    {
+     "mode": "free",
+     "task": "Görev 4: Konak → Redresör (Orta, max 3, ~27 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 18.5,
+     "moves": 5,
+     "undos": 2,
+     "hintsUsed": 3,
+     "result": "VERİMLİ (2/3) · 135 pts; my route ~27 dk/0 transfers vs best ~27 dk/2 transfers",
+     "mistakes": [
+      "Metro Konak→Hilal→İZBAN: hint said no valid path from Hilal, undid 2 steps"
+     ],
+     "confusion": [
+      "Hint 2 'Konak aktarma noktasını kullanmayı düşünün' while already at Konak",
+      "Hint 3 'Sıradaki önerilen durak Koruluk' while both options were Koruluk (Hat 72 vs Hat 691)",
+      "Route list shows 'Konak | Konak | Konak' after walking ferry→metro→bus"
+     ]
+    }
+   ],
+   "bugs": [
+    {
+     "title": "Result says a faster route exists while displayed times are equal; 0-transfer equal-time route gets only 2/3",
+     "severity": "medium",
+     "steps": [
+      "Serbest Yolculuk, Görev 4 Konak → Redresör (Orta)",
+      "Walk to Konak bus, bus to Kestelli, Hat 72 to Koruluk, then Redresör",
+      "Rotayı bitir"
+     ],
+     "expected": "Matching ~27 dk with fewer transfers than the best route earns full Süre or the copy explains the gap",
+     "actual": "ROTAN '~27 dk · 0 aktarma', EN İYİ ROTA '~27 dk · 2 aktarma', text 'En az aktarmalı yolu seçtin (0 aktarma); ~27 dakikalık daha hızlı bir yol da var.', Süre +15, VERİMLİ (2/3)",
+     "evidence": "shots-9302/CASUAL-16-free4-result.png"
+    },
+    {
+     "title": "Hint 3 names a stop shared by two options, so it does not disambiguate",
+     "severity": "medium",
+     "steps": [
+      "Görev 4, at Kestelli with options 'Koruluk · Hat 72' and 'Koruluk aktarma · Hat 691'",
+      "Use hint 3"
+     ],
+     "expected": "Hint names line or option number",
+     "actual": "'İpucu 3: Sıradaki önerilen durak Koruluk.'",
+     "evidence": "shots-9302/CASUAL-15-free4-hint3.png"
+    },
+    {
+     "title": "Hint 2 tells player to use Konak transfer point while already standing at Konak",
+     "severity": "low",
+     "steps": [
+      "Görev 4, after walking Konak ferry → Konak metro, use hint 2"
+     ],
+     "expected": "Concrete next step (e.g. walk to Konak bus)",
+     "actual": "'İpucu 2: Konak aktarma noktasını kullanmayı düşünün.'",
+     "evidence": "driver step 18 text output"
+    },
+    {
+     "title": "Difficulty click can yield a task of a different difficulty",
+     "severity": "medium",
+     "steps": [
+      "Free journey, finish Görev 2 (Kolay chosen)",
+      "Yeni Görev (setup shows Narlıdere İtfaiye → Çağdaş İstasyon, Zorluk Kolay)",
+      "Click 'Orta'"
+     ],
+     "expected": "New task with Zorluk: Orta",
+     "actual": "Task rerolled to Betonyol → Konak with 'Zorluk: Kolay', max 1 transfer; the NEXT task (Görev 4) was Orta",
+     "evidence": "driver step 14 output (setup2 text); single occurrence, not re-tested"
+    },
+    {
+     "title": "Difficulty segmented buttons expose no selected state to assistive tech",
+     "severity": "low",
+     "steps": [
+      "Free journey setup, click Orta"
+     ],
+     "expected": "aria-pressed or equivalent on selected button",
+     "actual": "aria-pressed null on all four buttons; selection only shown by yellow fill",
+     "evidence": "shots-9302/CASUAL-13-orta-selected.png"
+    },
+    {
+     "title": "Map label of current stop overlaps option-1 label at start",
+     "severity": "low",
+     "steps": [
+      "Free Görev 1 start at Üçkuyular"
+     ],
+     "expected": "Readable labels",
+     "actual": "'Üçkuyular' tooltip covers '1 Üçkuyular İskele Son Durak' label",
+     "evidence": "shots-9302/CASUAL-08-free1-start.png"
+    }
+   ],
+   "observations": [
+    "Landing loaded with 0 console/page errors; errors() empty for the entire session (~28 steps).",
+    "Daily 2026-12-22 had exactly 1 option at start (direct tram, 3 stops); solved with 1 keypress + Rotayı bitir, 150 pts, 3/3.",
+    "Free Kolay tasks (Görev 2, 3) each had exactly 1 option at start; both solved with 1 move for 150 pts.",
+    "Hints used (2 and 3) caused no visible score deduction: breakdown was +100/+15/+20 = 135 in both hinted tasks.",
+    "Share button text changed to 'Sonuç Kopyalandı'; clipboard: 'HATTI BUL: İzmir (2026-12-22) | Puan: 150 | 3 durak · 0 aktarma\\n◆◆◆ Ustalık (3/3)\\n🟩' — no URL included.",
+    "Main menu after play: 'Günün Görevi … Tamamlandı · En iyi: 150', 'Yolculuk Günlüğü (2/12)'.",
+    "Free journey chains start to previous destination in Görev 2 (Eşrefpaşa) and Görev 4 (Konak), but not Görev 3 initial (Narlıdere İtfaiye after Aktepe).",
+    "İZBAN option from Hilal: 'Selçuk · 19 durak · ~12 dk'.",
+    "Sound toggle switches 'Ses Açık' ↔ 'Ses Kapalı'.",
+    "Driver wall time (excluding agent think time): daily ~7.8 s, free tasks 5–19 s each."
+   ],
+   "opinions": [
+    "AI judgment: daily task was too trivial to feel rewarding — a casual player gets 3/3 with no thought, then has nothing to do until tomorrow.",
+    "AI judgment: free 'Kolay' is a one-click puzzle; casual persona would get bored after 2 such tasks. 'Zor/Orta' felt hard because geography knowledge is needed; hints were the only lifeline.",
+    "AI judgment: would quit at Görev 4 after hint 3 was ambiguous and the result said a 'faster' route exists with the same ~27 dk shown — feels unfair.",
+    "AI judgment: result screen is clean and the +100/+30/+20 breakdown with ◆◆◆ is satisfying; replay animation of the route is a nice touch.",
+    "AI judgment: '19 durak ~12 dk' İZBAN to Selçuk looks implausible to anyone who knows the line.",
+    "AI judgment: map and palette look distinctive and polished."
+   ],
+   "scores": {
+    "fun": 55,
+    "uiux": 70,
+    "learnability": 70,
+    "strategicDepth": 45,
+    "visualIdentity": 80,
+    "replayability": 55,
+    "mobileUX": null,
+    "audioMotion": null,
+    "accessibility": null,
+    "stability": 90
+   },
+   "scoreRationale": "fun 55: quick wins but Kolay/daily trivial, harder tasks frustrating without local knowledge. uiux 70: clear panel, keyboard 1–9 works, but repeated same-name stops and label overlap. learnability 70: played without tutorial via on-screen prompt. strategicDepth 45: easy tasks have one option; depth only appears on Orta/Zor. visualIdentity 80: distinctive map styling. replayability 55: unlimited free tasks but no hint cost and trivial daily. mobileUX null: desktop only. audioMotion null: headless, no audio heard; toggle works; replay animation seen. accessibility null: not assessed beyond one aria observation. stability 90: no errors, but scoring/hint copy inconsistencies.",
+   "recommendations": [
+    {
+     "title": "Ensure daily and Kolay tasks have at least 2 meaningful choices",
+     "why": "Single-option tasks give 3/3 with zero thought; casual reward feels hollow",
+     "effort": "M"
+    },
+    {
+     "title": "Make hint 3 name the line/option number, and hint 2 avoid naming the current stop",
+     "why": "Ambiguous hints after spending all 3 drive quitting",
+     "effort": "S"
+    },
+    {
+     "title": "Align time tolerance with displayed rounding, or show exact minutes when awarding partial Süre",
+     "why": "'~27 vs ~27, faster route exists' reads as a bug",
+     "effort": "S"
+    },
+    {
+     "title": "Add a link to the game in the share text",
+     "why": "Shared result has no way back to the game",
+     "effort": "S"
+    },
+    {
+     "title": "Make hints cost something visible (or show 'hint used' on result)",
+     "why": "Free hints remove tension and make scores meaningless",
+     "effort": "S"
+    },
+    {
+     "title": "Fix difficulty selection so the click always produces that difficulty; add aria-pressed",
+     "why": "Observed Orta click → Kolay task",
+     "effort": "S"
+    }
+   ],
+   "limitations": [
+    "Audio not audible in headless Firefox; only toggle state checked.",
+    "Desktop viewport only (persona assignment); mobile not tested.",
+    "Campaign, disruption and intro tour not played (out of persona scope).",
+    "Difficulty off-by-one observed once; not re-tested.",
+    "Wall times are driver ms sums and exclude agent decision time; not human-comparable.",
+    "Native share sheet not available in headless; clipboard fallback was tested."
+   ],
+   "screenshots": [
+    "shots-9302/CASUAL-01-landing.png",
+    "shots-9302/CASUAL-02-daily-start.png",
+    "shots-9302/CASUAL-03-daily-playing.png",
+    "shots-9302/CASUAL-04-daily-after1.png",
+    "shots-9302/CASUAL-05-daily-result.png",
+    "shots-9302/CASUAL-06-share.png",
+    "shots-9302/CASUAL-07-free-setup.png",
+    "shots-9302/CASUAL-08-free1-start.png",
+    "shots-9302/CASUAL-09-free1-hint.png",
+    "shots-9302/CASUAL-10-free1-hint2.png",
+    "shots-9302/CASUAL-11-free1-result.png",
+    "shots-9302/CASUAL-12-free2-result.png",
+    "shots-9302/CASUAL-13-orta-selected.png",
+    "shots-9302/CASUAL-14-free4-hint.png",
+    "shots-9302/CASUAL-15-free4-hint3.png",
+    "shots-9302/CASUAL-16-free4-result.png",
+    "shots-9302/CASUAL-17-replay-mid.png",
+    "shots-9302/CASUAL-18-menu-after.png"
+   ],
+   "port": 9302
+  },
+  {
+   "persona": "Hardcore puzzle gamer",
+   "browser": "chromium",
+   "device": "desktop",
+   "viewport": "1440x900 (from screenshot)",
+   "sessions": [
+    {
+     "mode": "campaign",
+     "task": "C1 İlk Hat: Yağhaneler 2 → Yıldız (Kolay)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 10.7,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) 150; ~18 dk 0 aktarma = best",
+     "mistakes": [],
+     "confusion": [
+      "Only one option offered at every node; no decision to make"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "C2 Körfez Kıyısı: Gül → Selviler (Kolay)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 8.3,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) 150",
+     "mistakes": [],
+     "confusion": [
+      "Subtitle 'Kısa aktarma denemesi' but the level has one option and 0 transfers"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "C3 Meydan Geçişi: Gaziemir Merkez Cami → Ege Serbest Bölge (Kolay)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 9.2,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) 150",
+     "mistakes": [],
+     "confusion": [
+      "Subtitle 'Aktarma sınırına dikkat' but single option, 0 transfers"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "C4 İki Mod: Konak → Ege Üniversitesi (Zor, max 3 transfers, ~16 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 18.7,
+     "moves": 4,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) 135; mine ~18 dk 0 aktarma vs best ~16 dk 2 aktarma",
+     "mistakes": [
+      "Took direct metro (fewest transfers) rather than 2-transfer faster route"
+     ],
+     "confusion": [
+      "Difficulty jumps Kolay→Zor between level 3 and 4"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "C5 Aktarma Merkezi: Kemer → Bostanlı (Zor, max 4, ~35 dk) attempt 1",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 63.0,
+     "moves": 11,
+     "undos": 1,
+     "hintsUsed": 0,
+     "result": "TAMAMLANDI (1/3) 120; ~54 dk 3 aktarma vs best ~35 dk 3 aktarma",
+     "mistakes": [
+      "Rode İZBAN Halkapınar→Aliağa (dead end, undo)",
+      "Detour via Konak tram"
+     ],
+     "confusion": [
+      "Destination 'Bostanlı' is the ferry pier; tram stop is 'Bostanlı İskele (Deniz)' requiring an extra walk step"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "C5 replay to beat own result",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 27.3,
+     "moves": 9,
+     "undos": 2,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) 150 (improved from 120); route İZBAN→Hilal→Metro Konak→Ferry Karşıyaka→Tram Bostanlı İskele→walk",
+     "mistakes": [
+      "Pressed wrong digit once (walked to bus), undo",
+      "Tram toward Alaybey = dead end, undo"
+     ],
+     "confusion": []
+    },
+    {
+     "mode": "campaign",
+     "task": "C6 Konak Finali: Üçyol → Hasan Hüseyinler (Zor, max 3, ~24 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 26.8,
+     "moves": 5,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "VERİMLİ (2/3) 135; mine ~24 dk 2 aktarma, best ~24 dk 2 aktarma",
+     "mistakes": [],
+     "confusion": [
+      "Equal displayed time and transfers to best route yet only 2/3 and '+15 close to best time'"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "C6 replay (try bus 691 variant)",
+     "started": true,
+     "completed": false,
+     "wallSeconds": null,
+     "moves": 4,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "Abandoned: alternative bus variant led to same ~24 dk / 2 transfers; no visibly better route found",
+     "mistakes": [
+      "Sıfırla first click only arms 'Emin misin?'; my next digit key then moved the route instead"
+     ],
+     "confusion": [
+      "Could not find what the 'faster' ~24 dk route is"
+     ]
+    },
+    {
+     "mode": "free",
+     "task": "Serbest Yolculuk Zor, Görev 1: Konak Anadolu Lisesi → A.A.S.S.M. (Deniz), closed: Konak İskele (Tramvay), ~55 dk",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 31.7,
+     "moves": 7,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) 150; ~55 dk 2 aktarma = best",
+     "mistakes": [],
+     "confusion": [
+      "Free hard has no visible transfer cap ('Aktarma: 0' without '/ N')"
+     ]
+    }
+   ],
+   "bugs": [
+    {
+     "title": "Result screen contradicts itself when player route equals best route (rounding)",
+     "severity": "medium",
+     "steps": [
+      "Campaign Konak 6 Konak Finali",
+      "Üçyol metro→Konak, walk to bus, bus→Kestelli, Hat 72→Koruluk, bus→Hasan Hüseyinler",
+      "Rotayı bitir"
+     ],
+     "expected": "Identical time/transfers → 3/3 and 'Hem en kısa süreyi...' or show precise minutes",
+     "actual": "ROTAN ~24 dk · 2 aktarma / EN İYİ ROTA ~24 dk · 2 aktarma, but VERİMLİ (2/3) 135, Süre +15, text 'En az aktarmalı yolu seçtin (2 aktarma); ~24 dakikalık daha hızlı bir yol da var.'",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-18-l6-result.png"
+    },
+    {
+     "title": "Feedback copy 'En az aktarmalı yolu seçtin ... daha hızlı bir yol da var' shown when transfers tie with best",
+     "severity": "low",
+     "steps": [
+      "C5 attempt 1: finish ~54 dk 3 aktarma"
+     ],
+     "expected": "Message about time only (transfers equal best)",
+     "actual": "'En az aktarmalı yolu seçtin (3 aktarma); ~35 dakikalık daha hızlı bir yol da var.' — best also 3 aktarma, so the trade-off framing is false",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-14-l5-result.png"
+    },
+    {
+     "title": "Implausible ride time: İZBAN Halkapınar→Aliağa 19 stops ~7 dk",
+     "severity": "medium",
+     "steps": [
+      "C5 Kemer→Bostanlı",
+      "İZBAN Kemer→Hilal→Alsancak→Halkapınar",
+      "Read option 1"
+     ],
+     "expected": "Realistic minutes for 19 stops (~60+ dk)",
+     "actual": "'Aliağa · 19 durak ~7 dk'; also ride skips Karşıyaka etc. and dead-ends at Aliağa",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-12-l5-aliaga.png"
+    },
+    {
+     "title": "Mastery 3/3 awarded with non-optimal time",
+     "severity": "low",
+     "steps": [
+      "C4 İki Mod: take direct metro, ~18 dk vs best ~16 dk"
+     ],
+     "expected": "Top mastery requires matching best (per C6 behaviour)",
+     "actual": "USTALIK (3/3) 135 while C6 with displayed-equal route got 2/3 135 — same score, different mastery tiers",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-11-l4-result.png; /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-18-l6-result.png"
+    },
+    {
+     "title": "Campaign level subtitles promise transfers/limits that levels 2–3 do not contain",
+     "severity": "low",
+     "steps": [
+      "Play C2 'Kısa aktarma denemesi' and C3 'Aktarma sınırına dikkat'"
+     ],
+     "expected": "A transfer choice",
+     "actual": "Exactly one option at start; 0 transfers; one key press solves the level",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-08-l3-play.png"
+    },
+    {
+     "title": "Menu button (≡) has no accessible name matching its label",
+     "severity": "low",
+     "steps": [
+      "In play, getByRole('button',{name:'≡'})"
+     ],
+     "expected": "Button discoverable by role+name",
+     "actual": "Locator timed out after 30 s; CSS text locator worked",
+     "evidence": "driver error 'waiting for getByRole(button, { name: ≡ })'"
+    }
+   ],
+   "observations": [
+    "Campaign has 5 chapters × 6 levels (0/30); only Konak chapter visibly started; levels unlock sequentially.",
+    "Levels 1–3 each had exactly 1 option at the start node and were solved by 1 move + 'Rotayı bitir' in 8–11 s.",
+    "Reaching the destination does not auto-finish: options to continue remain and 'Rotayı bitir' must be pressed.",
+    "Difficulty labels: L1–3 Kolay, L4–6 Zor (no Orta).",
+    "Scoring: +100 completion, Süre +30/+15/+0, Aktarma +20; max 150. Observed scores 150,150,150,135,120→150,135, free 150.",
+    "Rides skip intermediate stops without decisions ('Seçimsiz duraklar tek hamlede geçilir'); İZBAN north ride went straight to terminus Aliağa.",
+    "Sıfırla requires a second click on 'Emin misin?'.",
+    "Hints offered 'İpucu (0/3)'; I used 0 hints in all sessions.",
+    "Free journey Zor included a disruption (closed Konak İskele tram); closed walk option labelled 'kapalı'.",
+    "No console/page errors reported by errors() during the session.",
+    "Total measured wall time in solved tasks ≈ 196 s (driver timers)."
+   ],
+   "opinions": [
+    "AI judgment: first three campaign levels are zero-decision; for a puzzle player this is tedium, not onboarding.",
+    "AI judgment: real trade-offs do appear (C4: 0 transfers/18 dk vs 2 transfers/16 dk; C5: tram detour vs ferry), and graph-reading on the map is genuinely the skill.",
+    "AI judgment: optimal route is not obvious from the option list alone because ride times to non-adjacent decision points are only shown one hop ahead; map reading compensates.",
+    "AI judgment: scoring rewards skill coarsely: 3 time tiers and a binary transfer bonus; ~-minute rounding makes the top tier feel arbitrary (C6).",
+    "AI judgment: no move-count, undo-count or completion-time component, so 'clean' play is not rewarded over trial-and-error with undo.",
+    "AI judgment: replaying to raise 120→150 was satisfying; the result screen telling me best time/transfers is a good optimisation target, but not revealing the best route afterwards (without spoiling) limits learning."
+   ],
+   "scores": {
+    "fun": 62,
+    "uiux": 70,
+    "learnability": 75,
+    "strategicDepth": 55,
+    "visualIdentity": 78,
+    "replayability": 60,
+    "mobileUX": null,
+    "audioMotion": null,
+    "accessibility": null,
+    "stability": 88
+   },
+   "scoreRationale": "fun: real puzzles from L4 on, dull L1–3. uiux: clear option list + keyboard 1–9, but rounding/feedback contradictions. learnability: mechanics self-evident in 1 level. strategicDepth: genuine time-vs-transfer trade-offs, but coarse scoring and undo has no cost. visualIdentity: strong transit-map style. replayability: replay to max score works; once 150 is hit there's nothing more to chase. stability: no crashes/errors; data oddity (Aliağa 7 dk) and scoring rounding issue.",
+   "recommendations": [
+    {
+     "title": "Compare and display route times at the same precision used for scoring (or tie-break with tolerance)",
+     "why": "C6 shows identical numbers but 2/3 and a 'faster route' message",
+     "effort": "S"
+    },
+    {
+     "title": "Rewrite result message branches for transfer ties",
+     "why": "'En az aktarmalı yolu seçtin' appears when transfers merely equal best",
+     "effort": "S"
+    },
+    {
+     "title": "Make every campaign level contain at least one real decision, or merge L1–3",
+     "why": "Three one-press levels before any choice",
+     "effort": "M"
+    },
+    {
+     "title": "Add a skill dimension beyond 150 cap: undo/move penalty, par time, or 'flawless' badge",
+     "why": "Trial-and-error with undo scores identically to clean planning",
+     "effort": "M"
+    },
+    {
+     "title": "Audit ride-time data for long İZBAN rides (Halkapınar→Aliağa 19 stops ~7 dk)",
+     "why": "Breaks plausibility and could distort optimal routes",
+     "effort": "S"
+    },
+    {
+     "title": "After 3/3 or on request, optionally reveal best route (spoiler-gated)",
+     "why": "Lets optimisers learn why they missed par",
+     "effort": "M"
+    },
+    {
+     "title": "Give the ≡ menu button an accessible name",
+     "why": "Not reachable by role/name",
+     "effort": "S"
+    }
+   ],
+   "limitations": [
+    "Desktop chromium only; mobile not tested by this persona.",
+    "Audio not audible headless; sound toggle seen ('Ses Açık') but not exercised.",
+    "Did not play Daily, Disruption mode, Intro tour, other campaign chapters (Karşıyaka etc. locked until Konak done; budget ran out before L7).",
+    "Hints deliberately unused (persona), so hint quality not assessed.",
+    "C6 alternative faster route not found; cannot confirm whether a genuinely faster route exists or it's pure rounding.",
+    "Accessibility not systematically assessed."
+   ],
+   "screenshots": [
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-01-landing.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-06-l1-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-11-l4-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-12-l5-aliaga.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-14-l5-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-16-l5-replay-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-17-l6-map.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-18-l6-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-19-reset.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-22-free-hard.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9303/hardcore-25-free-result.png"
+   ],
+   "port": 9303
+  },
+  {
+   "persona": "İzmir local",
+   "browser": "webkit (Playwright, headless)",
+   "device": "desktop",
+   "viewport": "1440x900",
+   "sessions": [
+    {
+     "mode": "daily",
+     "task": "Göztepe (Deniz) → Üçkuyular İskele (2026-12-22, Kolay)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 6,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) · 150 · ~7 dk · 0 aktarma",
+     "mistakes": [],
+     "confusion": [
+      "Only one option was ever offered (1 × T Üçkuyular İskele · 3 durak), so the daily puzzle needed no decision"
+     ]
+    },
+    {
+     "mode": "disruption",
+     "task": "Görev 1: Vilayet Evi → Dokuz Eylül Üniversitesi Hastanesi (Zor), Kapalı: Bostanlı (Vapur)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 14,
+     "moves": 8,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) · 150 · ~46 dk · 2 aktarma (matched best)",
+     "mistakes": [],
+     "confusion": [
+      "Walk legs and rides after a walk carry the label 'aktarma' in the next-stop list, e.g. 'V Konak aktarma ~17 dk', so it is unclear what counts as a transfer"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 1 İlk Hat: Yağhaneler 2 → Yıldız",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 6,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) · 150",
+     "mistakes": [],
+     "confusion": [
+      "Only one option was offered; bus has no line number"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 2 Körfez Kıyısı: Gül → Selviler",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 6,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) · ~14 dk",
+     "mistakes": [],
+     "confusion": [
+      "Level is called 'Körfez Kıyısı / Kısa aktarma denemesi' but it is a 0-transfer bus loop inside Buca, far from the coast"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 3 Meydan Geçişi: Gaziemir Merkez Cami → Ege Serbest Bölge",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 6,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3)",
+     "mistakes": [],
+     "confusion": [
+      "Konak chapter level is set in Gaziemir; 'Aktarma sınırına dikkat' but a single bus option, no transfer possible"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 4 İki Mod: Konak → Ege Üniversitesi (Zor, max 3 aktarma)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 10,
+     "moves": 4,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) · 135 · mine ~18 dk 0 aktarma vs best ~16 dk 2 aktarma",
+     "mistakes": [
+      "Took the direct metro (the obvious local choice), which the game scores 2 min slower than a 2-transfer route"
+     ],
+     "confusion": [
+      "Difficulty went from Kolay ×3 straight to Zor"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 5 Aktarma Merkezi: Kemer → Bostanlı (Zor, max 4)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 22,
+     "moves": 10,
+     "undos": 0,
+     "hintsUsed": 2,
+     "result": "TAMAMLANDI (1/3) · 120 · ~54 dk 3 aktarma vs best ~35 dk 3 aktarma",
+     "mistakes": [
+      "Routed İZBAN→tram→vapur→tram via Konak; 19 min slower than the game's best"
+     ],
+     "confusion": [
+      "Hint 2 'Halkapınar aktarma noktasını kullanmayı düşünün.' appeared while already at Halkapınar, which had two different Halkapınar transfers",
+      "Result text 'En az aktarmalı yolu seçtin (3 aktarma)' although best route also has 3"
+     ]
+    }
+   ],
+   "bugs": [
+    {
+     "title": "İZBAN long hops have impossible travel times",
+     "severity": "high",
+     "steps": [
+      "Seferberlik → Konak 5 Aktarma Merkezi → Başla",
+      "At Kemer read option 2",
+      "Ride to Halkapınar and read option 1"
+     ],
+     "expected": "Kemer→Selçuk is roughly 60+ min and Halkapınar→Aliağa roughly 60 min in reality",
+     "actual": "'İ Selçuk · 18 durak ~12 dk' and 'İ Aliağa · 19 durak ~7 dk', while the tram 'Alsancak Gar · 2 durak ~9 dk'",
+     "evidence": "shots-9304/izmir-22-camp5.png; quoted text"
+    },
+    {
+     "title": "İZBAN topology puts Alsancak between Hilal and Halkapınar",
+     "severity": "high",
+     "steps": [
+      "Konak 5: Kemer → Hilal",
+      "Next İZBAN option from Hilal is only 'Alsancak ~1 dk', then from Alsancak 'Halkapınar ~1 dk'"
+     ],
+     "expected": "Hilal → Halkapınar, with Alsancak as a spur terminus off Halkapınar",
+     "actual": "The route list shows 'Kemer, Hilal, Alsancak, Halkapınar'. Hilal has no direct Halkapınar option",
+     "evidence": "shots-9304/izmir-24-camp5-alsancak.png, izmir-27-camp5-result.png (drawn path)"
+    },
+    {
+     "title": "Long İZBAN hops skip interchanges a local would use (Karşıyaka/Alaybey/Nergiz)",
+     "severity": "medium",
+     "steps": [
+      "Konak 5 at Halkapınar İZBAN"
+     ],
+     "expected": "Able to alight at Karşıyaka-side İZBAN stations near the Karşıyaka tram",
+     "actual": "The only İZBAN choice is 'Aliağa · 19 durak'. No stop in between can be picked",
+     "evidence": "quoted UI text 'İ Aliağa · 19 durak ~7 dk'"
+    },
+    {
+     "title": "Campaign level names and chapter do not match where levels are set",
+     "severity": "medium",
+     "steps": [
+      "Seferberlik → Konak chapter levels 2 and 3"
+     ],
+     "expected": "Konak chapter levels in Konak; 'Körfez Kıyısı' on the coast with a transfer",
+     "actual": "'Körfez Kıyısı' = Gül → Selviler bus loop in Buca (0 transfers); 'Meydan Geçişi' = Gaziemir Merkez Cami → Ege Serbest Bölge",
+     "evidence": "shots-9304/izmir-17-camp2.png"
+    },
+    {
+     "title": "Same ferry crossing has different durations in each direction",
+     "severity": "low",
+     "steps": [
+      "Disruption: Karşıyaka → Konak shows '~17 dk'",
+      "Campaign 5: Konak → Karşıyaka shows '~15 dk'"
+     ],
+     "expected": "The same crossing time both ways, or an explanation",
+     "actual": "17 vs 15 dk",
+     "evidence": "quoted UI text"
+    },
+    {
+     "title": "Result copy claims 'least transfers' on a tie and diamonds text",
+     "severity": "low",
+     "steps": [
+      "Finish Konak 5 with 3 aktarma when best is also 3"
+     ],
+     "expected": "Text saying the transfer count is equal but the route is slower",
+     "actual": "'En az aktarmalı yolu seçtin (3 aktarma); ~35 dakikalık daha hızlı bir yol da var.'",
+     "evidence": "shots-9304/izmir-27-camp5-result.png"
+    },
+    {
+     "title": "Hints used had no visible score effect",
+     "severity": "low",
+     "steps": [
+      "Use 2 hints in Konak 5, finish"
+     ],
+     "expected": "A hint penalty or a note about it, if hints are meant to cost something",
+     "actual": "Score breakdown +100 +0 +20 = 120 with no hint line",
+     "evidence": "shots-9304/izmir-27-camp5-result.png"
+    }
+   ],
+   "observations": [
+    "Home menu labels the campaign 'Seferberlik' (5 bölge × 6 = 30). Chapters: Konak, Karşıyaka, Bornova, Balçova, Körfez. Map labels include BAYRAKLI and BUCA, which have no chapter",
+    "Hakkında ve Veri lists 6 sources (Curated Transfer Registry CC-BY-4.0; ESHOT, İZBAN, İzmir Metro, Tram İzmir, İZDENİZ under 'Izmir-Metropolitan-Municipality-License') plus the disclaimer that this is not an official app and 'Süreler tahmini oyun maliyetidir'. The dialog DOM had 12 links. No retrieval date per source is shown, only 'Veri paketi: 2026.12.21-izmir-m5'",
+    "Metro stop counts match reality: Konak→Fahrettin Altay '6 durak', Konak→Hilal '3 durak', Halkapınar→Ege Üniversitesi '5 durak', F.Altay→DEÜ Hastanesi '3 durak' (Narlıdere extension present)",
+    "Disruption closure 'Bostanlı (Vapur)' was relevant: it blocked the natural Bostanlı ferry route and was shown as 'Bostanlı kapalı · Vapur' in the options",
+    "Karşıyaka tram uses split stop names 'Bostanlı İskele (Deniz)' / 'Bostanlı İskele (Kara)'. The Konak tram uses 'Göztepe (Deniz)'. Karşıyaka tram stop shown as 'Çarşı Durağı'",
+    "Bus options never show an ESHOT line number, only 'O <stop> · N durak'",
+    "4 of 7 sessions (daily plus campaign 1-3) offered exactly 1 option at every step",
+    "Konak 4 best route (~16 dk, 2 aktarma) beats the direct M1 Konak→Ege Üniversitesi (~18 dk, 0 aktarma)",
+    "No console or page errors during about 41 driver calls"
+   ],
+   "opinions": [
+    "AI judgment: metro and tram geography feels right to a local. İZBAN timings and the Alsancak placement break credibility right away for anyone who rides İZBAN",
+    "AI judgment: 'Seferberlik' (military mobilisation) is an odd word for a campaign. Locals would expect 'Sefer' / 'Yolculuk' / 'Kampanya'",
+    "AI judgment: obscure ESHOT stop names (Yağhaneler 2, Gül, Selviler, Yıldız) in the first levels feel generic. Iconic places (Saat Kulesi, Kordon, Pasaport, Kemeraltı) would hook locals",
+    "AI judgment: '(Deniz)/(Kara)' suffixes are understandable but are not what locals say. 'Göztepe (Deniz)' would be 'Göztepe İskele' or just 'Göztepe'",
+    "AI judgment: the disruption task was the most satisfying, because the local mental model (Bostanlı vapur) was blocked and it had to be rerouted via Karşıyaka–Konak–metro",
+    "AI judgment: a game that scores a 2-transfer route over the direct metro, and with İZBAN at ~0.4 min/stop, rewards exploiting the model rather than local knowledge"
+   ],
+   "scores": {
+    "fun": 58,
+    "uiux": 68,
+    "learnability": 72,
+    "strategicDepth": 45,
+    "visualIdentity": 70,
+    "replayability": 55,
+    "mobileUX": null,
+    "audioMotion": null,
+    "accessibility": null,
+    "stability": 92
+   },
+   "scoreRationale": "fun: disruption good, 4/7 tasks single-choice; uiux: clear list + keyboard 1-9, 'aktarma' labels confusing; learnability: prompt text explains controls; strategicDepth: implausible İZBAN times flatten real trade-offs; visualIdentity: distinctive palette/map; replayability: daily trivial today; stability: no errors observed",
+   "recommendations": [
+    {
+     "title": "Fix İZBAN segment durations (use ~2 min/stop or timetable-derived)",
+     "why": "Selçuk 18 stops in 12 dk and Aliağa 19 in 7 dk break local trust and distort the best-route scoring",
+     "effort": "S"
+    },
+    {
+     "title": "Fix İZBAN topology: Hilal→Halkapınar, Alsancak as a spur",
+     "why": "The current Hilal→Alsancak→Halkapınar order is wrong",
+     "effort": "S"
+    },
+    {
+     "title": "Allow alighting at İZBAN interchange stations (Karşıyaka, Alaybey, Nergiz, Şemikler)",
+     "why": "Real transfers to the Karşıyaka tram/ferry are not possible",
+     "effort": "M"
+    },
+    {
+     "title": "Match campaign level titles/chapters to the actual geography; open with iconic stops",
+     "why": "'Körfez Kıyısı' in Buca and a Konak chapter in Gaziemir feel random",
+     "effort": "M"
+    },
+    {
+     "title": "Guarantee ≥2 meaningful options for daily and post-tutorial levels",
+     "why": "Daily 2026-12-22 and campaign 1-3 had a single choice",
+     "effort": "M"
+    },
+    {
+     "title": "Show ESHOT line numbers on bus legs, and reconsider the 'Seferberlik' name",
+     "why": "Locals navigate by line number. The word has military connotations",
+     "effort": "S"
+    },
+    {
+     "title": "Add retrieval dates/URLs per data source in Hakkında",
+     "why": "It would make the data more credible",
+     "effort": "S"
+    }
+   ],
+   "limitations": [
+    "Desktop WebKit only; mobile UX not tested by this persona",
+    "Audio not audible in headless mode; the 'Ses: Açık' toggle exists but was not toggled",
+    "Accessibility not systematically tested",
+    "Did not play Konak 6, the other chapters, Free mode or replay; ~41 driver call budget",
+    "The game's 35-dk best route for Konak 5 was not discovered (did not use hint 3)",
+    "wallSeconds are driver execution time, not human think time",
+    "Local-knowledge claims about real travel times are approximate from general knowledge, not checked against current timetables"
+   ],
+   "screenshots": [
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9304/izmir-02-about.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9304/izmir-06-daily-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9304/izmir-10-disr-karsiyaka-ferry.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9304/izmir-13-disr-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9304/izmir-17-camp2.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9304/izmir-21-camp4-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9304/izmir-22-camp5.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9304/izmir-24-camp5-alsancak.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9304/izmir-27-camp5-result.png"
+   ],
+   "port": 9304
+  },
+  {
+   "persona": "Tourist (non-Turkish speaker, little Turkish, on phone)",
+   "browser": "chromium",
+   "device": "mobile",
+   "viewport": "412x839",
+   "sessions": [
+    {
+     "mode": "intro",
+     "task": "Fahrettin Altay → Karataş",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 7.3,
+     "moves": 3,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "120 pts, 'USTALIK (3/3)' ◆◆◆; my route ~24 dk · 0 aktarma vs best ~17 dk · 1 aktarma; Süre +0",
+     "mistakes": [
+      "Followed the teal T line all the way (visual 'stay on one colour' heuristic) instead of the faster 1-transfer metro route"
+     ],
+     "confusion": [
+      "Brief step 1 'Sarı halkalı durak, şu an bulunduğun yer' (yellow-ringed stop = where you are) but on the map the yellow RING marks the destination Karataş; start is a filled yellow dot",
+      "'A' badge (aktarma) next to 'İ' (İZBAN) letter badges – A is not a mode, meaning only in Turkish brief",
+      "Offered 'aktarma · Otobüs' transfer although the Otobüs legend chip is shown struck-through/greyed"
+     ]
+    },
+    {
+     "mode": "daily",
+     "task": "Göztepe (Deniz) → Üçkuyular İskele (Kolay, ≤1 aktarma, ~7 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 15.2,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 1,
+     "result": "150 pts, '◆◆◇ Verimli (2/3)'; route ~7 dk · 0 aktarma = best route; share text shown",
+     "mistakes": [],
+     "confusion": [
+      "Daily had exactly one possible first choice and was solved in one tap (no puzzle)",
+      "Tapped İpucu after already reaching destination: no visible hint text appeared, yet result was 2/3 although time and transfers both matched best route; result screen does not explain why not 3/3",
+      "Result screen opens scrolled to the breakdown; score/mastery header was above the fold under the sticky map"
+     ]
+    }
+   ],
+   "bugs": [
+    {
+     "title": "Mastery rating inconsistent / unexplained (optimal daily = 2/3, suboptimal intro = 3/3)",
+     "severity": "medium",
+     "steps": [
+      "Play intro via T line only (~24 dk vs best ~17 dk)",
+      "Result: USTALIK (3/3) with Süre +0",
+      "Play daily optimally, tap İpucu once after reaching destination",
+      "Finish: Verimli (2/3) though 'Hem en kısa süreyi hem en az aktarmayı yakaladın'"
+     ],
+     "expected": "Mastery reflects route quality, and any hint penalty is stated on result screen",
+     "actual": "Slower intro route got 3/3; optimal daily got 2/3 with no reason shown",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-06-result.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-10-daily-result.png"
+    },
+    {
+     "title": "Hint button usable after destination reached, gives no hint but (apparently) costs mastery",
+     "severity": "medium",
+     "steps": [
+      "Daily: tap the only option (reach Üçkuyular İskele)",
+      "Tap İpucu (0/3)",
+      "Rotayı bitir"
+     ],
+     "expected": "İpucu disabled at destination, or no penalty",
+     "actual": "No hint text visible; mastery 2/3",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-09-daily-maptap.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-10-daily-result.png"
+    },
+    {
+     "title": "Station labels clipped at left map edge on mobile",
+     "severity": "low",
+     "steps": [
+      "Open intro on 412px viewport",
+      "Look at start label"
+     ],
+     "expected": "Start label fully visible / map framed with padding",
+     "actual": "'ettin Altay', 'hrettin Altay', 'çkuyular İskele' cut off at x=0",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-02-intro.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-03-play.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-10-daily-result.png"
+    },
+    {
+     "title": "Intro brief contradicts map marker meaning (yellow ring)",
+     "severity": "low",
+     "steps": [
+      "Open Tanıtım"
+     ],
+     "expected": "Text describing the start marker matches the map",
+     "actual": "Text says yellow-ringed stop is current location; map shows yellow ring on destination Karataş, filled yellow dot at start",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-02-intro.png"
+    },
+    {
+     "title": "Browser Back leaves the game (no in-app history)",
+     "severity": "low",
+     "steps": [
+      "Open Yolculuk Günlüğü modal",
+      "Browser back"
+     ],
+     "expected": "Closes modal / returns to menu",
+     "actual": "Navigated to previous page (about:blank in test); Android back gesture would exit game. Progress persisted after returning.",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-15-state.png"
+    }
+   ],
+   "observations": [
+    "No language switch or English text anywhere in UI (home, menu, game, result, journal, About); html lang='tr'. Only English strings: aria-labels 'Zoom in'/'Zoom out'.",
+    "Mode legend chips use letter+colour: M blue Metro, İ red İZBAN, T teal Tramvay, V dark-teal Vapur, O dark Otobüs (shown struck-through/off, aria-pressed=false). Ferries drawn as dashed light-teal lines across the gulf.",
+    "Choice rows show [number][mode letter][stop name][· N durak][~N dk]; transfers show letter 'A' + 'aktarma · <mode>' + 'yürü'.",
+    "Tapping the yellow stop on the map advanced the route (map tap works with touchscreen).",
+    "Home map shows district labels KARŞIYAKA, BAYRAKLI, BORNOVA, ALSANCAK, KONAK, BALÇOVA, BUCA; in-game map zooms to route area and labels only start/destination/candidates.",
+    "Sticky map occupies ~352 of 839 px (~42%) of the mobile viewport; result header scrolled under it.",
+    "Intro: 3 taps, driver time 7.3 s; daily: 1 move + 1 hint, 15.2 s from Başla to result. 0 console/page errors across all steps.",
+    "Daily marked 'Tamamlandı · En iyi: 150' after browser back/forward reload (persistence OK).",
+    "Journal 'Yolculuk Günlüğü' counts 1 Görev / 4 Durak / Tramvay 1 — intro tour not counted. 12 achievement stamps, district-based.",
+    "Turkish words a tourist must know to play: Başla, Hedef, Başlangıç, Aktarma, Rotayı bitir, Geri al, Sıfırla, İpucu, Kapat, durak, dk, yürü, Ana Menü; menu modes Seferberlik / Günün Görevi / Serbest Yolculuk / Kesinti Görevleri have no icon."
+   ],
+   "opinions": [
+    "AI judgment: colour+letter mode chips are the most tourist-friendly element; M/T/V guessable, 'İ' for İZBAN is not (looks like 'info'), 'A' badge for transfer is opaque without Turkish.",
+    "AI judgment: blocking words were 'Rotayı bitir' (button stays greyed until destination, then the meaning is guessable), 'aktarma', 'İpucu', and the four mode names on the home screen — 'Seferberlik' is not even in a phrasebook sense; I picked by position.",
+    "AI judgment: the map does help learn the coast (Üçkuyular–Göztepe–Karantina–Karataş along the tram, ferry dashes over the gulf), but in-game only a handful of station names are shown, and district names disappear once zoomed in.",
+    "AI judgment: the game is playable without Turkish by 'tap the stop nearest the yellow ring', which also means it can be won without learning anything about scoring.",
+    "AI judgment: today's daily being a single forced tap is anticlimactic for a shared daily challenge."
+   ],
+   "scores": {
+    "fun": 55,
+    "uiux": 66,
+    "learnability": 50,
+    "strategicDepth": 40,
+    "visualIdentity": 82,
+    "replayability": 55,
+    "mobileUX": 64,
+    "audioMotion": null,
+    "accessibility": null,
+    "stability": 90
+   },
+   "scoreRationale": "fun 55: route-following on a real map is pleasant but the daily was one tap. uiux 66: clear choice rows, but result header hidden under sticky map and labels clipped. learnability 50: Turkish-only brief; icons/colours carry the core loop, scoring/mastery opaque. strategicDepth 40: only saw 1-3 options per step; faster route via transfer hidden behind language. visualIdentity 82: strong transit-map style, bold palette. replayability 55: journal stamps + daily + share, but no language means tourists won't return. mobileUX 64: big tap targets, map tap works; 42% sticky map, clipped labels. audioMotion null: headless, only saw 'Ses Açık' toggle exists. accessibility null: not this persona's scope. stability 90: zero errors, persistence OK; back button exits.",
+   "recommendations": [
+    {
+     "title": "Add English language option (at least UI chrome + brief)",
+     "why": "Tourist persona cannot read mode names, scoring or hints; station names stay Turkish anyway",
+     "effort": "M"
+    },
+    {
+     "title": "Rename/ristyle transfer badge (e.g. ⇄ icon instead of 'A') and add tooltip/legend for 'İ' = İZBAN commuter rail",
+     "why": "Letters only make sense in Turkish; 'A' looks like a line letter",
+     "effort": "S"
+    },
+    {
+     "title": "Explain mastery on result screen (e.g. 'İpucu kullanıldı −1')  and disable İpucu once at destination",
+     "why": "Optimal route got 2/3 with no reason; slower intro route got 3/3",
+     "effort": "S"
+    },
+    {
+     "title": "Fix intro brief text vs map marker (ring = destination, dot = you)",
+     "why": "First instruction contradicts visual",
+     "effort": "S"
+    },
+    {
+     "title": "Pad map fitBounds / keep labels inside viewport; scroll result to top",
+     "why": "Start labels cut off at left edge; score hidden under sticky map",
+     "effort": "S"
+    },
+    {
+     "title": "Show more station/district names on in-game map + optional 'learn the city' facts",
+     "why": "Would make the map teach geography to visitors",
+     "effort": "M"
+    },
+    {
+     "title": "Ensure daily puzzle has at least one real decision",
+     "why": "Today's daily was a single forced move",
+     "effort": "M"
+    }
+   ],
+   "limitations": [
+    "No audio in headless Chromium: only verified 'Ses Açık' toggle exists, did not toggle it",
+    "Did not play campaign, free journey or disruption (persona scope: intro + 1 daily)",
+    "Mobile emulation in Chromium, not a real phone; Android back gesture inferred from page.goBack()",
+    "Could not confirm the cause of 2/3 mastery (hint vs other rule) from visible UI",
+    "Hint content never seen because hint was pressed after reaching destination"
+   ],
+   "screenshots": [
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-01-landing.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-02-intro.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-03-play.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-04-step1.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-05-step2.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-06-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-07-daily-brief.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-08-daily-start.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-09-daily-maptap.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-10-daily-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-11-bus-toggle.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-12-menu.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-13-journal.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-14-about.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9305/TOURIST-15-state.png"
+   ],
+   "port": 9305
+  },
+  {
+   "persona": "Mobile gamer (tap-only, no keyboard)",
+   "browser": "webkit (Playwright)",
+   "device": "iPhone 13 emulation, touch",
+   "viewport": "390x664 portrait; 844x390 landscape tested",
+   "sessions": [
+    {
+     "mode": "intro",
+     "task": "Fahrettin Altay → Karataş",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 7.8,
+     "moves": 3,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3), 120 pts; route ~24 dk/0 aktarma vs best ~17 dk/1 aktarma; Süre +0",
+     "mistakes": [
+      "Chose 0-transfer tram route (~24 dk) instead of faster 1-transfer metro route"
+     ],
+     "confusion": [
+      "Mastery shown as 3/3 despite Süre +0 and a slower route"
+     ]
+    },
+    {
+     "mode": "daily",
+     "task": "Göztepe (Deniz) → Üçkuyular İskele (2026-12-22, Kolay)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 7.2,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3), 150 pts; share text offered",
+     "mistakes": [],
+     "confusion": [
+      "Only one option was ever offered: daily solved with a single tap"
+     ]
+    },
+    {
+     "mode": "disruption",
+     "task": "Vilayet Evi → Dokuz Eylül Üniversitesi Hastanesi (Zor, closed: Bostanlı (Vapur))",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 46.5,
+     "moves": 7,
+     "undos": 0,
+     "hintsUsed": 1,
+     "result": "VERİMLİ (2/3), 150 pts; ~46 dk/2 aktarma = best route",
+     "mistakes": [],
+     "confusion": [
+      "Ferry row to Konak labelled 'aktarma' although it is a ride, not a walk transfer"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 1 'İlk Hat': Yağhaneler 2 → Yıldız",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 20.2,
+     "moves": 1,
+     "undos": 1,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3), 150 pts (finished in landscape)",
+     "mistakes": [],
+     "confusion": []
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 2 'Körfez Kıyısı': Gül → Selviler",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 7.7,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3), 150 pts",
+     "mistakes": [],
+     "confusion": [
+      "Level subtitle 'Kısa aktarma denemesi' but the only option is a direct bus, 0 transfers"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 3 'Meydan Geçişi': Gaziemir Merkez Cami → Ege Serbest Bölge",
+     "started": true,
+     "completed": false,
+     "wallSeconds": null,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "Not finished: reloaded the page after reaching the destination (persistence test); progress lost, home showed 2/30",
+     "mistakes": [],
+     "confusion": [
+      "Subtitle 'Aktarma sınırına dikkat' but single direct option"
+     ]
+    },
+    {
+     "mode": "free",
+     "task": "Konak Anadolu Lisesi → A.A.S.S.M. (Deniz) (Zor, closed: Konak İskele (Tramvay))",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 9.9,
+     "moves": 6,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3), 150 pts; ~55 dk/2 aktarma = best. wallSeconds = sum of driver ms only (no in-game timer)",
+     "mistakes": [
+      "One map tap ~16 px off the selectable stop registered nothing"
+     ],
+     "confusion": []
+    }
+   ],
+   "bugs": [
+    {
+     "title": "Map labels and selectable stops hidden under the mode legend / sound button / zoom control on mobile",
+     "severity": "high",
+     "steps": [
+      "iPhone 13 portrait, start Kesinti Görevi 1 or Serbest Yolculuk Zor",
+      "Look at map (279 px tall)"
+     ],
+     "expected": "Option stops, destination and current-location labels visible and tappable",
+     "actual": "Two rows of legend buttons (y 8–92, 38 px tall each) cover ~1/3 of the 279 px map. 'Mavişehir' option label sits under Vapur/Otobüs buttons; 'Karataş' destination label under 'Ses Açık'; 'Konak Anadolu Lisesi' current-location label under the zoom control; option stop 'Konak' sits just below the Otobüs button",
+     "evidence": "shots-9306/mobile-11-disr-start.png, mobile-22-free.png, mobile-03-started.png"
+    },
+    {
+     "title": "Map labels overlap each other and a label from a previous task stays on screen",
+     "severity": "medium",
+     "steps": [
+      "Finish the daily (destination Üçkuyular İskele)",
+      "Ana Menü → Kesinti Görevleri → Başla"
+     ],
+     "expected": "Only labels for the current task",
+     "actual": "'Üçkuyular İskele' label still drawn and covers the 'Dokuz Eylül Üniversitesi Hastanesi' destination label; 'Vilayet Evi' label covers option-2 label 'Bostanlı İskele (Deniz)'",
+     "evidence": "shots-9306/mobile-11-disr-start.png"
+    },
+    {
+     "title": "Initial map framing clips start and labels at the screen edge",
+     "severity": "medium",
+     "steps": [
+      "Start Tanıtım on 390 px wide viewport"
+     ],
+     "expected": "Start, destination and options framed inside the map",
+     "actual": "Start label rendered as 'ettin Altay' / 'hrettin Altay', 'çkuyular İskele', 'S.M. (Deniz)', cut at x=0; start marker at the left edge",
+     "evidence": "shots-9306/mobile-02-intro.png, mobile-03-started.png, mobile-22-free.png"
+    },
+    {
+     "title": "Early campaign levels and today's daily are one-tap puzzles that contradict their own descriptions",
+     "severity": "medium",
+     "steps": [
+      "Seferberlik → Konak 1, 2, 3; Günün Görevi 2026-12-22"
+     ],
+     "expected": "'Kısa aktarma denemesi' / 'Aktarma sınırına dikkat' puzzles that need a transfer decision",
+     "actual": "Each offered exactly one option (a direct bus/tram); solved in 1 tap with 3/3 mastery",
+     "evidence": "Levels 2/3 option lists: '1 O Selviler · 14 durak ~14 dk', '1 O Ege Serbest Bölge · 6 durak ~9 dk'"
+    },
+    {
+     "title": "In-progress run is lost on reload/tab discard",
+     "severity": "medium",
+     "steps": [
+      "Campaign level 3, tap the destination option",
+      "Reload before tapping Rotayı bitir"
+     ],
+     "expected": "Resume prompt or saved run (mobile browsers discard tabs often)",
+     "actual": "Returns to home; Seferberlik stays 2/30",
+     "evidence": "shots-9306/mobile-21-midreload.png"
+    },
+    {
+     "title": "Mastery 3/3 awarded for a clearly suboptimal intro route",
+     "severity": "low",
+     "steps": [
+      "Tanıtım: ride tram all the way (0 aktarma, ~24 dk)"
+     ],
+     "expected": "Lower mastery when Süre +0 and best is ~17 dk",
+     "actual": "'USTALIK (3/3)', 120 pts, while disruption with optimal route + 1 hint showed 'VERİMLİ (2/3)'",
+     "evidence": "shots-9306/mobile-06-introdone.png, mobile-14-disr-done.png"
+    },
+    {
+     "title": "Keyboard-only instruction shown on touch devices",
+     "severity": "low",
+     "steps": [
+      "Start any task on mobile"
+     ],
+     "expected": "Touch wording",
+     "actual": "'Bir seçenek seç: listeden, haritadaki sarı duraktan ya da 1–9 tuşlarıyla.'",
+     "evidence": "text() at start of every task"
+    },
+    {
+     "title": "Small tap targets",
+     "severity": "low",
+     "steps": [
+      "Measure boundingBox on iPhone 13"
+     ],
+     "expected": ">=44x44 px (Apple HIG)",
+     "actual": "Zoom in/out 29x29; hint 'Kapat' 53x24; menu '≡' 36x36 (top at y=-2 after auto-scroll); home footer links 28 px tall (Yolculuk Günlüğü 166x28, Hakkında 116x28, Ses 63x28)",
+     "evidence": "boundingBox numbers in observations"
+    }
+   ],
+   "observations": [
+    "No uncaught page errors or console errors in any step (errors() always []).",
+    "Portrait layout: map occupies y 0–279; panel is aside.play-panel, clientHeight 383, scrollHeight 706; document itself does not scroll (scrollWidth 390 = viewport, no horizontal overflow).",
+    "Panel auto-scrolls on start/finish: task title/score header scrolled off-screen (scrollTop 288 at result), user must scroll up to see mastery/score.",
+    "Landscape 844x390: map 220 px, panel 168 px visible of 670 px scrollHeight; option rows need panel scrolling; legend fits in one row; Rotayı bitir reachable after scroll (780x46).",
+    "Option rows 326x44 to 326x65; Geri al / Sıfırla 159x50; İpucu 326x50; Rotayı bitir 326x46; home mode cards 358x65–69.",
+    "Map tap on selectable stop centre worked (intro Üçkuyular İskele at 29,173; free Konak at 313,104). Tap 16 px diagonal off the stop centre registered nothing.",
+    "Stop dots estimated ~13–15 CSS px, selectable ring ~27 CSS px (from 3x screenshot); map appears canvas/SVG not measurable via DOM.",
+    "Closed stop row shown with 'kapalı' badge, disabled (aria-disabled=true); forced tap had no effect.",
+    "Hint 1 text: 'Buradan önerilen rota 2 aktarma yapıyor ve 3 ulaşım türü kullanıyor.' Hint counter İpucu (1/3).",
+    "Undo (Geri al) restored 0 ADIM correctly.",
+    "Reload after finished tasks preserved: Seferberlik 1/30→2/30, daily 'Tamamlandı · En iyi: 150', Yolculuk Günlüğü 2/12→3/12.",
+    "Sound toggle: 'Ses Açık' → 'Ses Kapalı' on tap.",
+    "Screen-reader live text 'Üçkuyular İskele durağına geçildi.' still present on home screen after leaving the task.",
+    "Viewport meta 'width=device-width, initial-scale=1.0' (page-level pinch not blocked).",
+    "Zoom-in button tap worked (map zoomed) in landscape.",
+    "Free journey at Zor included a closed stop (Konak İskele (Tramvay)), so disruption also appears in free mode."
+   ],
+   "opinions": [
+    "AI judgment: the list rows are the real mobile interface; the map is mostly decorative on a 390 px phone because overlays eat a third of it.",
+    "AI judgment: one-tap early campaign and daily make the first 10 minutes feel trivial; the disruption task was the only satisfying puzzle.",
+    "AI judgment: visual identity (thick outlines, İzmir bay, mode colour chips) is strong and readable.",
+    "AI judgment: the bottom panel auto-scroll hides the score header, which takes away from the reward moment."
+   ],
+   "scores": {
+    "fun": 58,
+    "uiux": 60,
+    "learnability": 72,
+    "strategicDepth": 45,
+    "visualIdentity": 80,
+    "replayability": 55,
+    "mobileUX": 55,
+    "audioMotion": null,
+    "accessibility": 60,
+    "stability": 88
+   },
+   "scoreRationale": "fun: disruption task fun, campaign 1–3 and daily trivial. uiux: clear list controls, but map overlays and auto-scroll hide key info. learnability: 4-step intro is short and clear. strategicDepth: only disruption/free Zor needed planning. visualIdentity: distinctive style. replayability: daily+free+journal exist but daily was 1 tap. mobileUX: big list targets but map obstruction, clipped labels, small zoom/Kapat. audioMotion: no audio in headless; only toggle verified. accessibility: aria-disabled and live region present, small targets and keyboard copy on touch (not a full audit). stability: no errors; lost mid-run state.",
+   "recommendations": [
+    {
+     "title": "Collapse the mode legend and sound button on mobile (single toggle or move into the panel) and keep zoom control clear of labels",
+     "why": "Legend covers ~92 of 279 px map height and hides option/destination labels",
+     "effort": "S"
+    },
+    {
+     "title": "Fit map bounds to start+destination+current options with padding for overlays; run label collision avoidance and clear old task labels",
+     "why": "Clipped/overlapping/stale labels on every mobile task",
+     "effort": "M"
+    },
+    {
+     "title": "Keep task header and score/mastery visible (sticky header) instead of auto-scrolling them out",
+     "why": "Player sees score breakdown but not the score or mastery after finishing",
+     "effort": "S"
+    },
+    {
+     "title": "Ensure early campaign levels and daily have at least two meaningful options matching their subtitles",
+     "why": "Levels 1–3 and today's daily are one-tap",
+     "effort": "M"
+    },
+    {
+     "title": "Persist the in-progress run and offer Resume",
+     "why": "Mobile tabs are discarded often; reload lost progress",
+     "effort": "S"
+    },
+    {
+     "title": "Touch-aware copy; 44 px min targets for zoom, Kapat, footer links; larger map hit radius",
+     "why": "Measured 29/24/28 px targets; 16 px-off tap missed",
+     "effort": "S"
+    },
+    {
+     "title": "Review mastery rule so a +0 time score cannot give 3/3",
+     "why": "Intro 3/3 vs disruption-optimal 2/3 reads as inconsistent",
+     "effort": "S"
+    }
+   ],
+   "limitations": [
+    "Pinch-zoom not tested: Playwright touchscreen supports only single-touch taps in WebKit; no CDP multi-touch. Only zoom buttons tested.",
+    "Audio not heard (headless); only the toggle label change verified.",
+    "Real device rotation events not tested; landscape simulated via setViewportSize(844x390) mid-task.",
+    "wallSeconds are driver-measured script time and exclude AI think time; free journey value is a sum of driver ms.",
+    "Campaign levels 4–6 and other regions, Yolculuk Günlüğü content, Hakkında, Sonucu Paylaş not tested (budget).",
+    "Map dot sizes estimated from screenshots; the map is not measurable via DOM boundingBox."
+   ],
+   "screenshots": [
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-01-load.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-02-intro.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-03-started.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-06-introdone.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-09-dailydone.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-11-disr-start.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-12-hint.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-14-disr-done.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-16-camp-start.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-17-landscape.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-19-camp-done-land.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-21-midreload.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-22-free.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9306/mobile-24-replay.png"
+   ],
+   "port": 9306
+  },
+  {
+   "persona": "UI/UX expert",
+   "browser": "chromium",
+   "device": "desktop",
+   "viewport": "1440x900 default; also measured 1920x1080, 1024x768, 768x1024",
+   "sessions": [
+    {
+     "mode": "intro",
+     "task": "Fahrettin Altay → Karataş",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 5.5,
+     "moves": 2,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "120 pts, 'USTALIK (3/3)', route ~24 dk/0 aktarma vs best ~17 dk/1 aktarma; Süre +0 'En iyi rotadan epey uzun sürdü.'",
+     "mistakes": [
+      "Chose tram-only route (7 min slower than optimum metro+transfer)"
+     ],
+     "confusion": [
+      "Got top mastery 3/3 despite Süre +0 and a 41% slower route",
+      "Briefing labels the tutorial 'Zorluk: Orta'"
+     ]
+    },
+    {
+     "mode": "free",
+     "task": "İzsu → Poligon (Orta)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 7.4,
+     "moves": 4,
+     "undos": 0,
+     "hintsUsed": 1,
+     "result": "150 pts, 'VERİMLİ (2/3)', route ~19 dk/1 aktarma = best ~19 dk/1 aktarma, 'Hem en kısa süreyi hem en az aktarmayı yakaladın.'",
+     "mistakes": [],
+     "confusion": [
+      "Optimal route got only 2/3 mastery; breakdown rows (+100/+30/+20) show no hint penalty, so the missing diamond is unexplained",
+      "Clicking a map stop LABEL does nothing; only the small dot below it is clickable",
+      "Start stop İzsu sits visually on the blue metro line but only a bus option is offered",
+      "Hint text 'Buradan önerilen rota...' stays on screen after moving on, referring to a stale position"
+     ]
+    },
+    {
+     "mode": "free",
+     "task": "Katip Çelebi Üniversitesi → Mustafa Kemal Spor Salonu (Yeni Görev)",
+     "started": true,
+     "completed": false,
+     "wallSeconds": 3.8,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "Abandoned via pause → Ana Menüye Çık to evaluate pause/journal screens",
+     "mistakes": [],
+     "confusion": []
+    },
+    {
+     "mode": "free",
+     "task": "Üçkuyular → Eşrefpaşa (Zor) — viewport/undo/reset checks",
+     "started": true,
+     "completed": false,
+     "wallSeconds": 7.6,
+     "moves": 3,
+     "undos": 1,
+     "hintsUsed": 0,
+     "result": "Not finished; used for layout measurement, undo and reset tests",
+     "mistakes": [],
+     "confusion": []
+    }
+   ],
+   "bugs": [
+    {
+     "title": "Journal shows zero progress after completing intro + a free journey",
+     "severity": "high",
+     "steps": [
+      "Complete intro (Fahrettin Altay→Karataş, 3/3)",
+      "Complete free journey İzsu→Poligon",
+      "Main menu → Yolculuk Günlüğü"
+     ],
+     "expected": "'İlk Yolculuk' ('İlk geçerli rotanı tamamla.') unlocked, Görev/Durak counters >0 (or explicit copy that intro/free modes don't count)",
+     "actual": "Görev 0, Durak 0, all mode counters 0, BAŞARIM DAMGALARI (0/12), İlk Yolculuk 'Kilitli'; 'Aktarmasız Ustalık' also locked though intro was 0-transfer 3/3",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-14-journal.png"
+    },
+    {
+     "title": "Mastery rating contradicts result quality",
+     "severity": "medium",
+     "steps": [
+      "Intro: take tram only (~24 dk vs best ~17 dk) → USTALIK (3/3), 120 pts",
+      "Free: exact optimal route with 1 hint → VERİMLİ (2/3), 150 pts"
+     ],
+     "expected": "Optimal route ≥ suboptimal route in mastery; any hint penalty shown as a breakdown row",
+     "actual": "Suboptimal = 3/3, optimal = 2/3, breakdown never mentions hints",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-06-intro-result.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-12-free-result.png"
+    },
+    {
+     "title": "Map stop labels not clickable; only the dot is",
+     "severity": "medium",
+     "steps": [
+      "Free journey planning",
+      "Click the yellow 'Molla Kuyusu' next-stop label on the map"
+     ],
+     "expected": "Selects the option (label is the most prominent target)",
+     "actual": "Nothing; label is pointer-transparent (canvas intercepts). Clicking ~12px below the label (the dot) works",
+     "evidence": "Playwright: '<canvas ... aria-label=\"Map\"> intercepts pointer events' on .map-stop-label.is-next"
+    },
+    {
+     "title": "Map label collisions/clipping on planning screen",
+     "severity": "medium",
+     "steps": [
+      "Free journey Üçkuyular→Eşrefpaşa at 1024x768 after 1 step",
+      "Free journey Katip Çelebi Üni at 1440x900 with pause open"
+     ],
+     "expected": "Option labels readable",
+     "actual": "Measured overlapping .map-stop-label pairs: 3 at 1024x768, 1 at 1440x900/1920x1080/768x1024 (e.g. '1 Flamingo' covers '2 Nazım Hikmet Ran'); labels clipped at sidebar edge / viewport left at 768x1024 ('kuyular', 'in Altay Meydan 5')",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-18-plan-1024x768.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-18-plan-768x1024.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-13-pause.png"
+    },
+    {
+     "title": "'Rotayı bitir' below the fold at 768x1024",
+     "severity": "low",
+     "steps": [
+      "setViewportSize 768x1024",
+      "Start free journey, take 1 step"
+     ],
+     "expected": "Primary action visible",
+     "actual": "Button top=1020, bottom=1066 with innerHeight 1024; requires page scroll",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-18-plan-768x1024.png"
+    },
+    {
+     "title": "Difficulty selector lacks selected-state semantics; Aktarma sınırı row appears/disappears",
+     "severity": "low",
+     "steps": [
+      "Serbest Yolculuk briefing",
+      "Inspect Karışık/Kolay/Orta/Zor buttons; switch to Orta"
+     ],
+     "expected": "aria-pressed/aria-checked on the selected option; consistent rows",
+     "actual": "aria-pressed null on all 4 (selection shown only by yellow fill). 'Aktarma sınırı En fazla 5' shown for Zor, row absent for Orta; intro (also 'Orta') shows 'En fazla 1'",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-07-free-setup.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-08-free-orta.png"
+    },
+    {
+     "title": "Locked campaign stages near-invisible",
+     "severity": "low",
+     "steps": [
+      "Seferberlik → Konak tab"
+     ],
+     "expected": "Readable locked state",
+     "actual": "Text color rgba(16,16,16,0.3) inside button with opacity 0.55 on rgb(205,214,187) ≈ 1.4:1 contrast",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-16-campaign.png"
+    },
+    {
+     "title": "Mixed-language map controls",
+     "severity": "low",
+     "steps": [
+      "Any screen, inspect map zoom buttons"
+     ],
+     "expected": "Turkish labels",
+     "actual": "aria-label/title 'Zoom in' / 'Zoom out' in an otherwise Turkish UI",
+     "evidence": "button.maplibregl-ctrl-zoom-in aria-label='Zoom in'"
+    }
+   ],
+   "observations": [
+    "0 uncaught page/console errors across 22 driver steps",
+    "Home loads in ~1.5 s (networkidle); no horizontal overflow at 1920x1080, 1024x768, 768x1024 (scrollWidth == innerWidth)",
+    "Intro: 4-step instruction list in briefing; planning shows dismissible tip 'Bir seçenek seç: listeden, haritadaki sarı duraktan ya da 1–9 tuşlarıyla.'; keys 1–9 select options",
+    "Results screen shows ROTAN vs EN İYİ ROTA, three scored rows and overlays the best route as a dashed line on the map",
+    "Pause dialog: role=dialog, aria-modal=true, labelled 'Duraklatıldı', focus moves to 'Devam Et', Escape closes and keeps route state",
+    "About dialog closes with Escape; license lines show raw identifiers like 'Izmir-Metropolitan-Municipality-License'",
+    "Campaign: 5 region tabs (role=tab) all reachable; stage 2-6 disabled with 'Kilitli'",
+    "Geri al reduced ROTAN from 2 to 1 steps; Sıfırla resets to 0 with no confirmation",
+    "Sound toggle label changes 'Ses Açık'→'Ses Kapalı' (no aria-pressed); audio not audible headless",
+    "Mode legend buttons expose aria-pressed (Metro true, Otobüs false); Otobüs off during intro, on in free mode",
+    "After intro completion, the 'İlk kez mi oynuyorsun?' card is replaced by a footer 'Tanıtım turu' link",
+    "Focus ring: first Tab lands on '≡' (aria-label 'Menü'), outline solid 3px",
+    "Free mode 'Görev 1' regenerated the same Üçkuyular→Eşrefpaşa task on a second visit"
+   ],
+   "opinions": [
+    "AI judgment: strong visual identity — transit-diagram aesthetic, bold display type, consistent dark-plum/yellow palette, angled-corner buttons",
+    "AI judgment: information hierarchy in planning panel is clear (task → route so far → next-stop options → actions); primary CTA styling is consistent",
+    "AI judgment: the 'aktarma' chip is overloaded — it marks both transfer-action rows (A) and transfer-hub destinations (M Poligon 'aktarma'), which muddies the meaning",
+    "AI judgment: scoring feedback is the weakest heuristic area (Nielsen #1 visibility / #2 match): mastery tier, score, and breakdown disagree",
+    "AI judgment: home's first-time CTA is visually weaker than the yellow 'Seferberlik' card, so new players may skip the tutorial",
+    "AI judgment: footer links on the 390px home sidebar wrap to two lines ('Yolculuk / Günlüğü (0/12)'), looking unpolished"
+   ],
+   "scores": {
+    "fun": 68,
+    "uiux": 70,
+    "learnability": 74,
+    "strategicDepth": 62,
+    "visualIdentity": 86,
+    "replayability": 66,
+    "mobileUX": null,
+    "audioMotion": null,
+    "accessibility": 66,
+    "stability": 90
+   },
+   "scoreRationale": "fun 68: quick satisfying route-picking loop, low tension. | uiux 70: clean hierarchy but contradictory scoring, label collisions, non-clickable labels. | learnability 74: good intro steps and keyboard tip; mastery logic opaque. | strategicDepth 62: time vs transfer trade-off visible; only 1-3 options per junction. | visualIdentity 86: distinctive transit-map style. | replayability 66: free/daily/campaign exist, but journal didn't record my play. | mobileUX null: only tablet-portrait layout measured, no touch play. | audioMotion null: headless, no audio; motion not assessed. | accessibility 66: good dialog semantics/focus/keyboard, but missing pressed states, low-contrast locked items, English zoom labels. | stability 90: zero errors, no crashes.",
+   "recommendations": [
+    {
+     "title": "Fix or explain journal/achievement recording for intro & free modes",
+     "why": "Completion with 0 recorded progress reads as data loss",
+     "effort": "S"
+    },
+    {
+     "title": "Make mastery tier a pure function of the shown breakdown; add a 'İpucu' row when hints cost a diamond",
+     "why": "Optimal route rated below suboptimal one breaks trust",
+     "effort": "S"
+    },
+    {
+     "title": "Make map stop labels clickable (same handler as the dot) and add label collision avoidance/offsets",
+     "why": "Biggest visual target does nothing; overlapping labels hide options",
+     "effort": "M"
+    },
+    {
+     "title": "Keep action bar sticky in portrait/tablet layouts",
+     "why": "'Rotayı bitir' off-screen at 768x1024",
+     "effort": "S"
+    },
+    {
+     "title": "Add aria-pressed/radiogroup to difficulty picker; show Aktarma sınırı consistently (e.g. 'Sınırsız')",
+     "why": "State only conveyed by color; rows change unexpectedly",
+     "effort": "S"
+    },
+    {
+     "title": "Raise contrast of locked stages; localize MapLibre zoom labels; humanize license names in About",
+     "why": "Polish and WCAG",
+     "effort": "S"
+    },
+    {
+     "title": "Clear hint text when the player moves; label intro difficulty as 'Tanıtım' not 'Orta'",
+     "why": "Stale/misleading copy",
+     "effort": "S"
+    }
+   ],
+   "limitations": [
+    "Audio not audible in headless Chromium; only toggle label change verified",
+    "No touch/mobile device emulation (desktop persona); 768x1024 measured via setViewportSize only",
+    "Daily challenge, disruption missions and campaign stage play not exercised (out of persona scope/budget)",
+    "Cannot determine from UI whether journal not counting intro/free play is intended design",
+    "wallSeconds are driver execution time only, excluding agent think time between steps"
+   ],
+   "screenshots": [
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-01-home.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-02-intro-briefing.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-03-intro-planning.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-05-intro-step2.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-06-intro-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-07-free-setup.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-08-free-orta.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-09-free-step1.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-10-free-hint.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-12-free-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-13-pause.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-14-journal.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-15-about.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-16-campaign.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-17-home-1920x1080.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-17-home-1024x768.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-17-home-768x1024.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-18-plan-768x1024.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-18-plan-1024x768.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9307/UX-18-plan-1920x1080.png"
+   ],
+   "port": 9307
+  },
+  {
+   "persona": "Professional game designer",
+   "browser": "firefox (Playwright, headless)",
+   "device": "desktop",
+   "viewport": "1440x900",
+   "sessions": [
+    {
+     "mode": "intro",
+     "task": "Fahrettin Altay → Karataş (Orta, max 1 aktarma, ~17 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 6.6,
+     "moves": 3,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "120, USTALIK (3/3); my ~24 dk/0 aktarma vs best ~17 dk/1 aktarma; Süre +0",
+     "mistakes": [
+      "Chose 0-transfer tram route; slower than metro best route"
+     ],
+     "confusion": [
+      "Received 3/3 mastery while Süre row said 'En iyi rotadan epey uzun sürdü. +0'"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "1. İlk Hat: Yağhaneler 2 → Yıldız",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 4.5,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "150, USTALIK (3/3)",
+     "mistakes": [],
+     "confusion": [
+      "Only 1 option on the only move: no decision"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "2. Körfez Kıyısı ('Kısa aktarma denemesi'): Gül → Selviler",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 4.5,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "150, USTALIK (3/3)",
+     "mistakes": [],
+     "confusion": [
+      "Level subtitle promises a transfer trial; the only option was a single 14-stop bus ride, no transfer possible"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "3. Meydan Geçişi ('Aktarma sınırına dikkat'): Gaziemir Merkez Cami → Ege Serbest Bölge",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 4.6,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "150, USTALIK (3/3)",
+     "mistakes": [],
+     "confusion": [
+      "Subtitle mentions transfer limit; 1 forced bus option, transfer limit irrelevant"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "4. İki Mod ('Farklı ulaşım türlerini birleştir', Zor, max 3): Konak → Ege Üniversitesi",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 6.8,
+     "moves": 4,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "135, USTALIK (3/3); ~18 dk/0 aktarma vs best ~16 dk/2 aktarma",
+     "mistakes": [],
+     "confusion": [
+      "Solved 'two modes' level using only the metro (walk to metro not counted as transfer)",
+      "Difficulty jumped Kolay→Kolay→Kolay→Zor"
+     ]
+    },
+    {
+     "mode": "daily",
+     "task": "2026-12-22: Göztepe (Deniz) → Üçkuyular İskele (Kolay)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 5.6,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "150, USTALIK (3/3); share card 'HATTI BUL: İzmir (2026-12-22) | Puan: 150 | 3 durak · 0 aktarma | ◆◆◆ Ustalık (3/3) | 🟩'",
+     "mistakes": [],
+     "confusion": [
+      "Daily puzzle had exactly 1 option: zero decisions"
+     ]
+    },
+    {
+     "mode": "disruption",
+     "task": "Görev 1: Vilayet Evi → Dokuz Eylül Üniversitesi Hastanesi, closed Bostanlı (Vapur), Zor, ~46 dk",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 11.2,
+     "moves": 8,
+     "undos": 0,
+     "hintsUsed": 2,
+     "result": "150, VERİMLİ (2/3); ~46 dk/2 aktarma = best route",
+     "mistakes": [
+      "Pressed 2 on the 'kapalı' Bostanlı ferry option: silently ignored, no message"
+     ],
+     "confusion": [
+      "Hint 1 at Karşıyaka İskele said route from here uses 1 aktarma/2 modes; actual remaining route took 2 aktarma (ferry+metro) and 3 modes incl. tram already boarded",
+      "Hint 2 replaced hint 1 text and stayed on screen after it was already followed",
+      "Score 150 identical to no-hint perfect; mastery drop to 2/3 not explained on result screen"
+     ]
+    },
+    {
+     "mode": "free",
+     "task": "Serbest Görev 1: Üçkuyular → Eşrefpaşa (Zor, max 5, ~29 dk)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 10.0,
+     "moves": 9,
+     "undos": 0,
+     "hintsUsed": 1,
+     "result": "120, VERİMLİ (2/3); ~39 dk/1 aktarma vs best ~29 dk/4 aktarma",
+     "mistakes": [
+      "Took tram detour to Konak then bus; slower than best"
+     ],
+     "confusion": [
+      "Hint 1 said 'önerilen rota 2 aktarma yapıyor ve 1 ulaşım türü kullanıyor' — 2 transfers with a single mode is hard to parse",
+      "A bus option of 49 durak/~74 dk and another of 72 durak/~119 dk are listed as normal choices"
+     ]
+    }
+   ],
+   "bugs": [
+    {
+     "title": "Disruption and free-journey completions not recorded in Yolculuk Günlüğü; 'Kesinti Çözücü' and 'Çok Modlu Kaptan' stay locked",
+     "severity": "high",
+     "steps": [
+      "Complete intro, campaign 1–4, daily",
+      "Complete Kesinti Görevi 1 (2 aktarma, uses Vapur) — result VERİMLİ (2/3)",
+      "Complete a Serbest Yolculuk task",
+      "Open Yolculuk Günlüğü"
+     ],
+     "expected": "Görev count includes disruption/free runs; Vapur > 0; 'Kesinti Çözücü' (Simüle kesinti görevini geçerli tamamla) and 'Çok Modlu Kaptan' (en az 2 aktarmalı rota) earned",
+     "actual": "'Görev 5', 'Vapur 0', 'Otobüs 3', both stamps 'Kilitli' (3/12)",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-30-journal.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-23-disruption-result.png"
+    },
+    {
+     "title": "Mastery 3/3 awarded when time score is +0 ('epey uzun')",
+     "severity": "medium",
+     "steps": [
+      "Tanıtım: take tram 0-transfer route to Karataş",
+      "Rotayı bitir"
+     ],
+     "expected": "Top mastery reserved for near-optimal routes",
+     "actual": "'USTALIK (3/3)' with 120 points, ~24 dk vs ~17 dk best, Süre +0",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-05-intro-result.png"
+    },
+    {
+     "title": "Hint transfer count contradicts actual remaining route / counter",
+     "severity": "medium",
+     "steps": [
+      "Kesinti Görevi 1, ride tram to Karşıyaka İskele",
+      "Press İpucu"
+     ],
+     "expected": "Hint reflects remaining transfers shown by Aktarma counter",
+     "actual": "'İpucu 1: Buradan önerilen rota 1 aktarma yapıyor ve 2 ulaşım türü kullanıyor.' then counter went 0→2 following best route (result best = 2 aktarma)",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-21-hint.png"
+    },
+    {
+     "title": "Campaign level descriptions do not match puzzle content (levels 2–4)",
+     "severity": "medium",
+     "steps": [
+      "Seferberlik → Konak → levels 2, 3, 4"
+     ],
+     "expected": "'Kısa aktarma denemesi' / 'Aktarma sınırına dikkat' / 'Farklı ulaşım türlerini birleştir' require that skill",
+     "actual": "L2/L3 single forced bus ride; L4 fully solvable with metro only (0 aktarma, 3/3)",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-09-c2.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-11-c3.png"
+    },
+    {
+     "title": "Selecting a 'kapalı' option gives no feedback",
+     "severity": "low",
+     "steps": [
+      "Kesinti Görevi 1 → Bostanlı İskele (Deniz)",
+      "Press 2 (Bostanlı · Vapur · kapalı)"
+     ],
+     "expected": "Toast/inline message explaining the stop is closed",
+     "actual": "Nothing changes, no message",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-20-disruption-closed.png"
+    },
+    {
+     "title": "Stale live-region text shown on main menu",
+     "severity": "low",
+     "steps": [
+      "Finish any mission",
+      "Ana Menü"
+     ],
+     "expected": "No leftover status text",
+     "actual": "Menu body text starts with 'Karataş durağına geçildi.' / 'Eşrefpaşa durağına geçildi.'",
+     "evidence": "text() on main menu after missions"
+    },
+    {
+     "title": "Followed hint remains visible after it is obsolete; previous hint text replaced",
+     "severity": "low",
+     "steps": [
+      "Use hint 2 at Karşıyaka İskele",
+      "Follow it to Karşıyaka ferry and onward"
+     ],
+     "expected": "Hints accumulate or clear when satisfied",
+     "actual": "'İpucu 2: Karşıyaka İskele aktarma noktasını kullanmayı düşünün.' stays until finish; İpucu 1 text no longer shown",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-22-hint2.png"
+    }
+   ],
+   "observations": [
+    "Options per move (visible list): Intro [2,3,2]; Campaign L1 [1], L2 [1], L3 [1], L4 [2,4,2,3]; Daily [1]; Disruption [2,2*,2,2,1,2,4,3] (*one option closed); Free [2,2,2,2,3,4,1,2,2].",
+    "Real choices / moves: Intro 3/3; L1 0/1; L2 0/1; L3 0/1; L4 4/4; Daily 0/1; Disruption 6/8; Free 8/9. 4 of 8 sessions had zero decisions.",
+    "Campaign difficulty labels L1–L4: Kolay, Kolay, Kolay, Zor; transfer limits 1,1,1,3.",
+    "Score breakdown observed: completion +100, time +0/+15/+30, transfers +20; observed range 120–150 across all 8 sessions; max 150.",
+    "Mastery: 3/3 in 6 sessions incl. 120-point intro; 2/3 'VERİMLİ' in sessions where hints were used (disruption 150 pts with 2 hints, free 120 pts with 1 hint).",
+    "Hints: 3 per mission; hint 1 = transfer/mode count of recommended route, hint 2 = named transfer node. No visible score penalty.",
+    "Walking to another mode at the start (or before first boarding) does not increment Aktarma counter; first transfer counted only on boarding a second vehicle.",
+    "Daily result shows share card and 'Sonucu Paylaş'; journal shows 'Günlük Seri 1/1' and 'Üç Günlük Seri' stamp; streak not shown on daily result screen.",
+    "Journal after 8 completed sessions: Görev 5, Durak 44, stamps 3/12; Vapur 0 despite ferry ride in disruption.",
+    "Result screen buttons: campaign 'Sonraki Bölüm', daily 'Sonucu Paylaş', disruption/free 'Yeni Görev'; all have 'Rotayı Tekrar İzle'.",
+    "No console/page errors captured in any step (errors() returned [] for all 35 calls).",
+    "Driver step wall times: 0.7 s per move, 2.3 s per finish; all sessions completed in <12 s of automated time (not human time)."
+   ],
+   "opinions": [
+    "AI judgment: Core loop (pick next junction from a short numbered list, watch route draw on real İzmir map) is clean and readable; the result screen comparing your route to the best route is the strongest design element.",
+    "AI judgment: The first campaign chapter has almost no decisions (3 of 4 levels are one forced move), so the onboarding teaches 'press 1' rather than route planning. The intro tour is actually harder than campaign L1–L3.",
+    "AI judgment: Reward signals are flat: completion is 67% of max score and 3/3 mastery is given for clearly suboptimal routes, so mastery does not motivate replay.",
+    "AI judgment: The time-vs-transfers trade-off (e.g. 39 dk/1 aktarma vs 29 dk/4 aktarma) is the game's real strategic tension, but it is surfaced only after the fact.",
+    "AI judgment: Free journey and disruption have genuine decision density (6–8 choices) and feel like the real game; they should feed progression.",
+    "AI judgment: Daily with a single forced move is not shareworthy; the share card becomes meaningless when everyone scores 150."
+   ],
+   "scores": {
+    "fun": 55,
+    "uiux": 72,
+    "learnability": 70,
+    "strategicDepth": 45,
+    "visualIdentity": 78,
+    "replayability": 45,
+    "mobileUX": null,
+    "audioMotion": null,
+    "accessibility": null,
+    "stability": 85
+   },
+   "scoreRationale": "fun 55: satisfying route compare, but half of tasks are single-option. uiux 72: clear list+map+keyboard, but silent closed option and stale hints. learnability 70: intro teaches mechanics in 3 moves; campaign subtitles mislead. strategicDepth 45: real trade-offs only in free/disruption; campaign L1–L3 zero choices. visualIdentity 78: distinctive İzmir gulf map, mode colours, typographic style. replayability 45: mastery too easy, free/disruption not tracked in journal. mobileUX not tested (desktop persona). audioMotion not assessed (headless, no audio; motion not evaluated). accessibility not assessed by this persona. stability 85: no errors, but journal tracking bug.",
+   "recommendations": [
+    {
+     "title": "Guarantee ≥2 real choices per campaign/daily task (generator constraint: min decision points and min options)",
+     "why": "4/8 sessions had zero decisions; campaign L1–L3 and today's daily are one forced move",
+     "effort": "M"
+    },
+    {
+     "title": "Record disruption/free completions in journal and fix 'Kesinti Çözücü'/'Çok Modlu Kaptan' unlocks",
+     "why": "Retention hooks broken for the modes with the most depth",
+     "effort": "S"
+    },
+    {
+     "title": "Tighten mastery: 3/3 requires time within ~10% AND transfers ≤ best and no hints; show why a star was lost",
+     "why": "3/3 given at +0 time; 2/3 after hints unexplained",
+     "effort": "S"
+    },
+    {
+     "title": "Rebalance score: lower completion base, widen time/transfer bands, show hint penalty",
+     "why": "All 8 runs scored 120–150; little spread to chase",
+     "effort": "S"
+    },
+    {
+     "title": "Align campaign level goals with content or add per-level constraints (e.g. 'must use 2 modes', forced transfer)",
+     "why": "L2–L4 subtitles promise skills not required",
+     "effort": "M"
+    },
+    {
+     "title": "Smooth difficulty curve (Kolay ×3 then Zor) and place the intro-like 2–3 choice puzzle at L1",
+     "why": "Spike at L4; intro harder than L1–L3",
+     "effort": "S"
+    },
+    {
+     "title": "Surface the time-vs-transfer trade-off before finishing (live 'best possible from here' delta or par indicator)",
+     "why": "Core strategic tension is only revealed post hoc",
+     "effort": "M"
+    },
+    {
+     "title": "Show streak on daily result and on the share card; add 'Yarın yeni görev' countdown",
+     "why": "Daily is the main retention hook but streak is buried in the journal",
+     "effort": "S"
+    },
+    {
+     "title": "Fix hint consistency: count transfers with the same rule as the Aktarma counter, clear satisfied hints, keep earlier hints visible",
+     "why": "Hint 1 contradicted actual route",
+     "effort": "S"
+    },
+    {
+     "title": "Feedback for closed options (inline reason) and prune absurd options (e.g. 72 durak / ~119 dk loops)",
+     "why": "Silent failure; noise options inflate apparent choice without strategy",
+     "effort": "S"
+    }
+   ],
+   "limitations": [
+    "Desktop viewport only (persona assignment); mobile not tested.",
+    "Headless browser: no audio heard; sound toggle 'Ses: Açık' seen but not exercised.",
+    "Motion/juice only checked via static screenshots; route replay ('Rotayı Tekrar İzle') was clicked but animation not observed (screenshot at +2.5 s showed result panel).",
+    "Only Konak chapter L1–L4 played; L5–L6 and other chapters (Karşıyaka, Bornova, Balçova, Körfez) not reached; whether other chapters are locked not verified.",
+    "Undo/reset not exercised; map click selection not exercised (keyboard 1–9 used).",
+    "Times are automated driver times, not human think time."
+   ],
+   "screenshots": [
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-01-home.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-02-intro.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-03-intro-play.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-04-intro-mid.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-05-intro-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-06-campaign.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-07-c1.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-08-c1-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-09-c2.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-10-c2-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-11-c3.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-12-c3-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-13-c4.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-14-c4-step.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-15-c4-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-16-daily.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-17-daily-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-18-disruption-list.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-19-disruption-play.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-20-disruption-closed.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-21-hint.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-22-hint2.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-23-disruption-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-24-free-play.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-25-free-bus.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-26-free-konak.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-27-free-bus2.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-28-free-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-29-replay.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9308/designer-30-journal.png"
+   ],
+   "port": 9308
+  },
+  {
+   "persona": "Accessibility tester (keyboard-only, aria tree inspection)",
+   "browser": "chromium",
+   "device": "desktop",
+   "viewport": "1440x900; 720x450 (200% zoom approximation) for daily; reducedMotion=reduce emulated from daily onward",
+   "sessions": [
+    {
+     "mode": "intro",
+     "task": "Fahrettin Altay → Karataş",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 33.8,
+     "moves": 3,
+     "undos": 1,
+     "hintsUsed": 0,
+     "result": "120 points, 'Ustalık (3/3)', route ~24 dk · 0 aktarma vs best ~17 dk · 1 aktarma (Süre +0)",
+     "mistakes": [
+      "Took tram Karantina leg via longer 0-transfer route; scored Süre +0"
+     ],
+     "confusion": [
+      "Option accessible names omit the line/mode letter (e.g. '1 Karantina · 6 durak ~16 dk' — the 'T' tram badge is not in the name)"
+     ]
+    },
+    {
+     "mode": "daily",
+     "task": "Göztepe (Deniz) → Üçkuyular İskele (2026-12-22)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 22.6,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 1,
+     "result": "150 points, 'Verimli (2/3)', ~7 dk · 0 aktarma = best route",
+     "mistakes": [],
+     "confusion": [
+      "Only one option available at start; hint text not announced to screen reader"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "Konak 1. İlk Hat: Yağhaneler 2 → Yıldız",
+     "started": true,
+     "completed": true,
+     "wallSeconds": null,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "150 points, 'Ustalık (3/3)', 'Sonraki Bölüm: Körfez Kıyısı' unlocked",
+     "mistakes": [
+      "Pressed Escape in-game, which opened a 'Duraklatıldı' pause modal without moving focus into it; digit and Ctrl+Z shortcuts then silently stopped working while I kept interacting with the panel behind it"
+     ],
+     "confusion": [
+      "Did not realise game was paused: focus stayed in background, no announcement"
+     ]
+    }
+   ],
+   "bugs": [
+    {
+     "title": "Pause dialog (Escape) does not take focus, does not trap focus, and is not closed by Escape; shortcuts silently disabled while background stays operable",
+     "severity": "high",
+     "steps": [
+      "Start Seferberlik 1. İlk Hat with keyboard",
+      "Press Escape during play",
+      "Press Tab / digit 1 / Ctrl+Z",
+      "Press Escape again"
+     ],
+     "expected": "Focus moves to 'Devam Et' inside role=dialog aria-modal; Tab cycles within dialog; Escape resumes; focus returns to prior element",
+     "actual": "activeElement stays BODY (inDlg:false); Tab walks background panel buttons ('1 O Konak…','Geri al','Sıfırla','İpucu','Rotayı bitir') before reaching 'Devam Et'; Escape leaves the dialog open (count stays 1); digit '1' and Ctrl+Z do nothing while paused, but Enter on a background option button still advances the route (Rotan became 1 ADIM while 'Duraklatıldı' was open)",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-22-pause.png; ariaSnapshot showed dialog 'Duraklatıldı' with Devam Et / Hakkında ve Veri / Ana Menüye Çık"
+    },
+    {
+     "title": "Focus lost to <body> on every view change (Başla, menu→brief, finish→result, option pick)",
+     "severity": "medium",
+     "steps": [
+      "Keyboard: Enter on 'İlk kez mi oynuyorsun?'",
+      "Check document.activeElement",
+      "Same after 'Başla', after 'Rotayı bitir', after picking option via Enter"
+     ],
+     "expected": "Focus moved to the new view's heading or primary control",
+     "actual": "document.activeElement = BODY each time; keyboard user restarts Tab sequence from map canvas/zoom buttons",
+     "evidence": "driver output fe='BODY|KARŞIYAKA…' after intro, start, finish; /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-08-result.png"
+    },
+    {
+     "title": "Result (score/mastery) not announced to assistive tech",
+     "severity": "medium",
+     "steps": [
+      "Reach destination",
+      "Activate 'Rotayı bitir'"
+     ],
+     "expected": "Live region or focused heading announces e.g. '150 puan, Verimli 2/3'",
+     "actual": "Only polite live region still contains previous text 'Karataş durağına geçildi.'; focus on BODY",
+     "evidence": "live=['Karataş durağına geçildi.'] immediately after finish"
+    },
+    {
+     "title": "Hint text not announced",
+     "severity": "medium",
+     "steps": [
+      "Daily: activate 'İpucu (0/3)' with Enter"
+     ],
+     "expected": "Hint text announced (live region)",
+     "actual": "Hint paragraph 'İpucu 1: Hedefe aktarma yapmadan tek hat üzerinden ulaşabilirsiniz.' appears visually; the only live region is empty; button label changes to 'İpucu (1/3)'",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-12-hint-720.png; live=['']"
+    },
+    {
+     "title": "Option buttons' accessible names drop the mode/line badge",
+     "severity": "medium",
+     "steps": [
+      "Start any mission",
+      "Read 'Sıradaki durak' region in the accessibility tree"
+     ],
+     "expected": "Name includes mode/line, e.g. 'Tramvay: Karantina, 6 durak, ~16 dk'",
+     "actual": "'1 Karantina · 6 durak ~16 dk' — visual shows 'T' badge + line colour; transfer options read 'aktarma · Metro yürü' (mode only for transfers)",
+     "evidence": "ariaSnapshot: button \"1 Karantina · 6 durak ~16 dk\"; button \"1 Yıldız · 13 durak ~18 dk\" (visual badge 'O' Otobüs)"
+    },
+    {
+     "title": "Digit shortcuts ignored when focus is on the map canvas or zoom buttons",
+     "severity": "low",
+     "steps": [
+      "During play, focus map canvas (first Tab stop) or 'Zoom in'",
+      "Press 1"
+     ],
+     "expected": "Option 1 chosen (UI says '1–9 tuşlarıyla')",
+     "actual": "No change. NOTE: in this run the pause dialog may also have been open (Escape pressed just before), so this may be the same root cause as the pause bug — not independently confirmed",
+     "evidence": "Rotan stayed '(0 ADIM)' after '1' with canvas/Zoom in focused"
+    },
+    {
+     "title": "Mastery diamonds use colour only; screen reader hears '◆ ◆ ◆' for 2/3",
+     "severity": "low",
+     "steps": [
+      "Finish daily with 1 hint",
+      "Inspect result"
+     ],
+     "expected": "Filled vs empty glyphs (◆◆◇, as the share text already does) or aria-hidden diamonds",
+     "actual": "DOM has three '◆' glyphs, third coloured rgb(163,176,138) (est. ~2:1 against panel bg); text label 'VERİMLİ (2/3)' mitigates",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-14-daily-result-720.png; share text '◆◆◇ Verimli (2/3)'"
+    },
+    {
+     "title": "At 720x450 (≈200% zoom) result panel opens scrolled to bottom; score not visible",
+     "severity": "low",
+     "steps": [
+      "Viewport 720x450",
+      "Finish daily"
+     ],
+     "expected": "Result panel scrolled to top showing score",
+     "actual": "ASIDE.play-panel scrollTop=561 of scrollHeight 789 (clientHeight 228): only Paylaş / Tekrar İzle / Ana Menü buttons visible",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-14-daily-result-720.png"
+    },
+    {
+     "title": "Campaign tablist lacks arrow-key navigation",
+     "severity": "low",
+     "steps": [
+      "Open Seferberlik dialog",
+      "Tab to 'Konak 0/6' tab",
+      "Press ArrowRight"
+     ],
+     "expected": "WAI-ARIA tabs pattern: arrows move between tabs, one tab stop",
+     "actual": "Focus stays on Konak; each tab is a separate Tab stop; Enter selects",
+     "evidence": "f2='tab|Konak 0/6|sel=true' after ArrowRight"
+    }
+   ],
+   "observations": [
+    "Landing Tab order: map canvas (1440x900, browser default outline), Zoom in, Zoom out, intro button, 4 mode buttons, Günlük, Hakkında, Ses (11 stops before cycling via BODY).",
+    "Focus indicator on buttons: solid 3px rgb(255,198,41) outline (clearly visible in screenshots); canvas uses UA default auto outline.",
+    "Polite live region (div.sr-only aria-live=polite) announces moves: 'Üçkuyular İskele durağına geçildi.', 'Son adım geri alındı.', 'Henüz hedef durağa ulaşmadınız.' (when activating aria-disabled Rotayı bitir).",
+    "Ctrl+Z undo worked in intro (announced). 'Rotayı bitir' uses aria-disabled (still focusable) and explains why when activated.",
+    "Live region text persists after returning to main menu ('Üçkuyular İskele durağına geçildi.' visible in tree on menu).",
+    "Hakkında ve Veri dialog: role=dialog aria-modal, focus moves in, 16 Tabs stayed inside, Shift+Tab stayed inside, Escape closes and returns focus to 'Hakkında ve Veri'. Seferberlik dialog moved focus to 'Kapat'.",
+    "Reduced motion: matchMedia true; only map-district-label had a transition (0.2s); no CSS animations found.",
+    "720x450: no horizontal page scroll (scrollWidth 720); bottom-sheet panel 228px tall; focused buttons remained within viewport.",
+    "Target sizes below 44px: Zoom in/out 29x29, mode filter chips 38px tall, Ses 82x38, Menü 36x36 (all ≥24px WCAG 2.2 AA minimum). Option buttons 44px tall.",
+    "No text in aside below 4.5:1 contrast by computed-colour check (leaf nodes, deduped); html lang='tr'; title 'HATTI BUL: İzmir'.",
+    "Scores: intro 120 Ustalık 3/3 (Süre +0, ~24 vs ~17 dk); daily 150 Verimli 2/3 with 1 hint and optimal route; campaign 1.1 150 Ustalık 3/3.",
+    "No uncaught page/console errors across 27 driver steps.",
+    "Daily 2026-12-22 and campaign 1.1 each offered a single option at start (1 move to finish)."
+   ],
+   "opinions": [
+    "AI judgment: the core loop is unusually keyboard-friendly for a map game — the panel list + digit keys + polite announcements make it playable without the canvas.",
+    "AI judgment: the pause modal is the one trap that would genuinely strand a screen-reader user, because shortcuts stop working with no feedback.",
+    "AI judgment: intro granting 'Ustalık 3/3' with Süre +0 while an optimal daily gets 'Verimli 2/3' (hint penalty) looks inconsistent to a player.",
+    "AI judgment: daily and first campaign level being single-option is too trivial to test decision-making."
+   ],
+   "scores": {
+    "fun": 55,
+    "uiux": 70,
+    "learnability": 75,
+    "strategicDepth": 40,
+    "visualIdentity": 80,
+    "replayability": 55,
+    "mobileUX": null,
+    "audioMotion": 65,
+    "accessibility": 66,
+    "stability": 88
+   },
+   "scoreRationale": "fun: quick loops, but tested levels mostly trivial\nuiux: clear panel, but focus loss after each view change\nlearnability: intro list + inline tip explain controls well\nstrategicDepth: 2 of 3 played tasks had one option\nvisualIdentity: strong palette, mode badges, legible labels\nreplayability: daily/share exist; only lightly tested\nmobileUX: not tested (desktop persona; 720x450 only as zoom proxy)\naudioMotion: reduced motion respected; audio not audible headless, toggle exists ('Ses: Açık')\naccessibility: good names/live region/dialog for About; broken pause modal, focus loss, unannounced hint/result\nstability: no console errors; pause state silently blocks shortcuts",
+   "recommendations": [
+    {
+     "title": "Fix pause modal: focus 'Devam Et' on open, trap Tab, Escape resumes, restore focus, inert background",
+     "why": "Keyboard/SR users get stuck with dead shortcuts and can act on the paused game",
+     "effort": "S"
+    },
+    {
+     "title": "Move focus to new view heading (tabindex=-1) on brief/play/result transitions",
+     "why": "Focus falls to BODY every transition",
+     "effort": "S"
+    },
+    {
+     "title": "Announce hint text and final result (score + mastery) via the existing live region",
+     "why": "Currently silent for SR users",
+     "effort": "S"
+    },
+    {
+     "title": "Include mode/line in option accessible names (e.g. 'Tramvay, Karantina yönü')",
+     "why": "Visual badge 'T/O/M' and line colour are not exposed",
+     "effort": "S"
+    },
+    {
+     "title": "Render mastery as ◆◆◇ (as share text does) or aria-hide glyphs",
+     "why": "Colour-only filled/empty distinction",
+     "effort": "S"
+    },
+    {
+     "title": "Scroll result panel to top on finish; enlarge zoom buttons to ≥44px; arrow-key tabs in Seferberlik",
+     "why": "Small-viewport visibility and WCAG best practice",
+     "effort": "S"
+    },
+    {
+     "title": "Clear live region when leaving gameplay",
+     "why": "Stale 'durağına geçildi' message lingers on menu",
+     "effort": "S"
+    }
+   ],
+   "limitations": [
+    "axe-core not available without installing; no automated WCAG scan run.",
+    "No real screen reader (NVDA/VoiceOver) used; announcements inferred from aria-live DOM text and ariaSnapshot.",
+    "Audio cannot be heard headless; only verified that 'Ses: Açık' toggle exists (not toggled).",
+    "200% zoom approximated by 720x450 viewport, not real browser zoom/text-only zoom.",
+    "Campaign wallSeconds not measured cleanly (session included pause-dialog investigation).",
+    "Free journey, disruption, Yolculuk Günlüğü and replay ('Rotayı Tekrar İzle') not tested within the call budget.",
+    "Contrast check computed only for leaf text in the side panel vs nearest opaque background; map labels/canvas not checked.",
+    "Some keyboard probes used locator.focus()/blur() to place focus (equivalent to Tab reaching that element) rather than pure key presses."
+   ],
+   "screenshots": [
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-01-landing.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-02-focus3.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-03-intro.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-04-play.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-05-step1.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-06-atgoal.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-07-finishfocus.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-08-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-09-result-720.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-10-daily-brief-720.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-11-daily-play-720.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-12-hint-720.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-13-finishfocus-720.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-14-daily-result-720.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-15-result-scrolled-720.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-16-about.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-17-campaign.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-18-canvasfocus-before.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-19-canvas-after-keys.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-20-campaign-result.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-21-campaign-enter-option.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-22-pause.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9309/A11Y-23-campaign-result.png"
+   ],
+   "port": 9309
+  },
+  {
+   "persona": "Adversarial tester",
+   "browser": "chromium",
+   "device": "mobile (Playwright mobile profile) + forced 320x480",
+   "viewport": "412x839 (default), 320x480 (tested)",
+   "sessions": [
+    {
+     "mode": "intro",
+     "task": "Fahrettin Altay → Karataş",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 4.9,
+     "moves": 3,
+     "undos": 1,
+     "hintsUsed": 1,
+     "result": "Finished, but result screen never seen: triple-tap on 'Rotayı bitir' landed on the next screen's button and opened Serbest Yolculuk Görev 1",
+     "mistakes": [
+      "Triple key press '1' made 3 moves and drove past Karataş to a dead end (A.A.S.S.M.)"
+     ],
+     "confusion": [
+      "Hint 1 text appeared right after triple-tapping Başla (a later tap seems to have hit İpucu)"
+     ]
+    },
+    {
+     "mode": "intro",
+     "task": "Fahrettin Altay → Karataş (replay via Tanıtım turu)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 4.8,
+     "moves": 3,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) 120 — ROTAN ~24 dk · 0 aktarma vs EN İYİ ROTA ~17 dk · 1 aktarma",
+     "mistakes": [
+      "First took the metro to Kaymakamlık, a dead end"
+     ],
+     "confusion": [
+      "The reset confirmation turns the 'Sıfırla' label into 'Emin misin?'. Automation using the old name hung for 30 s"
+     ]
+    },
+    {
+     "mode": "campaign",
+     "task": "1. İlk Hat: Yağhaneler 2 → Yıldız",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 2.9,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) 150, double-click on Rotayı bitir showed the result correctly",
+     "mistakes": [],
+     "confusion": []
+    },
+    {
+     "mode": "campaign",
+     "task": "1. İlk Hat (replay after progress wipe)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 0.9,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "Result screen shown (Sonraki Bölüm button)",
+     "mistakes": [],
+     "confusion": []
+    },
+    {
+     "mode": "daily",
+     "task": "2026-12-22 Göztepe (Deniz) → Üçkuyular İskele",
+     "started": true,
+     "completed": false,
+     "wallSeconds": 5.5,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "Abandoned: a reload mid-route went back to the main menu, and the in-progress route was not kept",
+     "mistakes": [],
+     "confusion": []
+    },
+    {
+     "mode": "daily",
+     "task": "2026-12-22 (started 23:59:30, finished after clock fast-forward past midnight)",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 3.5,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) 150, credited to 2026-12-22. Menu then showed 2026-12-23 with a new task",
+     "mistakes": [],
+     "confusion": []
+    },
+    {
+     "mode": "daily",
+     "task": "2026-12-22 replayed after setting the clock back from 12-23",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 2.7,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "USTALIK (3/3) 150, the old daily could be replayed by rolling the clock back",
+     "mistakes": [],
+     "confusion": [
+      "Sonucu Paylaş: no visible confirmation or error after the click"
+     ]
+    },
+    {
+     "mode": "free",
+     "task": "Görev 1 Üçkuyular → Eşrefpaşa (Zor), offline after load",
+     "started": true,
+     "completed": true,
+     "wallSeconds": 8.5,
+     "moves": 9,
+     "undos": 8,
+     "hintsUsed": 3,
+     "result": "VERİMLİ (2/3) 135 (~30 dk · 2 aktarma vs best ~29 dk · 4 aktarma). I pressed İpucu about 9 more times after 3/3 and each press still gave a 'next stop'",
+     "mistakes": [
+      "Rapid key presses led to a dead end at Kaymakamlık"
+     ],
+     "confusion": [
+      "Stale 'no valid path' hint text still showing after undoing back to the start"
+     ]
+    },
+    {
+     "mode": "disruption",
+     "task": "Görev 1 Vilayet Evi → Dokuz Eylül Üniversitesi Hastanesi (Bostanlı Vapur closed), 320x480",
+     "started": true,
+     "completed": false,
+     "wallSeconds": 2.0,
+     "moves": 1,
+     "undos": 0,
+     "hintsUsed": 0,
+     "result": "Abandoned on purpose through ≡ → Ana Menüye Çık to test switching modes. Re-entering showed the same task brief, and the route was not kept",
+     "mistakes": [],
+     "confusion": [
+      "≡ during a route opens a 'Duraklatıldı' overlay. Number keys and taps on options are blocked there (correct)"
+     ]
+    }
+   ],
+   "bugs": [
+    {
+     "title": "Hint limit not enforced: İpucu keeps giving step-by-step 'next stop' hints after 3/3",
+     "severity": "high",
+     "steps": [
+      "Serbest Yolculuk → Başla",
+      "Press İpucu 3 times (counter shows 3/3)",
+      "Move to any junction and press İpucu (3/3) again",
+      "Repeat at every junction"
+     ],
+     "expected": "Button disabled after 3/3, or further hints cost score/mastery",
+     "actual": "The button stays enabled. Every press shows 'İpucu 3: Sıradaki önerilen durak X.' for the current position, which walked me all the way to Eşrefpaşa. The result showed VERİMLİ 135 with no hint line in the score breakdown",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-15-offlineHintSpam.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-17-freeResultAfterHintWalk.png"
+    },
+    {
+     "title": "Mastery tier looks inconsistent with score and time gap",
+     "severity": "medium",
+     "steps": [
+      "Intro: finish Fahrettin Altay → Karataş by tram (0 transfers, ~24 dk vs best ~17 dk)",
+      "Compare with Free Görev 1 finished with fewer transfers than best and ~1 dk slower"
+     ],
+     "expected": "Being 7 min slower should not rank above being 1 min slower",
+     "actual": "Intro: 'USTALIK (3/3)' with 120 points. Free: 'VERİMLİ (2/3)' with 135 points. Both show the same kind of feedback: 'En az aktarmalı yolu seçtin… daha hızlı bir yol da var'",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-27-introDoubleTapSkip.png, /private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-17-freeResultAfterHintWalk.png"
+    },
+    {
+     "title": "Rapid taps on 'Rotayı bitir' can skip the result screen",
+     "severity": "medium",
+     "steps": [
+      "Tanıtım → Başla → reach Karataş",
+      "Triple-tap 'Rotayı bitir' (Playwright clickCount:3)"
+     ],
+     "expected": "Result/mastery screen is shown, and the CTAs ignore taps for a short time",
+     "actual": "The result was never seen. The extra taps hit a result CTA and opened 'Serbest Yolculuk Görev 1'. intro-done was saved. A real double-tap 120 ms apart did not reproduce it (1 of 3 attempts). On the result screen, CTAs sit at the same height as the finish button (finish y=793–839, 'Ana Menü' y=822–872)",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-06-finish.png"
+    },
+    {
+     "title": "Triple-tap on Başla seems to fire İpucu",
+     "severity": "low",
+     "steps": [
+      "Fresh profile → İlk kez mi oynuyorsun? → triple-tap Başla"
+     ],
+     "expected": "Game starts with 0 hints used",
+     "actual": "After 0 moves, hint 1 text was shown and the counter read 'İpucu (1/3)'. A double-click on campaign Başla did not do this",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-03-play.png"
+    },
+    {
+     "title": "Stale 'no valid path' hint shown at the start after undoing back",
+     "severity": "low",
+     "steps": [
+      "Free journey: go into a dead end, press İpucu → 'Mevcut konumdan hedefe geçerli yol bulunamadı…'",
+      "Press Geri al until 0 ADIM"
+     ],
+     "expected": "Hint message cleared or recomputed",
+     "actual": "At the start position (0 ADIM) the panel still says no valid path exists",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-16-staleHintAtStart.png"
+    },
+    {
+     "title": "Browser/Android Back leaves the game mid-route",
+     "severity": "medium",
+     "steps": [
+      "Daily → Başla",
+      "history.back() (hardware back)"
+     ],
+     "expected": "Back opens the pause/menu or returns to the brief",
+     "actual": "URL became about:blank: the game was left and the route lost. The app never pushes history entries (history.length stayed 2)",
+     "evidence": "driver result afterBack='about:blank'"
+    },
+    {
+     "title": "No in-progress persistence or offline reload",
+     "severity": "low",
+     "steps": [
+      "Start any route, make a move, reload → returns to the main menu",
+      "context.setOffline(true) then reload → net::ERR_INTERNET_DISCONNECTED"
+     ],
+     "expected": "Optional: resume the route. Offline shell through a service worker",
+     "actual": "The route was lost. Offline reload failed. Gameplay itself kept working offline after load",
+     "evidence": "driver error 'page.reload: net::ERR_INTERNET_DISCONNECTED'"
+    },
+    {
+     "title": "Sonucu Paylaş gives no visible feedback",
+     "severity": "low",
+     "steps": [
+      "Finish the daily → press Sonucu Paylaş"
+     ],
+     "expected": "Toast such as 'Kopyalandı', or an error message",
+     "actual": "No visible change. The only aria-live text was stale: 'Üçkuyular İskele durağına geçildi.'",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-25-share.png"
+    },
+    {
+     "title": "At 320x480 the map legend chips cover most of the map",
+     "severity": "low",
+     "steps": [
+      "Viewport 320x480 → any task brief"
+     ],
+     "expected": "Legend collapses or shrinks",
+     "actual": "6 legend/sound chips in 3 rows cover roughly the top 60% of the map. The panel scrolls (no horizontal overflow: scrollWidth=320)",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-19-320kesinti.png"
+    },
+    {
+     "title": "Clock rollback lets you replay past dailies",
+     "severity": "low",
+     "steps": [
+      "Complete the 2026-12-22 daily",
+      "Device clock forward to 12-23, then back to 12-22",
+      "Play the 12-22 daily again"
+     ],
+     "expected": "Acceptable for a client-only game. Note it if streaks or leaderboards are planned",
+     "actual": "The 12-22 daily was offered and scored again (150)",
+     "evidence": "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-23-dailyMidnight.png"
+    }
+   ],
+   "observations": [
+    "0 uncaught page errors and 0 console errors across all ~40 steps (errors() always [])",
+    "localStorage keys seen: hatti-bul-izmir:intro-done, hatti-bul-izmir:progress:v2. Values were never read",
+    "Corrupt values ('{not json', null, [], 42, \"str\", wrong-shape object, __proto__ payload): every case fell back to a fresh profile (0/30, 0/12, intro shown). No crash, no prototype pollution. Campaign still opened",
+    "Locked campaign levels are real disabled buttons. A forced click did nothing",
+    "Rotayı bitir, Geri al and Sıfırla are disabled when not applicable. Forced clicks had no effect",
+    "Number keys 0, 9, 8 (out of range), Enter, -, Backspace at the start: no move. Escape opens the 'Duraklatıldı' pause overlay",
+    "Each number-key press is a move with no debounce: 3 quick '1' presses = 3 moves",
+    "Pause overlay blocks number keys and option taps",
+    "Sıfırla asks for confirmation (label changes to 'Emin misin?')",
+    "≡ during result replay goes straight to the main menu with no error",
+    "Leaving a route through ≡ → Ana Menüye Çık asks no confirmation, and the route is lost",
+    "Offline after load: free journey, hints and finish all worked",
+    "A daily started at 23:59:30 and finished after midnight was credited to the start date. The menu then rolled to 2026-12-23",
+    "Mobile 412x839: the 'Rotayı bitir' button sat at y≈885 on the campaign screen, below the fold (needs scroll)",
+    "The ≡ button's accessible name is 'Menü' (aria-label), and its visible text is '≡'"
+   ],
+   "opinions": [
+    "AI judgment: client-side robustness is strong. No crash was found under storage corruption, offline mode, clock jumps or input spam",
+    "AI judgment: the unlimited post-3/3 hint is the main integrity hole. It removes the puzzle challenge and has no visible score cost",
+    "AI judgment: the dead-end message is clear, but rapid key input makes overshooting easy",
+    "AI judgment: Back button behaviour will frustrate Android users most"
+   ],
+   "scores": {
+    "fun": 62,
+    "uiux": 66,
+    "learnability": 70,
+    "strategicDepth": 60,
+    "visualIdentity": 75,
+    "replayability": 62,
+    "mobileUX": 58,
+    "audioMotion": null,
+    "accessibility": null,
+    "stability": 88
+   },
+   "scoreRationale": "fun: puzzles work but hints undercut challenge | uiux: clear panels, but CTA placement allows tap-through and Back exits | learnability: number/tap/hint affordances clear | strategicDepth: time vs transfer tradeoff exists but mastery tiers look inconsistent | visualIdentity: strong transit-chip style | replayability: daily + free, but old dailies replayable via clock | mobileUX: 320px legend covers map, finish below fold, back button exits | audioMotion: not assessed (headless, no audio) | accessibility: not assessed by this persona beyond aria-label/aria-live spot checks | stability: zero errors under all attacks, minus points for lost progress on reload/back",
+   "recommendations": [
+    {
+     "title": "Disable İpucu after 3/3, or apply and show a hint penalty in the score breakdown",
+     "why": "Unlimited next-stop hints work as a free walkthrough",
+     "effort": "S"
+    },
+    {
+     "title": "Ignore input on result-screen CTAs for ~400 ms and keep them away from the finish button's position",
+     "why": "Multi-taps skip the result",
+     "effort": "S"
+    },
+    {
+     "title": "Push a history state when entering a task, and handle popstate by opening pause",
+     "why": "Android Back exits the game",
+     "effort": "S"
+    },
+    {
+     "title": "Review the mastery tier rules against the time gap",
+     "why": "A 7-minute-slower route ranked USTALIK while a 1-minute-slower one ranked VERİMLİ",
+     "effort": "M"
+    },
+    {
+     "title": "Clear the hint message on undo/reset",
+     "why": "A stale 'no path' message shows at the start",
+     "effort": "S"
+    },
+    {
+     "title": "Collapse the legend on small viewports and show share feedback through aria-live",
+     "why": "Map space on 320px, and the missing share confirmation",
+     "effort": "S"
+    }
+   ],
+   "limitations": [
+    "Headless Chromium: no audio output, so the sound toggle was not exercised",
+    "Native share/clipboard behaviour in real mobile browsers was not tested",
+    "Click-through tests used Playwright mouse/tap synthesis, not real touch hardware",
+    "Only the first campaign level was completed. Later chapters stayed locked after the progress wipe",
+    "A full accessibility audit (screen reader, contrast) was out of scope for this persona",
+    "The driver budget (~45 calls) limited repeats, so the result-skip bug was confirmed 1 of 3 times"
+   ],
+   "screenshots": [
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-01-home.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-03-play.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-04-tripleKey.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-06-finish.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-09-dblFinish.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-12-menuDuringReplay.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-14-corruptJSON.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-15-offlineHintSpam.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-16-staleHintAtStart.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-17-freeResultAfterHintWalk.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-19-320kesinti.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-22-pauseKeys.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-23-dailyMidnight.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-25-share.png",
+    "/private/tmp/claude-501/s/906748548117/scratchpad/playtest/shots-9310/ADV-27-introDoubleTapSkip.png"
+   ],
+   "port": 9310
+  }
+ ]
+}

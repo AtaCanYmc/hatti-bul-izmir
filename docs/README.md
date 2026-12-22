@@ -49,6 +49,7 @@ HATTI BUL: İzmir'in tüm belgeleri, okuyucuya göre gruplanmış. Oyuncu belgel
 | :--- | :--- |
 | [Release Checklist](RELEASE_CHECKLIST.md) | Evidence-based pre-release checks |
 | [Beta Testing Protocol](BETA_TESTING_PROTOCOL.md) | 15–30 player beta sessions |
+| [AI Playtest Report](playtests/AI_PLAYTEST_REPORT.md) · [M14 Roadmap](playtests/M14_ROADMAP.md) | 10-persona AI playtest of the live build (2026-12-22) and the proposed fix plan |
 | [Launch Copy](launch/LAUNCH_COPY.md) | Turkish and English announcement drafts |
 | [Discoverability Audit](launch/DISCOVERABILITY_AUDIT.md) | Topics, links, metadata |
 | [License Audit](LICENSE_AUDIT.md) | Code, data, fonts, third-party assets |
