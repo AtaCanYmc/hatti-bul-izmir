@@ -17,6 +17,8 @@ class SoundEngine {
   private music: { gain: GainNode; source: AudioBufferSourceNode } | null = null;
   private musicLoading = false;
   private musicFailed = false;
+  /** False while the tab is hidden: nothing may resume the context then (background timers). */
+  private pageVisible = true;
 
   public isMuted(): boolean {
     return this.muted;
@@ -74,6 +76,7 @@ class SoundEngine {
 
   /** Pauses everything while the page is hidden and picks up where it was when it returns. */
   public setPageVisible(visible: boolean): void {
+    this.pageVisible = visible;
     if (!this.ctx) return;
     (visible ? this.ctx.resume() : this.ctx.suspend()).catch(() => undefined);
   }
@@ -112,7 +115,9 @@ class SoundEngine {
   }
 
   private getContext(): AudioContext | null {
-    if (this.muted || typeof window === "undefined") {
+    // A hidden page plays nothing: a replay tick in a background tab must not resume the
+    // suspended context and with it the soundtrack.
+    if (this.muted || !this.pageVisible || typeof window === "undefined") {
       return null;
     }
     if (this.unavailable) return null;
