@@ -4,6 +4,7 @@ import {
   formatShareableDailyResult,
   getIstanbulDailyDateKey,
   getProgressiveHint,
+  MASTERY_LABELS_TR,
   type CampaignLevel,
   type Challenge,
   type ConstrainedSolution,
@@ -12,7 +13,7 @@ import {
 } from "../domain.js";
 import { evaluateAttempt } from "../game/outcome.js";
 import { moveAnnouncement, type RouteView } from "../game/selectors.js";
-import type { GameAction, GameState, GeneratedMode, Overlay } from "../game/types.js";
+import type { GameAction, GameState, GeneratedMode, Outcome, Overlay } from "../game/types.js";
 import { lineLabel, stopName, type World } from "../game/world.js";
 import { copyText } from "../ui/clipboard.js";
 
@@ -103,7 +104,8 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
           dispatch({ type: "announce", text: "Henüz hedef durağa ulaşmadınız." });
           return false;
         }
-        dispatch({ type: "complete", outcome: evaluateAttempt(world, challenge, paretoFront, attempt) });
+        const outcome = evaluateAttempt(world, challenge, paretoFront, attempt);
+        dispatch({ type: "complete", outcome, announcement: resultAnnouncement(outcome) });
         return true;
       },
 
@@ -119,3 +121,9 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
 }
 
 export type GameActions = ReturnType<typeof useGameActions>;
+
+/** What a screen reader hears on finishing: validity, score, mastery and why. */
+function resultAnnouncement({ score, mastery, masteryReason }: Outcome): string {
+  const verdict = score.valid ? `${MASTERY_LABELS_TR[mastery]}.` : "Geçersiz rota.";
+  return [`Sonuç: ${score.totalScore} puan.`, verdict, masteryReason].filter(Boolean).join(" ");
+}

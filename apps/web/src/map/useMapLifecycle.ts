@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { GraphEdge, TransportGraph } from "../domain.js";
 import { IZMIR_DISTRICTS_GEOJSON } from "../data/izmirCoastline.js";
 import { networkFeatures, rideEnd } from "./geojson.js";
-import { addGameLayers, BASE_STYLE, INITIAL_VIEW, SOURCES } from "./style.js";
+import { addGameLayers, BASE_STYLE, INITIAL_VIEW, MAP_LOCALE, SOURCES } from "./style.js";
 
 interface Interaction {
   nextRides: readonly (readonly GraphEdge[])[];
@@ -33,7 +33,13 @@ export function useMapLifecycle(graph: TransportGraph, interaction: Interaction)
 
     let instance: maplibregl.Map;
     try {
-      instance = new maplibregl.Map({ container, style: BASE_STYLE, ...INITIAL_VIEW, attributionControl: false });
+      instance = new maplibregl.Map({
+        container,
+        style: BASE_STYLE,
+        ...INITIAL_VIEW,
+        attributionControl: false,
+        locale: MAP_LOCALE,
+      });
     } catch {
       // WebGL unavailable (blocked, lost or unsupported): the panel still
       // lists every next stop, so the game stays playable without the board.

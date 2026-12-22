@@ -84,3 +84,20 @@
     font-size: 36px;
   }
 }
+
+/* Touch: every control is at least 44×44 CSS px (F18). */
+@media (pointer: coarse) {
+  .btn-tiny,
+  .btn-link-gulf,
+  .btn-icon-gulf,
+  .filter-btn,
+  .chapter-stop-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .maplibregl-ctrl-group button {
+    width: 44px;
+    height: 44px;
+  }
+}

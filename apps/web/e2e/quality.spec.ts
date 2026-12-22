@@ -133,6 +133,9 @@ test.describe("accessibility", () => {
     await page.getByRole("button", { name: "Ana Menü", exact: true }).click();
     await page.getByRole("button", { name: "Hakkında ve Veri" }).click();
     await audit(page);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: /Seferberlik/ }).click();
+    await audit(page);
   });
 
   test("keyboard: number keys, undo shortcut, dialog focus trap and Escape", async ({ page }) => {
@@ -164,7 +167,7 @@ test.describe("accessibility", () => {
     await expect(pause).toBeHidden();
 
     // About dialog returns focus to its opener.
-    await page.getByRole("button", { name: "Menü" }).click();
+    await page.getByRole("button", { name: "Duraklat" }).click();
     await page.getByRole("dialog", { name: "Duraklatıldı" }).getByRole("button", { name: "Ana Menüye Çık" }).click();
     const about = page.getByRole("button", { name: "Hakkında ve Veri" });
     await about.focus();
@@ -176,19 +179,26 @@ test.describe("accessibility", () => {
     expect(errors).toEqual([]);
   });
 
-  test("touch targets on mobile are at least 24x24 CSS px", async ({ page, isMobile }) => {
+  test("touch targets on touch screens are at least 44x44 CSS px", async ({ page, isMobile }) => {
     test.skip(!isMobile, "mobile only");
     await openApp(page);
-    await page.getByRole("button", { name: /Günün Görevi/ }).tap();
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    const small = () =>
+      page.evaluate(() =>
+        Array.from(document.querySelectorAll<HTMLElement>("button, a[href]"))
+          .filter((el) => el.offsetParent !== null || el.closest(".maplibregl-ctrl"))
+          .map((el) => ({ t: el.innerText || el.getAttribute("aria-label"), r: el.getBoundingClientRect() }))
+          .filter(({ r }) => r.width > 0 && (r.width < 44 || r.height < 44))
+          .map(({ t, r }) => `${t} ${Math.round(r.width)}x${Math.round(r.height)}`),
+      );
+    expect(await small(), "home").toEqual([]);
+    await page.getByRole("button", { name: /Seferberlik/ }).tap();
+    expect(await small(), "campaign").toEqual([]);
+    await page.getByRole("dialog").getByRole("button", { name: "Kapat" }).tap();
+    await page.getByRole("button", { name: /Serbest Yolculuk/ }).tap();
+    expect(await small(), "briefing").toEqual([]);
     await page.getByRole("button", { name: "Başla", exact: true }).tap();
-    const small = await page.evaluate(() =>
-      Array.from(document.querySelectorAll<HTMLElement>("button, a[href]"))
-        .filter((el) => el.offsetParent !== null)
-        .map((el) => ({ t: el.innerText || el.getAttribute("aria-label"), r: el.getBoundingClientRect() }))
-        .filter(({ r }) => r.width < 24 || r.height < 24)
-        .map(({ t, r }) => `${t} ${Math.round(r.width)}x${Math.round(r.height)}`),
-    );
-    expect(small).toEqual([]);
+    expect(await small(), "planning").toEqual([]);
   });
 
   test("reduced motion: camera jumps without easing", async ({ page, browserName }) => {
@@ -199,6 +209,118 @@ test.describe("accessibility", () => {
       document.getAnimations().filter((a) => a.playState === "running" && Number(a.effect?.getTiming().duration ?? 0) > 1).length,
     );
     expect(animations).toBe(0);
+  });
+});
+
+test.describe("screen reader and keyboard (M14 phase 2)", () => {
+  test.skip(({ browserName, isMobile }) => browserName !== "chromium" || isMobile);
+
+  const live = (page: Page) => page.locator("[aria-live=polite]");
+  const focusIsLost = (page: Page) =>
+    page.evaluate(() => document.activeElement === null || document.activeElement === document.body);
+
+  test("focus follows the view; results and hints are announced; leaving play clears the live region", async ({
+    page,
+  }) => {
+    const errors = trackErrors(page);
+    await openApp(page);
+    await page.getByRole("button", { name: /Günün Görevi/ }).click();
+    await expect(page.getByRole("button", { name: "Başla", exact: true })).toBeVisible();
+    expect(await focusIsLost(page), "after opening the briefing").toBe(false);
+
+    await page.getByRole("button", { name: "Başla", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Sıradaki durak" })).toBeFocused();
+
+    await page.getByRole("button", { name: /^İpucu/ }).click();
+    await expect(live(page)).toHaveText(/^İpucu 1:/);
+
+    const [firstMove, ...rest] = planMoves(challenges.daily());
+    await page.locator(".next-row").nth(firstMove!.index).click();
+    await expect(page.getByRole("heading", { name: "Sıradaki durak" })).toBeFocused();
+    for (const move of rest) await page.locator(".next-row").nth(move.index).click();
+    await page.getByRole("button", { name: "Rotayı bitir" }).click();
+    await expect(page.getByRole("heading", { name: "Sonuç" })).toBeFocused();
+    await expect(live(page)).toHaveText(/^Sonuç: \d+ puan\. .+/);
+
+    await page.getByRole("button", { name: "Ana Menü", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    await expect(live(page)).toHaveText("");
+    expect(errors).toEqual([]);
+  });
+
+  test("pause dialog: Escape and Tab work even when focus was lost; the background is inert", async ({ page }) => {
+    await openApp(page);
+    await page.getByRole("button", { name: /Günün Görevi/ }).click();
+    await page.getByRole("button", { name: "Başla", exact: true }).click();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.keyboard.press("Escape");
+    const pause = page.getByRole("dialog", { name: "Duraklatıldı" });
+    await expect(pause.getByRole("button", { name: "Devam Et" })).toBeFocused();
+    await expect(page.locator(".play-panel")).toHaveAttribute("inert", "");
+
+    // Focus dropped to <body>: Tab pulls it back into the dialog; Enter cannot reach the panel.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.keyboard.press("Tab");
+    expect(await pause.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.keyboard.press("Escape");
+    await expect(pause).toBeHidden();
+    await expect(page.locator(".play-panel")).not.toHaveAttribute("inert", "");
+    await expect(page.getByRole("heading", { name: "Rotan (0 adım)" })).toBeVisible();
+  });
+
+  test("accessible names: options say mode and line, difficulty is pressed, controls are Turkish", async ({ page }) => {
+    await openApp(page);
+    await page.getByRole("button", { name: /Serbest Yolculuk/ }).click();
+    await expect(page.getByRole("button", { name: "Karışık", pressed: true })).toBeVisible();
+    await page.getByRole("button", { name: "Zor", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Zor", pressed: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Karışık", pressed: false })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ana menüye dön", exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Başla", exact: true }).click();
+    const names = await page.locator(".next-row").evaluateAll((rows) =>
+      rows.map((r) => r.querySelector(".sr-only")?.textContent ?? ""),
+    );
+    expect(names.length).toBeGreaterThan(0);
+    for (const n of names) expect(n).toMatch(/^((Metro|İZBAN|Tramvay|Vapur|Otobüs), Hat .+|Yürüyerek aktarma): $/);
+    await expect(page.getByRole("button", { name: "Duraklat" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Yakınlaştır" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Uzaklaştır" })).toBeVisible();
+  });
+
+  test("campaign: arrow keys move between chapter tabs; locked stages stay readable", async ({ page }) => {
+    await openApp(page);
+    await page.getByRole("button", { name: /Seferberlik/ }).click();
+    const tab = (name: RegExp) => page.getByRole("tab", { name });
+    await tab(/^Konak/).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tab(/^Karşıyaka/)).toBeFocused();
+    await expect(tab(/^Karşıyaka/)).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("End");
+    await expect(tab(/^Körfez/)).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(tab(/^Konak/)).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tab(/^Körfez/)).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(tab(/^Konak/)).toHaveAttribute("aria-selected", "true");
+    expect(await page.getByRole("tab").evaluateAll((t) => t.filter((el) => el.tabIndex === 0).length)).toBe(1);
+
+    const ratio = await page.locator(".level-tile:disabled .muted-note").first().evaluate((el) => {
+      const rgb = (c: string) => c.match(/\d+/g)!.slice(0, 3).map(Number);
+      const lum = (c: string) => {
+        const [r, g, b] = rgb(c).map((v) => {
+          const x = v / 255;
+          return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const fg = lum(getComputedStyle(el).color);
+      const bg = lum(getComputedStyle(el.closest(".level-tile")!).backgroundColor);
+      return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 });
 

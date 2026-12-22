@@ -13,6 +13,13 @@ export const SOURCES = {
 
 export const INITIAL_VIEW = { center: [27.118, 38.426] as [number, number], zoom: 12.1, minZoom: 9.5, maxZoom: 15.5 };
 
+/** Turkish labels for MapLibre's own controls (F20: they said "Zoom in/out"). */
+export const MAP_LOCALE = {
+  "NavigationControl.ZoomIn": "Yakınlaştır",
+  "NavigationControl.ZoomOut": "Uzaklaştır",
+  "NavigationControl.ResetBearing": "Kuzeyi yukarı al",
+};
+
 /** KÖRFEZ base map: Aegean Petrol sea, shallow shelf and land, no tiles or glyph server. */
 export const BASE_STYLE: StyleSpecification = {
   version: 8,

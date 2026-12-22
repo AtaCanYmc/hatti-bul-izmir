@@ -26,6 +26,7 @@ import { useGameActions } from "./hooks/useGameActions.js";
 import { useCompletionEffects, useDailyDateRefresh, useGameKeyboard, useReplayTimer } from "./hooks/useGameEffects.js";
 import { useMapPreferences } from "./hooks/useMapPreferences.js";
 import { useProgress } from "./hooks/useProgress.js";
+import { useViewFocus } from "./hooks/useViewFocus.js";
 import { BriefingScreen } from "./screens/BriefingScreen.js";
 import { HomeScreen } from "./screens/HomeScreen.js";
 import { PlanningScreen } from "./screens/PlanningScreen.js";
@@ -75,6 +76,10 @@ export function App() {
     onPause: actions.togglePause,
   });
 
+  useViewFocus(`${screen.name}:${moves.length}`);
+  // While a dialog is open, everything behind it is inert: no focus, no clicks, hidden from screen readers.
+  const behindDialog = overlay !== "none";
+
   const displayedEdgeIds = useMemo(() => selectDisplayedEdgeIds(screen), [screen]);
   const baselineEdgeIds = useMemo(
     () => (screen.name === "results" ? (solved?.reference?.edges.map((e) => e.id) ?? NO_EDGES) : NO_EDGES),
@@ -108,7 +113,7 @@ export function App() {
       </div>
 
       {/* Full-bleed MapLibre KÖRFEZ board */}
-      <div className="map-stage">
+      <div className="map-stage" inert={behindDialog}>
         <TransitMap
           graph={world.graph}
           screen={screen.name}
@@ -136,6 +141,7 @@ export function App() {
 
       {screen.name === "home" && (
         <HomeScreen
+          inert={behindDialog}
           progress={progress}
           levelCount={world.levels.length}
           todayKey={state.todayKey}
@@ -147,10 +153,11 @@ export function App() {
       )}
 
       {screen.name !== "home" && puzzle && challenge && route && (
-        <aside className="play-panel" aria-label="Görev paneli">
+        <aside className="play-panel" aria-label="Görev paneli" inert={behindDialog}>
           <PanelHeader
             modeLabel={selectModeLabel(screen.task)}
             taskLabel={selectTaskLabel(world, screen.task)}
+            menuLabel={screen.name === "planning" ? "Duraklat" : "Ana menüye dön"}
             onMenu={screen.name === "planning" ? actions.togglePause : actions.goHome}
           />
           {screen.name === "briefing" && (

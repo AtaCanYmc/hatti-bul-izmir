@@ -8,6 +8,15 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Fixed
 
+- Accessibility (M14 Phase 2, from the AI playtest):
+  - Dialogs: Escape and Tab work even when focus was lost to the page (F04). The game behind an open dialog is inert. Closing a dialog returns focus to its opener or the current view's heading.
+  - Focus moves to the new view's heading after "Başla", a move, finishing and returning to the menu.
+  - Screen readers hear hints and the result (score, mastery and why). The live region clears when leaving play (F23).
+  - Option names include the transport mode and line. Mastery diamonds are hidden from screen readers next to their text. The difficulty buttons report their pressed state. The menu button is named for what it does ("Duraklat" or "Ana menüye dön").
+  - Campaign chapter tabs follow the tabs pattern: arrow keys, Home and End.
+  - Locked stages use explicit colours with at least 4.5:1 text contrast instead of 55% opacity.
+  - MapLibre zoom buttons are labelled in Turkish.
+  - Touch screens: every control is at least 44×44 px (F18).
 - Results explain themselves (M14 Phase 1, from the AI playtest): a reason line under the mastery badge (Pareto mastery, hint cap, or which route beats yours), and the briefing states the mastery rule. Scoring and mastery rules are unchanged.
 - Trade-off note reports the time gap instead of the other route's duration, says "1 dakikadan az" for sub-minute gaps, and no longer claims "en az aktarma" when a route with the same transfers is faster.
 - İpucu is disabled after 3/3 and at the destination; hints clear on every move, undo and reset; hint 1 counts the transfer of leaving the current line; hint 2 skips walks at the stop you stand on; hint 3 names the line.

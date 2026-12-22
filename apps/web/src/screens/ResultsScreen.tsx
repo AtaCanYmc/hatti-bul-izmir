@@ -20,6 +20,7 @@ export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: 
   const { task, outcome, shareCopied } = screen;
   const { score, mastery, masteryReason, tradeoffNote } = outcome;
   const isDaily = task.kind === "daily";
+  const verdict = score.valid ? MASTERY_LABELS_TR[mastery] : "Geçersiz rota";
 
   const [locked, setLocked] = useState(true);
   useEffect(() => {
@@ -33,17 +34,22 @@ export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: 
   return (
     <div className="panel-body">
       <div className="result-header">
-        <div className="mastery-stamps" aria-label={MASTERY_LABELS_TR[mastery]}>
+        <h2 className="sr-only" tabIndex={-1} data-view-focus>
+          Sonuç
+        </h2>
+        {/* One image to assistive tech: the diamonds plus the verdict, named by the verdict. */}
+        <div className="mastery-stamps" role="img" aria-label={verdict}>
           {[1, 2, 3].map((tier) => (
             <span
               key={tier}
+              aria-hidden="true"
               className={`mastery-pip ${mastery >= tier ? "is-earned" : ""}`}
               style={{ animationDelay: `${(tier - 1) * 110}ms` }}
             >
               ◆
             </span>
           ))}
-          <span className="kicker">{score.valid ? MASTERY_LABELS_TR[mastery] : "Geçersiz rota"}</span>
+          <span className="kicker">{verdict}</span>
         </div>
         <div className="score-big">{score.totalScore}</div>
         <div className="compare-strip">
