@@ -19,7 +19,7 @@ HATTI BUL: İzmir'in tüm belgeleri, okuyucuya göre gruplanmış. Oyuncu belgel
 | [Game Design](GAME_DESIGN.md) | Core loop, modes, progression |
 | [Challenges and Scoring](CHALLENGES_AND_SCORING.md) | Seeded generation, constraints, score breakdown, mastery |
 | [Roadmap](ROADMAP.md) | Milestones and status |
-| [İzmir'in Bir Günü (proposal)](roadmaps/IZMIR_BIR_GUN.md) | Proposed story-journey mode, STORY-00 to STORY-08; not accepted |
+| [İzmir'in Bir Günü](roadmaps/IZMIR_BIR_GUN.md) · [spec](roadmaps/IZMIR_BIR_GUN_SPEC.md) · [baseline](roadmaps/IZMIR_BIR_GUN_BASELINE.md) | Story-journey mode, STORY-00 to STORY-08; direction accepted (D-025), no code yet |
 | [Open Questions](OPEN_QUESTIONS.md) | Undecided product and data questions |
 
 ## Mühendislik

@@ -2,7 +2,7 @@
 
 **Project:** HATTI BUL: İzmir  
 **Working Turkish mode name:** İzmir'in Bir Günü (subject to playtesting)  
-**Status:** Proposal — no implementation or acceptance implied  
+**Status:** Direction accepted (D-025); STORY-00 done except the art direction choice. No implementation yet.  
 **Suggested repository location:** `docs/roadmaps/IZMIR_BIR_GUN.md`  
 **Delivery strategy:** Incremental, gated milestones; one independently reviewable PR per slice where practical.  
 **Owner:** Maintainer.  
@@ -232,14 +232,14 @@ Hard constraints must be visible before play and validated by the same mechanism
 
 **Goal:** validate the product direction before code or asset production.
 
-- [ ] Read current AGENTS.md, technical architecture, decisions, active roadmap, latest merged PRs, and playtest/beta findings.
-- [ ] Record a proposed decision covering optional mode, offline generation, no replacement of existing modes, no new scoring rules by default, deferred vehicle animation.
-- [ ] Review feature-freeze status and obtain maintainer approval.
-- [ ] Write a compact product specification: target audience, player journey, Turkish naming, objective vocabulary, success/failure copy.
-- [ ] Baseline existing `make check`, `make e2e`, `make benchmark` and current build size. Record current versions and golden fingerprints before changes.
-- [ ] Sketch at least two distinct story brief and result compositions (desktop/mobile); make clear which elements are illustrative versus interactive.
+- [x] Read current AGENTS.md, technical architecture, decisions, active roadmap, latest merged PRs, and playtest/beta findings.
+- [x] Record a proposed decision covering optional mode, offline generation, no replacement of existing modes, no new scoring rules by default, deferred vehicle animation. (D-025)
+- [x] Review feature-freeze status and obtain maintainer approval. (S-D01 accepted in D-025)
+- [x] Write a compact product specification: target audience, player journey, Turkish naming, objective vocabulary, success/failure copy. ([IZMIR_BIR_GUN_SPEC.md](IZMIR_BIR_GUN_SPEC.md))
+- [x] Baseline existing `make check`, `make e2e`, `make benchmark` and current build size. Record current versions and golden fingerprints before changes. ([IZMIR_BIR_GUN_BASELINE.md](IZMIR_BIR_GUN_BASELINE.md))
+- [x] Sketch at least two distinct story brief and result compositions (desktop/mobile); make clear which elements are illustrative versus interactive. (`design/story-concepts/`)
 - [ ] Choose a visual direction with the maintainer: editorial hand-drawn, restrained portrait illustration, or graphic printed transit cards. Avoid generic AI avatars, stock icon collage, dashboards, decorative badges.
-- [ ] Decide whether the neutral "travelers" cast appears only in this mode or can later inform other modes; default to only this mode.
+- [x] Decide whether the neutral "travelers" cast appears only in this mode or can later inform other modes; default to only this mode. (Only this mode, D-025)
 
 **Exit:** maintainer signs off on mode concept, art direction, and scope; baseline recorded. No feature code required. Roadmap remains proposal until accepted.
 
@@ -490,6 +490,8 @@ Estimated effort: one medium-to-large product initiative, not a one-shot refacto
 | S-D10 | Rollout and exit gate | Human-playtest first; no stable release claim from AI alone |
 
 Record only accepted decisions in the project's decision log using the next free IDs; S-Dxx values here are proposal references, not official D-xxx numbers.
+
+**Update 2026-12-23:** S-D01 to S-D10 are accepted with the recommended defaults in D-025. The art direction half of S-D02 is still open.
 
 ## 10. Documentation integration instruction
 

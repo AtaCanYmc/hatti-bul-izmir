@@ -144,8 +144,8 @@ Possible options:
 
 No option is automatically accepted. Each requires an explicit scope and architecture review.
 
-## Proposals (not accepted)
+## Proposals and story phases
 
-Proposals are written up for maintainer review. They are not milestones, carry no status above and start nothing until a decision accepts them.
+Proposals are written up for maintainer review. They are not milestones and start nothing until a decision accepts them.
 
-- [İzmir'in Bir Günü — procedural people and story journeys](roadmaps/IZMIR_BIR_GUN.md): an optional character-driven journey mode, planned as phases STORY-00 to STORY-08. Its decisions S-D01 to S-D10 are open; S-D01 would lift the feature freeze for it.
+- [İzmir'in Bir Günü — procedural people and story journeys](roadmaps/IZMIR_BIR_GUN.md): an optional character-driven journey mode, planned as phases STORY-00 to STORY-08. Direction accepted in D-025, which lifts the feature freeze for this mode only. STORY-00 is done ([spec](roadmaps/IZMIR_BIR_GUN_SPEC.md), [baseline](roadmaps/IZMIR_BIR_GUN_BASELINE.md)) except the art direction choice; no story code exists yet.

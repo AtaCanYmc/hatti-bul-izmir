@@ -237,6 +237,19 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** A generative Web Audio score at runtime (no download, but more CPU and code on every device); an `<audio loop>` element (gaps at the loop point in several browsers); a separate music toggle (more UI for a single loop).
 - **Consequences:** A player with sound on downloads 1.6 MB once, after their first action, so startup and Lighthouse are unchanged. Where only the AAC fallback decodes, the encoder's priming may shift the loop point by a few milliseconds.
 
+## D-025 — İzmir'in Bir Günü: an optional story-journey mode
+
+- **Status:** Accepted (art direction pending)
+- **Date:** 2026-12-23
+- **Context:** The game is under a feature freeze for the 0.9 beta. The proposal in `docs/roadmaps/IZMIR_BIR_GUN.md` adds a mode in which each journey belongs to a fictional person whose goal explains a routing rule. Its STORY-00 phase asks the maintainer to decide S-D01 to S-D10 before any code.
+- **Decision:**
+  - S-D01: the freeze is lifted for this one mode only. It is optional and additive, next to the existing four; it does not replace Free Journey. Campaign, Daily, Free Journey and Disruption keep their rules, seeds, fingerprints, unlocks and scoring. Nothing reaches players before STORY-08.
+  - S-D02 to S-D10 take the proposal's recommended defaults: working name "İzmir'in Bir Günü"; reuse existing constraints, no new scoring; fictional time of day, no real clock; valid stories count toward journal totals only, never daily or campaign credit; an adult fictional cast; the same seed on retry, a fresh one on "Yeni hikâye", bounded recent history, no public share; an incompatible unfinished story is dropped openly while permanent records stay; original local SVG portraits, no runtime AI or remote services; a human playtest before any stable or "more fun" claim.
+  - The cast appears only in this mode.
+  - The art direction part of S-D02 stays open until the maintainer picks from `design/story-concepts/`.
+- **Alternatives:** Keep the freeze and park the proposal; design only, with implementation waiting for a later yes; fold stories into Free Journey (rejected: it would change Free Journey's seeds and pacing).
+- **Consequences:** STORY-01 (pure character model) can start. Every later phase must keep the golden fingerprints and versions in `docs/roadmaps/IZMIR_BIR_GUN_BASELINE.md` unchanged, and record any new rule or version as its own decision.
+
 ## How to add a decision
 
 Use this format:

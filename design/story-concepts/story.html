@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>İzmir'in Bir Günü: brief and result sketches</title>
+<link rel="stylesheet" href="../tokens.css" />
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800;900&family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet" />
+<style>
+  /*
+   * STORY-00 sketch, not shipping code. Two compositions for the story brief and result, laid
+   * over a real screenshot of the current build's map (map-desktop.png / map-mobile.png).
+   * ?c=a|b picks the composition, ?s=brief|result the screen. Everything here is static:
+   * the dashed outline marks what would be interactive in the game, the portrait is a
+   * placeholder (original art comes in STORY-02), and the journey is an illustrative example.
+   */
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 400 var(--text-md)/1.45 var(--font); color: var(--type-ink); background: var(--map-land); }
+  .wall { position: relative; min-height: 100vh; overflow: hidden; }
+  .map { position: absolute; inset: 0; background: center / cover no-repeat; filter: saturate(.85); }
+  .scrim { position: absolute; inset: 0; background: rgb(243 239 227 / .55); }
+  .note { position: absolute; left: 12px; bottom: 10px; font: 600 12px var(--font); color: var(--type-soft); background: var(--paper); padding: 3px 8px; border-radius: var(--radius-tag); }
+  .interactive { outline: 2px dashed var(--sign); outline-offset: 3px; }
+  button { font: 800 var(--text-md) var(--font-sign); min-height: var(--target); padding: 0 var(--space-6); border: 0; border-radius: var(--radius-tag); cursor: pointer; }
+  .primary { background: var(--sign); color: var(--paper); }
+  .quiet { background: transparent; color: var(--sign); }
+  .row { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+  .soft { color: var(--type-soft); font-size: var(--text-sm); }
+  .bullet { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 4px; color: #fff; font: 800 13px var(--font-sign); }
+  .m-metro { background: var(--line-metro); } .m-izban { background: var(--line-izban); } .m-ferry { background: var(--line-ferry); }
+
+  /* The placeholder portrait: flat shapes on a sign-white disc, deliberately plain. */
+  .portrait { display: block; }
+
+  /* ---------- A: Yolcu (the traveller's page) ---------- */
+  .a .sheet { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(880px, calc(100% - 32px)); display: grid; grid-template-columns: 300px 1fr; background: var(--paper); border-radius: var(--bend); box-shadow: 0 1px 0 var(--rule), 0 18px 40px rgb(23 32 43 / .18); overflow: hidden; }
+  .a .face { background: var(--sign); display: grid; place-items: end center; padding-top: var(--space-8); }
+  .a .face .portrait { width: 260px; height: 290px; }
+  .a .text { padding: var(--space-8); display: grid; gap: var(--space-4); align-content: start; }
+  .a .who { font: 900 var(--text-2xl)/1 var(--font-sign); }
+  .a .when { font: 600 var(--text-sm) var(--font); color: var(--type-soft); }
+  .a .story { font-size: var(--text-lg); line-height: 1.4; max-width: 34ch; }
+  .a .trip { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--space-3); font: 800 var(--text-md) var(--font-sign); border-top: 1px solid var(--rule); padding-top: var(--space-4); }
+  .a .trip dt { color: var(--type-soft); font: 600 var(--text-sm) var(--font); }
+  .a .must { color: var(--terra); }
+  .a .result .face { background: var(--olive); }
+  .a .verdict { font: 900 var(--text-xl)/1.1 var(--font-sign); color: var(--olive); }
+
+  /* ---------- B: Yolcu kartı (a travel pass handed over at the gate) ---------- */
+  .b .pass { position: absolute; right: 32px; top: 32px; width: 420px; background: var(--paper); border-radius: var(--bend); box-shadow: 0 1px 0 var(--rule), 0 18px 40px rgb(23 32 43 / .18); }
+  .b .band { background: var(--sign); color: var(--paper); padding: var(--space-3) var(--space-6); font: 800 var(--text-sm) var(--font-sign); letter-spacing: .02em; display: flex; justify-content: space-between; border-radius: var(--bend) var(--bend) 0 0; }
+  .b .id { display: grid; grid-template-columns: 112px 1fr; gap: var(--space-4); padding: var(--space-6); border-bottom: 2px dashed var(--rule); }
+  .b .photo { width: 112px; height: 136px; background: var(--paper-warm); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; display: grid; place-items: end center; }
+  .b .photo .portrait { width: 112px; height: 124px; }
+  .b .who { font: 900 var(--text-xl)/1.05 var(--font-sign); }
+  .b .story { margin-top: var(--space-2); }
+  .b .legs { position: relative; padding: var(--space-4) var(--space-6); display: grid; gap: var(--space-3); }
+  .b .leg { display: grid; grid-template-columns: 22px 1fr; gap: var(--space-3); align-items: start; }
+  .b .dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--type-ink); margin-top: 4px; background: var(--paper); }
+  .b .dot.must { border-color: var(--terra); }
+  .b .dot.end { background: var(--terra); border-color: var(--terra); }
+  .b .leg b { font: 800 var(--text-md) var(--font-sign); display: block; }
+  .b .foot { padding: 0 var(--space-6) var(--space-6); display: grid; gap: var(--space-3); }
+  .b .stamp { position: absolute; right: 24px; top: 18px; transform: rotate(-8deg); border: 3px solid var(--olive); color: var(--olive); font: 900 var(--text-lg)/1 var(--font-sign); padding: 8px 12px; border-radius: 6px; background: rgb(251 250 245 / .85); }
+  .b .result .band { background: var(--olive); }
+  .b .reaction { font-size: var(--text-lg); line-height: 1.35; }
+
+  /* Phones: both become a sheet under the map, map kept visible on top. */
+  @media (max-width: 700px) {
+    .map { bottom: auto; height: 300px; }
+    .scrim { bottom: auto; height: 300px; }
+    .a .sheet, .b .pass { position: relative; top: auto; left: auto; right: auto; transform: none; width: 100%; margin-top: 240px; border-radius: var(--bend) var(--bend) 0 0; }
+    .a .sheet { grid-template-columns: 1fr; }
+    .a .face { padding-top: var(--space-4); grid-template-columns: 104px 1fr; place-items: end start; gap: var(--space-4); padding-left: var(--space-6); }
+    .a .face .portrait { width: 104px; height: 116px; }
+    .a .face .who { color: var(--paper); padding-bottom: var(--space-4); font-size: var(--text-xl); }
+    .a .text .who { display: none; }
+    .a .text { padding: var(--space-6); }
+    .a .story { font-size: var(--text-md); }
+    .b .id { grid-template-columns: 84px 1fr; padding: var(--space-4); }
+    .b .photo { width: 84px; height: 102px; } .b .photo .portrait { width: 84px; height: 94px; }
+    .note { position: fixed; top: 8px; bottom: auto; }
+  }
+  @media (min-width: 701px) { .a .face .who { display: none; } }
+</style>
+</head>
+<body>
+<div class="wall" id="wall"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const c = q.get("c") === "b" ? "b" : "a";
+  const s = q.get("s") === "result" ? "result" : "brief";
+  const phone = matchMedia("(max-width: 700px)").matches;
+
+  // Placeholder portrait: original flat shapes, no likeness, no demographic cues beyond a neutral bust.
+  const portrait = (mood) => `
+    <svg class="portrait" viewBox="0 0 260 290" role="img" aria-hidden="true">
+      <path d="M30 290 C40 220 90 196 130 196 C170 196 220 220 230 290Z" fill="#2f5d4e"/>
+      <path d="M108 170 h44 v40 c0 10 -44 10 -44 0Z" fill="#c98f6b"/>
+      <ellipse cx="130" cy="118" rx="58" ry="68" fill="#d9a27e"/>
+      <path d="M70 112 C70 50 190 46 190 110 C176 80 150 70 130 76 C108 70 84 82 70 112Z" fill="#3b2a22"/>
+      <ellipse cx="108" cy="122" rx="5" ry="6" fill="#17202b"/><ellipse cx="152" cy="122" rx="5" ry="6" fill="#17202b"/>
+      <path d="M100 106 q8 -5 16 0 M144 106 q8 -5 16 0" stroke="#3b2a22" stroke-width="4" fill="none" stroke-linecap="round"/>
+      ${mood === "relieved"
+        ? '<path d="M110 152 q20 16 40 0" stroke="#7a3d2c" stroke-width="5" fill="none" stroke-linecap="round"/>'
+        : '<path d="M114 156 q16 6 32 0" stroke="#7a3d2c" stroke-width="5" fill="none" stroke-linecap="round"/>'}
+    </svg>`;
+
+  const J = {
+    who: "Deniz",
+    when: "Akşam, iş çıkışı",
+    story: "Deniz akşam Bostanlı'da bir arkadaşıyla buluşacak. Önce Alsancak'a uğrayıp ödünç verdiği kitabı geri almak istiyor.",
+    from: "Bornova", must: "Alsancak", to: "Bostanlı",
+    rule: "Alsancak'tan geçmek zorunlu",
+    pref: "Tercih: az aktarma (zorunlu değil)",
+    result: "Kitabı aldı, vapurla karşıya geçti. Arkadaşı iskelede bekliyordu.",
+    verdict: "Deniz vardı",
+  };
+
+  const A = () => s === "brief" ? `
+    <section class="sheet">
+      <div class="face">${portrait()}<p class="who">${J.who}</p></div>
+      <div class="text">
+        <p class="who">${J.who}</p>
+        <p class="when">${J.when}</p>
+        <p class="story">${J.story}</p>
+        <dl class="trip">
+          <dt>Nereden</dt><dd>${J.from}</dd>
+          <dt>Uğrayacak</dt><dd class="must">${J.must}, zorunlu</dd>
+          <dt>Nereye</dt><dd>${J.to}</dd>
+        </dl>
+        <p class="soft">${J.pref}</p>
+        <div class="row"><button class="primary interactive">Başla</button><button class="quiet interactive">Başka hikâye</button></div>
+      </div>
+    </section>` : `
+    <section class="sheet result">
+      <div class="face">${portrait("relieved")}<p class="who">${J.who}</p></div>
+      <div class="text">
+        <p class="verdict">${J.verdict}</p>
+        <p class="story">${J.result}</p>
+        <p class="row"><span class="bullet m-metro">M</span><span class="bullet m-izban">İZ</span><span class="bullet m-ferry">V</span><span class="soft">Bornova → Alsancak → Bostanlı · 1 aktarma</span></p>
+        <p class="soft">Puan, ustalık ve en iyi rota bugünkü sonuç ekranındaki gibi kalır.</p>
+        <div class="row"><button class="primary interactive">Yeni hikâye</button><button class="quiet interactive">Tekrar oyna</button><button class="quiet interactive">Ana Menü</button></div>
+      </div>
+    </section>`;
+
+  const B = () => s === "brief" ? `
+    <section class="pass">
+      <p class="band"><span>Yolcu kartı</span><span>${J.when}</span></p>
+      <div class="id"><div class="photo">${portrait()}</div><div><p class="who">${J.who}</p><p class="story">${J.story}</p></div></div>
+      <div class="legs">
+        <p class="leg"><span class="dot"></span><span><b>${J.from}</b><span class="soft">Başlangıç</span></span></p>
+        <p class="leg"><span class="dot must"></span><span><b>${J.must}</b><span class="soft">Uğramak zorunlu</span></span></p>
+        <p class="leg"><span class="dot end"></span><span><b>${J.to}</b><span class="soft">Buluşma</span></span></p>
+      </div>
+      <div class="foot"><p class="soft">${J.pref}</p><div class="row"><button class="primary interactive">Başla</button><button class="quiet interactive">Başka hikâye</button></div></div>
+    </section>` : `
+    <section class="pass result">
+      <p class="band"><span>Yolcu kartı</span><span>Vardı</span></p>
+      <div class="id"><div class="photo">${portrait("relieved")}</div><div><p class="who">${J.who}</p><p class="reaction">${J.result}</p></div></div>
+      <div class="legs">
+        <p class="stamp">BULUŞTU</p>
+        <p class="leg"><span class="dot"></span><span><b>${J.from}</b><span class="soft"><span class="bullet m-metro">M</span> Halkapınar'a</span></span></p>
+        <p class="leg"><span class="dot must"></span><span><b>${J.must}</b><span class="soft"><span class="bullet m-izban">İZ</span> uğradı, kitabı aldı</span></span></p>
+        <p class="leg"><span class="dot end"></span><span><b>${J.to}</b><span class="soft"><span class="bullet m-ferry">V</span> vapurla</span></span></p>
+      </div>
+      <div class="foot"><p class="soft">Puan, ustalık ve en iyi rota bugünkü sonuç ekranındaki gibi kalır.</p><div class="row"><button class="primary interactive">Yeni hikâye</button><button class="quiet interactive">Tekrar oyna</button><button class="quiet interactive">Ana Menü</button></div></div>
+    </section>`;
+
+  document.getElementById("wall").className = "wall " + c;
+  document.getElementById("wall").innerHTML =
+    `<div class="map" style="background-image:url(${phone ? "map-mobile.png" : "map-desktop.png"})"></div><div class="scrim"></div>` +
+    (c === "a" ? A() : B()) +
+    `<p class="note">Taslak ${c.toUpperCase()} · ${s === "brief" ? "brief" : "sonuç"} · portre yer tutucu · kesik çizgi = etkileşimli</p>`;
+</script>
+</body>
+</html>
