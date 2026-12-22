@@ -1,60 +1,99 @@
-# HATTI BUL: İzmir
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/logo/horizontal-on-gulf.svg" />
+  <img src="design/logo/horizontal-on-light.svg" alt="HATTI BUL: İzmir" width="520" />
+</picture>
+
+### İzmir'in gerçek toplu taşıma ağında rota bulmacası
+
+Metro, İZBAN, tramvay, vapur ve otobüs. Aktarma bütçesine uy, kapalı durakların etrafından dolaş, en verimli rotayla ustalık damgasını al.
 
 [![CI](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/ci.yml)
 [![Pages](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/pages.yml/badge.svg)](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/pages.yml)
 ![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-0.9.0--beta.1-35173d)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-220c29)](LICENSE)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-123b40)
+![WCAG 2.1 AA](https://img.shields.io/badge/WCAG_2.1-AA-24545a)
 
-**İzmir'in gerçek metro, İZBAN, tramvay, vapur ve otobüs ağında rota bulmacası.** Başlangıçtan hedefe durak durak ilerle, aktarma bütçesine uy, kesintilerin etrafından dolaş ve en verimli rotayla ustalık damgasını al.
+**[▶ Tarayıcıda oyna](https://atacanymc.com.tr/hatti-bul-izmir/)** · [Oyuncu Rehberi](docs/PLAYER_GUIDE.md) · [SSS](docs/FAQ.md) · [Belgeler](docs/README.md) · [Beta geri bildirimi](https://github.com/AtaCanYmc/hatti-bul-izmir/issues/new?template=beta_feedback.yml)
 
-### ▶ [Tarayıcıda oyna](https://atacanymc.com.tr/hatti-bul-izmir/) · [Oyuncu Rehberi](docs/PLAYER_GUIDE.md) · [SSS](docs/FAQ.md) · [Beta geri bildirimi](https://github.com/AtaCanYmc/hatti-bul-izmir/issues/new?template=beta_feedback.yml)
+<img src="docs/media/gameplay.gif" alt="Oynanış: Günün Görevi'nde Narlıdere İtfaiye'den Köprü (Deniz)'e metro ve tramvayla rota kurma" width="820" />
 
-![Oynanış: Günün Görevi'nde Narlıdere İtfaiye'den Köprü (Deniz)'e rota kurma](docs/media/gameplay.gif)
+</div>
 
-> Açık beta (`0.9.0-beta.1`). Kurulum, hesap veya reklam yok; ilerleme yalnızca tarayıcının yerel depolamasında tutulur.
+> **Açık beta `0.9.0-beta.1`.** Kurulum, hesap, reklam veya analitik yok. İlerleme yalnızca tarayıcının yerel depolamasında tutulur.
+
+## Neden HATTI BUL?
+
+Toplu taşıma haritası okumak bir beceridir. HATTI BUL bu beceriyi kısa, tekrar oynanabilir bulmacalara çevirir: her görevde gerçek İzmir duraklarından bir başlangıç ve hedef, bir aktarma sınırı ve bazen kapalı bir iskele vardır. Tek bir "doğru cevap" yoktur; süre ve aktarma arasında dengeli her rota ustalık kazanabilir.
 
 | Ana menü | Rota planlama | Sonuç ve ustalık |
 | :---: | :---: | :---: |
-| ![Ana menü: İzmir Körfezi haritası ve oyun modları](docs/media/home-desktop.jpg) | ![Rota planlama: sıradaki duraklar ve haritada seçilen rota](docs/media/planning-desktop.jpg) | ![Sonuç: puan kırılımı ve 3/3 ustalık](docs/media/results-desktop.jpg) |
+| ![Ana menü: körfez haritası, tanıtım turu ve dört oyun modu](docs/media/home-desktop.jpg) | ![Rota planlama: sıradaki kavşaklar, hat ve aktarma seçenekleri](docs/media/planning-desktop.jpg) | ![Sonuç: puan kırılımı, 3/3 ustalık ve paylaşım kartı](docs/media/results-desktop.jpg) |
 
 | Seferberlik | Mobil |
 | :---: | :---: |
-| ![Seferberlik: 5 bölüm, 30 aşama](docs/media/campaign-desktop.jpg) | ![Mobil rota planlama](docs/media/planning-mobile.jpg) |
+| ![Seferberlik: 5 bölüm, 30 aşama](docs/media/campaign-desktop.jpg) | <img src="docs/media/planning-mobile.jpg" alt="Mobil rota planlama" width="260" /> |
+
+## Nasıl oynanır?
+
+1. **Görevi oku:** başlangıç, hedef, aktarma sınırı ve varsa kapalı duraklar.
+2. **Kavşak seç:** her seçenek seni hattın bir sonraki karar noktasına götürür; seçimsiz duraklar tek hamlede geçilir.
+3. **Aktar:** **A** etiketli satırlar aynı istasyonda başka bir hatta yürür. Etiket, gideceğin türü gösterir.
+4. **Bitir:** hedefe varınca **Rotayı bitir**. Daha az süre ve aktarma, daha çok puan.
+
+İlk kez mi oynuyorsun? Ana menüdeki **tanıtım turu** bir dakikada metro + tramvay ile bir aktarma yaptırır.
 
 ## Özellikler
 
-- **Gerçek ağ:** 5 ulaşım türü, 307 durak, 14 hat ve kanıtı kayıtlı 32 yönlü aktarma; veri paketi sürümlü ve SHA-256 doğrulamalı (`2026.12.21-izmir-m5`).
-- **Dört mod:** 30 aşamalı **Seferberlik** (Konak, Karşıyaka, Bornova, Balçova, Körfez), Europe/Istanbul saatine göre herkes için aynı **Günün Görevi**, zorluk seçimli **Serbest Yolculuk** ve simüle hat kapanmalı **Kesinti Görevleri**.
-- **Şeffaf puan:** geçerli tamamlama, rota verimliliği ve aktarma verimliliği kalemleri; tek bir "en hızlı" cevap yerine Pareto (süre × aktarma) dengesine göre 3 kademeli ustalık.
-- **Kademeli ipucu:** 3 seviye; ipucu kullanmak ustalığı en fazla 2/3 ile sınırlar.
-- **12 başarım,** günlük seri ve Yolculuk Günlüğü; spoiler içermeyen sonuç paylaşımı.
-- **Erişilebilir:** tam klavye kontrolü, ekran okuyucu duyuruları, azaltılmış hareket desteği, WCAG 2.1 AA otomatik denetimi.
+| | |
+| :--- | :--- |
+| 🗺️ **Gerçek ağ** | 5 ulaşım türü, 307 durak, 14 hat, kanıtı kayıtlı 32 yönlü aktarma. Sürümlü, SHA-256 doğrulamalı veri paketi (`2026.12.21-izmir-m5`). |
+| 🎯 **Dört mod** | 30 aşamalı **Seferberlik**; Europe/Istanbul saatine göre herkese aynı **Günün Görevi**; sınırsız, zorluk seçimli **Serbest Yolculuk**; simüle kapanmalı **Kesinti Görevleri**. |
+| 🧭 **Kararlar, tıklamalar değil** | Zorunlu duraklar tek hamlede geçilir, aynı hattın kopyaları birleşir, geçtiğin duraklar listeden çıkar. Günün görevi 14 tıklamadan 5 karara iner. |
+| ⚖️ **Şeffaf puan** | Tamamlama, süre ve aktarma kalemleri. Ustalık, Pareto (süre × aktarma) dengesine göre 3 kademe: tek "en hızlı" cevap yok. |
+| 💡 **Kademeli ipucu** | 3 seviye; son seviye seçilebilir bir kavşağı adlandırır. İpucu kullanmak ustalığı 2/3 ile sınırlar. |
+| 🟦 **Spoiler'sız paylaşım** | Günün sonucu: puan, ustalık elmasları ve kullanılan türlerin renk kareleri. Durak adı yok. |
+| 🏅 **İlerleme** | 12 başarım, günlük seri ve Yolculuk Günlüğü; hepsi cihazında. |
+| ♿ **Erişilebilir** | Tam klavye kontrolü, ekran okuyucu duyuruları, azaltılmış hareket, odak tuzağı olan diyaloglar; her sürümde axe ile WCAG 2.1 AA denetimi. |
+| 📱 **Her ekranda** | 360 px telefondan 1920 px masaüstüne; harita üstte sabit, panel altta kayar. WebGL yoksa panelden oynamaya devam edersin. |
 
 ## Kontroller
 
 | Eylem | Fare / dokunma | Klavye |
 | :--- | :--- | :--- |
-| Sıradaki durağa geç | Haritadaki sarı durağa veya paneldeki satıra dokun | `1`–`9` |
-| Son adımı geri al | **Geri al** | `Ctrl`/`Cmd` + `Z` |
+| Sıradaki kavşağa geç | Haritadaki sarı durağa veya paneldeki satıra dokun | `1`–`9` |
+| Son hamleyi geri al | **Geri al** | `Ctrl`/`Cmd` + `Z` |
 | Duraklat / menü | `≡` | `Esc` |
 | Rotayı bitir | **Rotayı bitir** | `Tab` ile odakla, `Enter` |
 
-## İçindekiler
+## Kalite
 
-- [Mimari](#mimari)
-- [Hızlı Başlangıç](#hızlı-başlangıç)
-- [Depo Yapısı](#depo-yapısı)
-- [Veri ve Doğrulama Komutları](#veri-ve-doğrulama-komutları)
-- [Belgeler](#belgeler)
-- [Resmî Kurumlarla İlişki ve Lisans](#resmî-kurumlarla-ilişki-ve-lisans)
+Rakamlar depodaki komutlarla ölçülmüştür; tarihleri ve kaynakları [Test Stratejisi](docs/TESTING_STRATEGY.md) ve [Sürüm Hazırlık Listesi](docs/RELEASE_CHECKLIST.md) belgelerindedir.
+
+| Kontrol | Sonuç |
+| :--- | :--- |
+| Birim ve bütünleştirme testleri (`make check`) | 91 test, sabitlenmiş kampanya ve günlük bulmaca parmak izleri |
+| Tarayıcı testleri (`make e2e`) | Chromium, Firefox, WebKit, Pixel 7 ve iPhone 13 dokunmatik öykünmesi |
+| Bulmaca üretimi (`make benchmark`, 1.000 tohum) | %100 çözülebilir, ortalama 0,92 ms, p95 4,1 ms |
+| Kampanya | 30/30 aşama hem çözücüyle hem oyuncu seçenek listesiyle çözülebilir |
+| Lighthouse (masaüstü, M11) | Performans 99–100, erişilebilirlik 100 |
 
 ## Mimari
 
-Çekirdek ulaşım şeması, graf inşası, rota motoru ve bulmaca üreticisi React ve MapLibre bağımlılıklarından tamamen izoledir. Oyun döngüsü canlı API çağrısı yapmaz; sürüm ve SHA-256 doğrulamalı çevrimdışı veri paketini tüketir.
+Ulaşım şeması, graf, rota motoru ve bulmaca üreticisi React ve MapLibre'den bağımsızdır (`src/`). Oyun canlı API çağırmaz; sürümlü, çevrimdışı veri paketini kullanır. Arayüz (`apps/web/`) bu çekirdeği doğrudan içe aktarır, böylece testler ve oyun aynı motoru çalıştırır.
 
 ![İzmir veri ve uygulama hattı: kaynak anlık görüntüsünden sürümlü veri paketine, oradan graf yönlendirmesi, bulmaca motoru ve React + MapLibre arayüzüne](docs/diagrams/pipeline.svg)
 
-## Hızlı Başlangıç
+| Katman | Teknoloji |
+| :--- | :--- |
+| Çekirdek | TypeScript (strict), bağımlılıksız graf, Dijkstra ve kısıtlı Pareto çözücü |
+| Arayüz | React 19, Vite 6, MapLibre GL 5, KÖRFEZ tasarım tokenları |
+| Test | Vitest, Playwright, axe-core |
+| Yayın | GitHub Actions, GitHub Pages, taslak sürüm iş akışı |
+
+## Hızlı başlangıç
 
 Gereksinim: Node.js `>= 22.12.0`.
 
@@ -65,9 +104,10 @@ make check
 make web-dev
 ```
 
-Geliştirme sunucusu varsayılan olarak `http://localhost:5173/` adresinde açılır.
+Geliştirme sunucusu `http://localhost:5173/` adresinde açılır.
 
-## Depo Yapısı
+<details>
+<summary><strong>Depo yapısı</strong></summary>
 
 ```text
 hatti-bul-izmir/
@@ -76,60 +116,53 @@ hatti-bul-izmir/
 │   ├── generated/         # Sürümlü 5 modlu İzmir veri paketi (JSON)
 │   ├── sources/izmir/     # Çevrimdışı kaynak anlık görüntüleri ve manifest
 │   └── transfers/         # Kanıtlı aktarma kayıt defteri
-├── design/                # KÖRFEZ tasarım tokenları (design/tokens.css)
+├── design/                # KÖRFEZ tasarım tokenları, logo ve diyagramlar
 ├── docs/                  # Ürün, mimari, veri, yönlendirme ve tasarım belgeleri
 ├── src/
 │   ├── adapters/          # ESHOT, İZBAN, Metro, Tramvay ve Vapur adaptörleri
 │   ├── bundle/            # Sürümlü veri paketi üreticisi ve doğrulayıcı
+│   ├── campaign/          # Seferberlik, günlük görev, ustalık, ipucu ve ilerleme
 │   ├── challenges/        # Deterministik bulmaca motoru, kısıtlı çözücü ve puanlama
 │   ├── graph/             # Yönlü çoklu-kenar ulaşım grafı ve doğrulama raporu
 │   ├── pipeline/          # Çevrimdışı 5 modlu veri işleme hattı CLI
-│   ├── routing/           # BFS erişilebilirlik, Dijkstra ve oyuncu rota doğrulama
+│   ├── routing/           # Dijkstra, oyuncu rota doğrulama ve hamle seçenekleri
 │   ├── snapshot/          # Deterministik mod birleştirici
 │   ├── transfers/         # Aktarma doğrulama ve yönlü kenar açılımı
 │   └── transit-schema/    # Kanonik veri modeli ve şema doğrulayıcı
 ├── tests/                 # Birim, bütünleştirme, graf ve bulmaca testleri
-├── Makefile               # Kök ve web doğrulama hedefleri
-└── ROADMAP.md             # Aşamalı geliştirme yol haritası
+└── Makefile               # Kök ve web doğrulama hedefleri
 ```
 
-## Veri ve Doğrulama Komutları
+</details>
+
+<details>
+<summary><strong>Komutlar</strong></summary>
 
 | Komut | Açıklama |
 | :--- | :--- |
-| `make check` | Kök `typecheck`, `lint`, `test`, `build` ile `apps/web` `typecheck` ve `build` adımlarını çalıştırır. |
-| `make dataset-build` | `data/sources/izmir/` ve `data/transfers/izmir-transfers.json` üzerinden 5 modlu veri paketini yeniden üretir. |
-| `make benchmark` | 1.000 deterministik tohum üzerinde bulmaca üretimi, gecikme ve çeşitlilik raporu üretir. |
-| `make e2e` | Üretim paketini GitHub Pages alt yolunda sunar ve Playwright E2E testlerini Chromium, Firefox, WebKit ve mobil öykünmede çalıştırır (ilk kurulum: `cd apps/web && npm run e2e:install`). |
-| `npm run smoke:prod` (`apps/web`) | Canlı GitHub Pages sitesinde varlık, meta veri ve gerçek bir Günün Görevi adımını doğrular (`PROD_URL` ile değiştirilebilir). |
-| `npm run media` (`apps/web`) | README ekran görüntülerini, oynanış GIF'ini ve sosyal paylaşım görsellerini gerçek üretim paketinden yeniden üretir (ffmpeg gerekir). |
-| `make web-dev` | `apps/web` Vite geliştirme sunucusunu başlatır. |
-| `make clean` | `dist/` ve `apps/web/dist/` derleme çıktılarını temizler. |
+| `make check` | Kök `typecheck`, `lint`, `test`, `build` ile `apps/web` `typecheck` ve `build`. |
+| `make e2e` | Üretim paketini GitHub Pages alt yolunda sunar ve Playwright testlerini tüm tarayıcılarda çalıştırır (ilk kurulum: `cd apps/web && npm run e2e:install`). |
+| `make benchmark` | 1.000 deterministik tohumda bulmaca üretimi, gecikme ve çeşitlilik raporu. |
+| `make dataset-build` | Kaynak anlık görüntülerinden 5 modlu veri paketini yeniden üretir. |
+| `npm run smoke:prod` (`apps/web`) | Canlı sitede varlıkları, meta verileri ve gerçek bir Günün Görevi hamlesini doğrular (`PROD_URL` ile değiştirilebilir). |
+| `npm run media` (`apps/web`) | README ekran görüntülerini, GIF'i ve sosyal görselleri gerçek üretim paketinden yeniden üretir (ffmpeg gerekir). |
+| `make web-dev` | Vite geliştirme sunucusu. |
+| `make clean` | Derleme çıktılarını temizler. |
 
-Mevcut 5 modlu veri paketi (`2026.12.21-izmir-m5`) 307 durak, 14 hat, 23 güzergah deseni, 422 hat kenarı ve 32 yönlü doğrulanmış aktarma kenarı içerir. 1.000 tohumlu `make benchmark` koşusunda çözülebilirlik oranı %100 ve ortalama üretim süresi 0,92 ms (p95 4,1 ms) olarak ölçülmüştür (2026-12-21).
+</details>
 
 ## Belgeler
 
-- [Oyuncu Rehberi](docs/PLAYER_GUIDE.md) ve [SSS](docs/FAQ.md): Oyuncular için Türkçe rehber.
-- [Beta Test Protokolü](docs/BETA_TESTING_PROTOCOL.md): 15–30 oyunculuk beta oturum planı.
-- [Lisans ve Atıf Denetimi](docs/LICENSE_AUDIT.md): Kod, veri, yazı tipi ve üçüncü taraf varlıklar.
-- [Proje Özeti](PROJECT_BRIEF.md): Ürün vizyonu, hedefler ve temel varsayımlar.
-- [Ajan Kuralları](AGENTS.md): Kodlama ajanları için bağlayıcı mühendislik ve veri kuralları.
-- [Katkı Rehberi](CONTRIBUTING.md): Geliştirme akışı, commit biçimi ve doğrulama kapıları.
-- [Güvenlik Politikası](SECURITY.md): Güvenlik açığı bildirim süreci ve desteklenen sürümler.
-- [Yol Haritası](ROADMAP.md): Aşamalı geliştirme durumu.
-- [Web Uygulaması](apps/web/README.md): KÖRFEZ istemci modülü geliştirme rehberi.
-- [MVP Kapsamı](docs/MVP_SCOPE.md): İlk sürüm sınırları ve kabul ölçütleri.
-- [Teknik Mimari](docs/TECHNICAL_ARCHITECTURE.md): Katmanlar, bağımlılık yönü ve sürümleme.
-- [Ulaşım Verisi Stratejisi](docs/TRANSPORT_DATA.md): Kaynak doğrulama, maliyet güveni ve lisanslama.
-- [Yönlendirme Motoru](docs/ROUTING_ENGINE.md): Graf modeli, algoritmalar ve oyuncu rota doğrulaması.
-- [Görevler ve Puanlama](docs/CHALLENGES_AND_SCORING.md): Tohumlu görev üretimi ve şeffaf puan kırılımı.
-- [Görsel Tasarım Sistemi](docs/VISUAL_DESIGN_SYSTEM.md): KÖRFEZ renk, tipografi ve harita kuralları.
-- [Arayüz Kılavuzu](docs/UI_DESIGN_GUIDELINES.md): Ekran düzeni, durak durumları ve klavye kısayolları.
-- [Gizlilik ve Atıf](docs/PRIVACY_LEGAL_AND_ATTRIBUTION.md): Veri lisansları ve yasal bildirimler.
-- [Test Stratejisi](docs/TESTING_STRATEGY.md): Test katmanları, E2E kapsamı ve CI kapıları.
-- [Sürüm Hazırlık Listesi](docs/RELEASE_CHECKLIST.md): Yayın öncesi kanıt gerektiren kontroller.
+Tüm belgeler kategorilere ayrılmış olarak [docs/README.md](docs/README.md) sayfasında. En sık kullanılanlar:
 
-## Resmî Kurumlarla İlişki ve Lisans
+- **Oyuncular:** [Oyuncu Rehberi](docs/PLAYER_GUIDE.md) · [SSS](docs/FAQ.md) · [Beta Test Protokolü](docs/BETA_TESTING_PROTOCOL.md)
+- **Geliştiriciler:** [Teknik Mimari](docs/TECHNICAL_ARCHITECTURE.md) · [Yönlendirme Motoru](docs/ROUTING_ENGINE.md) · [Görevler ve Puanlama](docs/CHALLENGES_AND_SCORING.md) · [Test Stratejisi](docs/TESTING_STRATEGY.md) · [Karar Kaydı](docs/DECISIONS.md)
+- **Katkı:** [Katkı Rehberi](CONTRIBUTING.md) · [Güvenlik Politikası](SECURITY.md) · [Ajan Kuralları](AGENTS.md) · [Değişiklik Günlüğü](CHANGELOG.md)
 
-Bu proje bağımsız bir açık kaynak uygulamasıdır. İzmir Büyükşehir Belediyesi, ESHOT, İzmir Metro A.Ş., Tram İzmir, İZBAN veya İZDENİZ'in resmî uygulaması değildir ve bu kurumlar tarafından desteklendiği veya onaylandığı iddia edilmez. Ulaşım verileri İzmir Açık Veri Portalı lisans koşullarına tabidir; tahmini süreler gerçek zamanlı sefer tahmini değildir.
+## In English
+
+**HATTI BUL: İzmir** is a free, open-source browser puzzle game on İzmir's real transit network: metro, İZBAN commuter rail, tram, ferry and bus. Each task gives you a start, a destination, a transfer limit and sometimes a closed pier; you build a route junction by junction and are scored on time and transfers, with mastery awarded to any Pareto-optimal route. There is a 30-level campaign, a daily puzzle shared by everyone (Europe/Istanbul), unlimited free play and disruption tasks. No account, no ads, no analytics; progress stays in your browser. The game UI is Turkish. **[Play in your browser](https://atacanymc.com.tr/hatti-bul-izmir/).**
+
+## Resmî kurumlarla ilişki ve lisans
+
+Bu proje bağımsız bir açık kaynak uygulamasıdır. İzmir Büyükşehir Belediyesi, ESHOT, İzmir Metro A.Ş., Tram İzmir, İZBAN veya İZDENİZ'in resmî uygulaması değildir ve bu kurumlar tarafından desteklendiği veya onaylandığı iddia edilmez. Ulaşım verileri İzmir Açık Veri Portalı lisans koşullarına tabidir; süreler tahmini oyun maliyetidir, gerçek zamanlı sefer bilgisi değildir. Kod [MIT](LICENSE) lisanslıdır; veri ve üçüncü taraf varlıkların ayrıntısı [Lisans ve Atıf Denetimi](docs/LICENSE_AUDIT.md) belgesindedir.

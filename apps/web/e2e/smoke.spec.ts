@@ -24,8 +24,10 @@ test.describe("deployment smoke", () => {
     expect.soft(await meta('meta[name="description"]')).toBeTruthy();
     expect.soft(await meta('meta[property="og:image"]')).toMatch(/^https:\/\/.+\/og-image\.png$/);
     expect.soft(await meta('meta[name="twitter:card"]')).toBe("summary_large_image");
+    const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+    expect.soft(JSON.parse(jsonLd ?? "{}").name).toBe("HATTI BUL: İzmir");
 
-    for (const asset of ["favicon.svg", "apple-touch-icon.png", "og-image.png", "sitemap.xml"]) {
+    for (const asset of ["favicon.svg", "apple-touch-icon.png", "og-image.png", "sitemap.xml", "manifest.webmanifest"]) {
       const res = await request.get(new URL(asset, baseURL).href);
       expect.soft(res.status(), asset).toBe(200);
     }

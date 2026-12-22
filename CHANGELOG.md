@@ -14,12 +14,16 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 ### Added
 
 - First-time intro tour from the home screen; spoiler-free visual daily share card.
+- GitHub Pages: web app manifest (installable, themed), VideoGame structured data (JSON-LD), no-JavaScript fallback; the deployment smoke test checks them.
+- Documentation hub (`docs/README.md`) grouping every document by reader.
 
 ### Changed
 
 - Moves are decisions: runs without a choice are ridden in one move, duplicate rows merged, visited stops hidden, transfer rows show the target mode, closed stops named and marked.
 - Natural Turkish copy: minutes instead of seconds, no seed IDs, no "Referans/tahmini" jargon, Turkish rule errors with stop names.
 
+- README rewritten: centered hero with light/dark logo, how-to-play steps, feature table, measured quality table, tech stack, English summary; screenshots, GIF and social images regenerated from the current build.
+- Player Guide, FAQ and wiki describe the intro tour, decision-first moves, closed stops and the visual share card.
 - Documentation diagrams (README pipeline, logical architecture, planning layout) are now standalone KÖRFEZ SVGs generated from `design/diagrams/`.
 
 ## [0.9.0-beta.1] - Not yet released

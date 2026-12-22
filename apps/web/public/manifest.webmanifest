@@ -1,0 +1,17 @@
+{
+  "name": "HATTI BUL: İzmir",
+  "short_name": "Hattı Bul",
+  "description": "İzmir'in gerçek metro, İZBAN, tramvay, vapur ve otobüs ağında rota bulmacası.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#35173d",
+  "theme_color": "#35173d",
+  "categories": ["games", "education", "travel"],
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
