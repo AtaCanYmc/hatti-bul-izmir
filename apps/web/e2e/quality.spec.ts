@@ -337,6 +337,8 @@ test.describe("phone layout (M14 phase 3)", () => {
   test.skip(({ isMobile }) => !isMobile, "phones only");
 
   test("legend folds, the panel opens at the top, touch copy", async ({ page }) => {
+    // The camera settles before the legend opens, so only the legend's resize can move the labels.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await openApp(page);
     await page.getByRole("button", { name: /Serbest Yolculuk/ }).tap();
     await page.getByRole("button", { name: "Başla", exact: true }).tap();

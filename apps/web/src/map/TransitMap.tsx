@@ -218,17 +218,23 @@ export function TransitMap({
     labels.current = layer;
     const layout = () => layoutLabels(map, layer);
     map.on("moveend", layout);
-    // Opening or closing "Hatlar" changes the legend's size without moving the map: place the labels again.
-    const legend = map.getContainer().parentElement?.querySelector(".map-filters");
-    const legendObserver = new ResizeObserver(layout);
-    if (legend) legendObserver.observe(legend);
     return () => {
-      legendObserver.disconnect();
       map.off("moveend", layout);
       layer.clear();
       labels.current = null;
     };
   }, [map, selectStop]);
+
+  // Opening or closing "Hatlar" changes the legend's size without moving the map: place the labels again.
+  // The legend only exists during play, so look for it whenever the screen changes.
+  useEffect(() => {
+    const layer = labels.current;
+    const legend = map?.getContainer().parentElement?.querySelector(".map-filters");
+    if (!map || !layer || !legend) return;
+    const observer = new ResizeObserver(() => layoutLabels(map, layer));
+    observer.observe(legend);
+    return () => observer.disconnect();
+  }, [map, screen]);
 
   useEffect(() => {
     const layer = labels.current;
