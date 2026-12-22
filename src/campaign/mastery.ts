@@ -5,6 +5,7 @@ import {
   type ScoreResult,
 } from "../challenges/index.js";
 import type { TransportGraph } from "../graph/index.js";
+import { extendRide } from "../routing/index.js";
 
 export type MasteryTier = 0 | 1 | 2 | 3;
 
@@ -95,10 +96,14 @@ export function getProgressiveHint(
 ): string {
   // Hints never steer back through stops already on the route (that would cost a revisit penalty).
   const avoid = visitedStopIds.filter((id) => id !== currentStopId);
+  // Waypoints already reached (including the current stop) are done, not still required.
+  const reached = new Set([...visitedStopIds, currentStopId]);
+  const remainingRequired = (challenge.constraints.requiredStopIds ?? []).filter((id) => !reached.has(id));
   const res = findConstrainedSolutions(
     graph,
     {
       ...challenge.constraints,
+      requiredStopIds: remainingRequired,
       forbiddenStopIds: [...(challenge.constraints.forbiddenStopIds ?? []), ...avoid],
       startStopId: currentStopId,
       targetStopId: challenge.destinationStopId,
@@ -132,6 +137,13 @@ export function getProgressiveHint(
   if (!nextEdge) {
     return "İpucu 3: Zaten hedef duraktasınız, rotayı bitirebilirsiniz.";
   }
-  const nextName = graph.nodes.get(nextEdge.to)?.stop.name ?? nextEdge.to;
+  // Name the stop the player can select: the end of the ride the suggested step starts.
+  const ride = extendRide(graph, nextEdge, {
+    visitedStopIds: reached,
+    haltStopIds: new Set([challenge.destinationStopId, ...remainingRequired]),
+    closedStopIds: new Set(challenge.constraints.forbiddenStopIds ?? []),
+  });
+  const rideEnd = ride[ride.length - 1]!.to;
+  const nextName = graph.nodes.get(rideEnd)?.stop.name ?? rideEnd;
   return `İpucu 3: Sıradaki önerilen durak ${nextName}.`;
 }

@@ -74,6 +74,31 @@ describe("M13 rides: forced stretches collapse into one move", () => {
   });
 });
 
+describe("M13 hints along the reference route", () => {
+  const levels = buildIzmirCampaign(graph).chapters.flatMap((ch) => ch.levels);
+  const tasks: Challenge[] = [...levels.map((l) => l.challenge), buildDailyPuzzle(graph, "2026-12-21")!.challenge];
+
+  it("never claim no path, and hint 3 names a stop the player can select", () => {
+    for (const c of tasks) {
+      const rules = {
+        haltStopIds: new Set([c.destinationStopId, ...(c.constraints.requiredStopIds ?? [])]),
+        closedStopIds: new Set(c.constraints.forbiddenStopIds ?? []),
+      };
+      const visited = [c.startStopId];
+      for (const move of playByOptions(c)) {
+        const at = visited[visited.length - 1]!;
+        const hint = getProgressiveHint(graph, c, at, 3, visited);
+        expect(hint, `${c.id} at ${at}`).not.toContain("bulunamadı");
+        const selectable = listMoveOptions(graph, at, { ...rules, visitedStopIds: new Set(visited) })
+          .filter((o) => !o.closed)
+          .map((o) => graph.nodes.get(o.edges[o.edges.length - 1]!.to)!.stop.name);
+        expect(selectable.some((name) => hint.endsWith(`${name}.`)), `${c.id}: ${hint} vs ${selectable.join(", ")}`).toBe(true);
+        for (const e of move) visited.push(e.to);
+      }
+    }
+  });
+});
+
 describe("M13 player-facing copy and feedback", () => {
   const daily = buildDailyPuzzle(graph, "2026-12-21")!.challenge;
   const route = solveChallenge(graph, daily).reference!.edges.map((e) => e.id);
