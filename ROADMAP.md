@@ -88,9 +88,9 @@ A feature should not be labelled complete solely because a UI mock or code path 
 **Goal:** validate a real-data slice with players.
 
 - [x] Activate only verified modes and network areas.
-- [ ] Check confusing station/transfer cases manually.
+- [ ] Check confusing station/transfer cases manually. The 2026-12-22 AI playtest flagged İZBAN ride times and the Alsancak branch (M14 Phase 5).
 - [x] Add daily challenge generation or a fixed daily task.
-- [ ] Tune difficulty and score using playtests.
+- [ ] Tune difficulty and score using playtests. AI playtest done; human beta pending (M14 Phases 1 and 6).
 - [x] Improve map legibility and accessibility.
 - [x] Add source/accuracy/about screen.
 
@@ -100,13 +100,32 @@ A feature should not be labelled complete solely because a UI mock or code path 
 
 **Goal:** publish and learn.
 
-- [ ] Review all dataset and map licenses.
-- [ ] Complete privacy/non-affiliation disclosures.
-- [ ] Add error monitoring without unnecessary personal data.
-- [ ] Set up reproducible dataset updates.
-- [ ] Publish demo and collect qualitative feedback.
+- [x] Review all dataset and map licenses (`docs/LICENSE_AUDIT.md`).
+- [x] Complete privacy/non-affiliation disclosures ("Hakkında ve Veri", `docs/PRIVACY_LEGAL_AND_ATTRIBUTION.md`).
+- [ ] Add error monitoring without unnecessary personal data. Not started: the beta collects no telemetry by design; errors come in through issue forms.
+- [x] Set up reproducible dataset updates (`make dataset-build`).
+- [x] Publish demo (GitHub Pages, with a post-deploy smoke test).
+- [ ] Collect qualitative feedback. An AI playtest was run on 2026-12-22; the human beta per `docs/BETA_TESTING_PROTOCOL.md` has not started.
+
+Milestones M8–M13 (campaign, progression, production hardening, public beta, gameplay integrity) delivered most of this; see `CHANGELOG.md` and `docs/DECISIONS.md` (D-013 to D-016).
 
 **Exit criteria:** stable public demo, documented update process and useful player feedback.
+
+## M14 — Playtest fixes
+
+**Goal:** fix what the 2026-12-22 AI playtest found, without new features. The findings (F01…F27) and phase plan are in `docs/playtests/AI_PLAYTEST_REPORT.md` and `docs/playtests/M14_ROADMAP.md`.
+
+- [x] Phase 1: results that explain themselves. Mastery reason line, gap-based trade-off copy, hint limit and wording, consistent transfer labels, multi-tap guard (F01, F05, F08, F09, F12, F13). Scoring rules unchanged.
+- [ ] Phase 2: accessibility. Pause dialog focus, focus on view change, result and hint announcements (F04, F10, F18, F24).
+- [ ] Phase 3: mobile map. Legend overlap, label clipping and collisions, touch targets (F07, F14, F17, F19).
+- [ ] Phase 4: progress integrity. Journal counts, Back button, route kept across reload, share feedback (F03, F11, F21, F22).
+- [ ] Phase 5: data credibility. Check İZBAN costs and the Alsancak branch against the source (F06, F25). Needs a decision and a dataset version bump.
+- [ ] Phase 6: decision density. At least 2 real choices per task; re-author Konak 1–4 (F02, F16). Needs a decision: it changes daily puzzles and campaign fingerprints.
+
+**Exit criteria:**
+- Phases 1–4 merged with regression tests.
+- A re-run of the AI playtest shows no open high-severity finding from those phases.
+- The first human beta round is run.
 
 ## M7 — Platform and content expansion decision
 
