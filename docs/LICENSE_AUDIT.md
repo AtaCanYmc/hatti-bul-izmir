@@ -31,7 +31,8 @@ The portal license page (checked 2026-12-21) states that all portal material is 
 | Asset | License / origin |
 | --- | --- |
 | Atkinson Hyperlegible Next | SIL Open Font License 1.1, served by Google Fonts |
-| Map base (land, coastline, district labels) | Project-authored simplified polygon in `apps/web/src/data/izmirCoastline.ts`; no third-party tiles or glyph server |
+| Map land and coastline | `apps/web/src/data/izmirLand.json`, built from OpenStreetMap `natural=coastline` by `scripts/build-coastline.py` (simplified to ~20 m). © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/); credited on the map and in "Hakkında ve Veri" (D-023). No third-party tiles or glyph server |
+| District labels | Project-authored points in `apps/web/src/data/izmirCoastline.ts` |
 | Logo, favicon, app icon, capsule art | Project-authored (`design/`), MIT with the repository |
 | Sound effects | Synthesized at runtime with Web Audio; no audio files |
 | Soundtrack "Vapur" (`apps/web/public/audio/vapur.opus`, `vapur.m4a`) | Project-authored: composed and synthesized by `design/audio/compose.py` (no samples, recordings or AI audio models), MIT with the repository (D-024) |
@@ -46,7 +47,7 @@ The portal license page (checked 2026-12-21) states that all portal material is 
 
 ## Open items for the maintainer
 
-1. **Coastline provenance:** record how `izmirCoastline.ts` was drawn (hand-traced or derived). If it was derived from OpenStreetMap or another dataset, add that source and its attribution (ODbL for OSM).
+1. **Coastline provenance:** resolved by D-023. The coastline is OpenStreetMap data (ODbL), attributed on the map and in "Hakkında ve Veri". `izmirLand.json` is a derivative database and stays under ODbL 1.0 wherever it is redistributed, not under the repository's MIT licence; the game that displays it is a Produced Work.
 2. **Google Fonts:** decide whether to self-host the font (removes the third-party request, needed for strict KVKK/GDPR readings) before a wider launch.
 3. **HTTPS:** GitHub Pages `https_enforced` is off for `atacanymc.com.tr`; enabling it is a repository setting.
 4. **Third-party notices:** BSD-2/3-Clause and ISC require reproducing the copyright notice with binary distributions. Ship a generated `THIRD_PARTY_LICENSES.txt` in the Pages build (or link it from "Hakkında ve Veri") before the stable release.

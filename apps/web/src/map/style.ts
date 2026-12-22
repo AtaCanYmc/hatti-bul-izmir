@@ -1,5 +1,5 @@
 import type maplibregl from "maplibre-gl";
-import type { StyleSpecification } from "maplibre-gl";
+import type { GeoJSONSourceSpecification, StyleSpecification } from "maplibre-gl";
 import { IZMIR_DISTRICTS_GEOJSON, IZMIR_LAND_GEOJSON } from "../data/izmirCoastline.js";
 
 /** Source ids the game writes to after the map loads. */
@@ -26,7 +26,7 @@ export const BASE_STYLE: StyleSpecification = {
   sources: {
     "izmir-land": {
       type: "geojson",
-      data: IZMIR_LAND_GEOJSON,
+      data: IZMIR_LAND_GEOJSON as GeoJSONSourceSpecification["data"],
     },
     "izmir-districts": {
       type: "geojson",
@@ -43,6 +43,7 @@ export const BASE_STYLE: StyleSpecification = {
       id: "gulf-shelf",
       type: "line",
       source: "izmir-land",
+      filter: ["==", ["get", "kind"], "coast"],
       layout: { "line-join": "round" },
       paint: {
         "line-color": "#9cb9c2", // --map-coast
@@ -53,12 +54,14 @@ export const BASE_STYLE: StyleSpecification = {
       id: "land-fill",
       type: "fill",
       source: "izmir-land",
+      filter: ["==", ["get", "kind"], "land"],
       paint: { "fill-color": "#ebe7dc" }, // --map-land
     },
     {
       id: "land-shore-rule",
       type: "line",
       source: "izmir-land",
+      filter: ["==", ["get", "kind"], "coast"],
       paint: {
         "line-color": "#7f9ea8",
         "line-width": 1,
@@ -163,15 +166,30 @@ export function addGameLayers(map: maplibregl.Map): void {
     },
   });
 
+  // Interchange plate: every verified walking transfer is at most 300 m, so its stops are one
+  // station complex. A paper bar with an ink rim joins them, the way a transit diagram draws an
+  // interchange, instead of separate rings piling up on top of each other (Konak, Halkapınar).
   map.addLayer({
     id: "network-transfer",
     type: "line",
     source: "network-edges",
     filter: ["==", ["get", "mode"], "transfer"],
+    layout: { "line-cap": "round", "line-join": "round" },
     paint: {
       "line-color": "#17202b",
-      "line-width": 2.5,
-      "line-dasharray": [2, 2],
+      "line-width": 16,
+    },
+  });
+
+  map.addLayer({
+    id: "network-transfer-plate",
+    type: "line",
+    source: "network-edges",
+    filter: ["==", ["get", "mode"], "transfer"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: {
+      "line-color": "#fbfaf5",
+      "line-width": 11,
     },
   });
 
@@ -257,20 +275,6 @@ export function addGameLayers(map: maplibregl.Map): void {
     },
   });
 
-  // Interchange double-ring halo for verified transfer hubs
-  map.addLayer({
-    id: "stops-interchange-ring",
-    type: "circle",
-    source: "stops",
-    filter: ["==", ["get", "role"], "interchange"],
-    paint: {
-      "circle-radius": 10.5,
-      "circle-color": "#fbfaf5",
-      "circle-stroke-width": 2.5,
-      "circle-stroke-color": "#17202b",
-    },
-  });
-
   map.addLayer({
     id: "stops-circle",
     type: "circle",
@@ -288,7 +292,7 @@ export function addGameLayers(map: maplibregl.Map): void {
         "next",
         9,
         "interchange",
-        7,
+        4,
         5.5,
       ],
       // Yellow is the player only: where you are and where you started. Choices are sign blue,
