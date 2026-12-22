@@ -43,6 +43,8 @@ test.describe("gameplay loops", () => {
 
     const stamps = page.locator(".mastery-stamps");
     await expect(stamps).toHaveAttribute("aria-label", "Ustalık (3/3)");
+    // M14 F01: the tier comes with its reason.
+    await expect(page.locator(".mastery-reason")).toHaveText(/^Ustalık: /);
 
     await press(page, testInfo, page.getByRole("button", { name: /Sonucu Paylaş/ }));
     await expect(page.getByRole("button", { name: "Sonuç Kopyalandı" })).toBeVisible();
@@ -72,9 +74,25 @@ test.describe("gameplay loops", () => {
       await expect(page.getByRole("button", { name: `İpucu (${i}/3)` })).toBeVisible();
       await expect(page.locator(".panel-footer-actions .tutorial-strip")).not.toBeEmpty();
     }
+    // M14 F05: no fourth hint.
+    await expect(page.getByRole("button", { name: "İpucu (3/3)" })).toBeDisabled();
     await playEdges(page, testInfo, routeChallenge);
     await press(page, testInfo, page.getByRole("button", { name: "Rotayı bitir" }));
     await expect(page.locator(".mastery-stamps")).toHaveAttribute("aria-label", "Verimli (2/3)");
+    await expect(page.locator(".mastery-reason")).toHaveText("İpucu kullandın: bu görevde en fazla 2/3 alınabilir.");
+  });
+
+  test("hint is unavailable at the destination and a multi-click finish lands on the result", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name.startsWith("mobile"), "clickCount bursts are a pointer-device check");
+    const routeChallenge = challenges.daily();
+    await press(page, testInfo, page.getByRole("button", { name: /Günün Görevi/ }));
+    await press(page, testInfo, page.getByRole("button", { name: "Başla", exact: true }));
+    await playEdges(page, testInfo, routeChallenge);
+    await expect(page.getByRole("button", { name: "İpucu (0/3)" })).toBeDisabled();
+    // M14 F12: the 2nd and 3rd click of one burst must not hit the result screen's buttons.
+    await page.getByRole("button", { name: "Rotayı bitir" }).click({ clickCount: 3 });
+    await expect(page.locator(".mastery-stamps")).toHaveAttribute("aria-label", "Ustalık (3/3)");
+    await expect(page.getByRole("button", { name: "Rotayı Tekrar İzle" })).toBeVisible();
   });
 
   test("campaign: solve level 1, unlock level 2, persist after reload", async ({ page }, testInfo) => {

@@ -5,6 +5,7 @@ import {
   buildIntroPuzzle,
   buildIzmirCampaign,
   evaluateMasteryTier,
+  explainMasteryTr,
   explainParetoTradeoffTr,
   formatShareableDailyResult,
   getIstanbulDailyDateKey,
@@ -258,8 +259,18 @@ export function App() {
   const [activeHintText, setActiveHintText] = useState<string | null>(null);
   const [lastMastery, setLastMastery] = useState<MasteryTier>(0);
   const [lastTradeoffNote, setLastTradeoffNote] = useState("");
+  const [lastMasteryReason, setLastMasteryReason] = useState("");
 
   const [screen, setScreen] = useState<ScreenMode>("home");
+  // Multi-tap guard (M14 F12): result actions start disabled for a moment, so the 2nd/3rd tap of a
+  // burst on "Rotayı bitir" cannot hit the buttons that appear in its place.
+  const [resultsLocked, setResultsLocked] = useState(false);
+  useEffect(() => {
+    if (screen !== "results") return;
+    setResultsLocked(true);
+    const timer = window.setTimeout(() => setResultsLocked(false), 350);
+    return () => window.clearTimeout(timer);
+  }, [screen]);
   const [challengeMode, setChallengeMode] = useState<ChallengeMode>("daily");
   const [requestedDifficulty, setRequestedDifficulty] = useState<DifficultyTier | undefined>(undefined);
   const [seedIndex, setSeedIndex] = useState(0);
@@ -504,6 +515,7 @@ export function App() {
       const last = option.edges[option.edges.length - 1]!;
       setMoves((prev) => [...prev, option.edges.map((e) => e.id)]);
       setConfirmReset(false);
+      setActiveHintText(null);
       if (first.kind === "transfer") {
         soundEngine.playTransfer();
       } else {
@@ -519,6 +531,7 @@ export function App() {
     if (selectedEdgeIds.length === 0) return;
     setMoves((prev) => prev.slice(0, -1));
     setConfirmReset(false);
+    setActiveHintText(null);
     soundEngine.playUndo();
     setLiveAnnouncement("Son adım geri alındı.");
   }, [selectedEdgeIds.length]);
@@ -530,6 +543,7 @@ export function App() {
     }
     setMoves([]);
     setConfirmReset(false);
+    setActiveHintText(null);
     soundEngine.playUndo();
     setLiveAnnouncement("Rota sıfırlandı.");
   }, [selectedEdgeIds.length, confirmReset]);
@@ -548,6 +562,7 @@ export function App() {
     const mastery = evaluateMasteryTier(result, paretoFront, hintsUsed);
     setLastMastery(mastery);
     setLastTradeoffNote(explainParetoTradeoffTr(result, paretoFront));
+    setLastMasteryReason(explainMasteryTr(mastery, result, paretoFront, hintsUsed));
     setScoreResult(result);
     setCopiedShare(false);
     setScreen("results");
@@ -926,6 +941,9 @@ export function App() {
                   <strong>{formatMinutes(challenge.baseline.totalCost)}</strong>
                 </div>
               </div>
+              <p className="muted-note mastery-rule">
+                Ustalık (3/3): süre ve aktarmada seni geçen bir rota yoksa. İpucu kullanırsan en fazla 2/3.
+              </p>
 
               <div className="panel-actions-stack">
                 <button
@@ -1054,7 +1072,7 @@ export function App() {
                               {option.closed ? (
                                 <span className="transfer-note">kapalı</span>
                               ) : (
-                                (edge.kind === "transfer" || willTransfer) && (
+                                ((edge.kind === "transfer" && lastRouteId !== null) || willTransfer) && (
                                   <span className="transfer-note">aktarma</span>
                                 )
                               )}
@@ -1107,11 +1125,18 @@ export function App() {
                 <button
                   type="button"
                   className="btn-outline"
+                  disabled={hintsUsed >= 3 || atDestination}
                   onClick={() => {
-                    const nextLevel = Math.min(3, hintsUsed + 1) as 1 | 2 | 3;
+                    if (hintsUsed >= 3 || atDestination) return;
+                    const nextLevel = (hintsUsed + 1) as 1 | 2 | 3;
                     setHintsUsed(nextLevel);
                     soundEngine.playHint();
-                    setActiveHintText(getProgressiveHint(graph, challenge, currentStopId, nextLevel, routeStopIds));
+                    setActiveHintText(
+                      getProgressiveHint(graph, challenge, currentStopId, nextLevel, routeStopIds, {
+                        lastRouteId,
+                        routeLabel: (routeId) => `Hat ${ROUTE_SHORT_NAMES.get(routeId) ?? routeId}`,
+                      }),
+                    );
                   }}
                 >
                   İpucu ({hintsUsed}/3)
@@ -1164,6 +1189,7 @@ export function App() {
                     </strong>
                   </div>
                 </div>
+                {lastMasteryReason && <p className="mastery-reason">{lastMasteryReason}</p>}
                 <p className="muted-note">{lastTradeoffNote}</p>
               </div>
 
@@ -1194,7 +1220,7 @@ export function App() {
                 })}
               </ul>
 
-              <div className="panel-actions-stack">
+              <fieldset className="panel-actions-stack" disabled={resultsLocked}>
                 {challengeMode === "daily" && !activeCampaignLevel && !introActive && (
                   <pre className="share-preview" aria-label="Paylaşım önizlemesi">
                     {formatShareableDailyResult(todayKey, scoreResult, lastMastery)}
@@ -1246,7 +1272,7 @@ export function App() {
                 <button type="button" className="btn-outline" onClick={() => setScreen("home")}>
                   Ana Menü
                 </button>
-              </div>
+              </fieldset>
             </div>
           )}
         </aside>

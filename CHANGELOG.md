@@ -8,6 +8,11 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Fixed
 
+- Results explain themselves (M14 Phase 1, from the AI playtest): a reason line under the mastery badge (Pareto mastery, hint cap, or which route beats yours), and the briefing states the mastery rule. Scoring and mastery rules are unchanged.
+- Trade-off note reports the time gap instead of the other route's duration, says "1 dakikadan az" for sub-minute gaps, and no longer claims "en az aktarma" when a route with the same transfers is faster.
+- İpucu is disabled after 3/3 and at the destination; hints clear on every move, undo and reset; hint 1 counts the transfer of leaving the current line; hint 2 skips walks at the stop you stand on; hint 3 names the line.
+- A walk before the first ride is no longer labelled "aktarma" (it never counted as one).
+- Result actions stay disabled for 350 ms, so a multi-tap on "Rotayı bitir" no longer skips the result screen.
 - Free Journey and Disruption no longer repeat after four tasks; difficulty choice no longer replaces the daily puzzle; the daily date refreshes at Istanbul midnight without a reload; the map reference route now respects waypoints, closures and the transfer limit; hints and announcements reset for each new task (D-016).
 - Result note quoted the reference transfer count instead of the player's; hints could steer back through visited stops.
 
