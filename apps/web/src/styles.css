@@ -761,6 +761,21 @@ body,
   color: var(--ink-soft);
 }
 
+fieldset.panel-actions-stack {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Why this mastery tier (M14 F01): reads as part of the verdict, not as fine print. */
+.mastery-reason {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .panel-actions-stack {
   display: flex;
   flex-direction: column;

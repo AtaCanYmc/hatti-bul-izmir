@@ -9,11 +9,12 @@ export {
 export { buildIntroPuzzle, INTRO_SEED } from "./intro.js";
 export {
   evaluateMasteryTier,
+  explainMasteryTr,
   explainParetoTradeoffTr,
   getProgressiveHint,
   MASTERY_LABELS_TR,
 } from "./mastery.js";
-export type { MasteryTier } from "./mastery.js";
+export type { HintContext, MasteryTier } from "./mastery.js";
 export {
   computeDailyStreak,
   createEmptyProgressState,
