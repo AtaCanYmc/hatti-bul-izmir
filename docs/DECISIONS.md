@@ -212,6 +212,19 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** A alone (most original, least game-like); B alone (most tactile, but its board frame shrinks the map and its 2×2 move tokens repeat cards); a reskin of the existing layout.
 - **Consequences:** No engine, storage, scoring or rules change. Accessible names and test hooks are kept; one tutorial line changes from "sarı durağa" to "mavi durağa" because options are no longer yellow, and its test follows. The coarse coastline polygon and the overlapping Konak stops remain the largest visual limits.
 
+## D-024 — Soundtrack "Vapur"
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Context:** The game had synthesized effects only. A calm background loop for route planning was asked for: warm, 85 BPM, about 120 s, seamless, no vocals or build-ups.
+- **Decision:**
+  - "Vapur" is composed note by note and synthesized in `design/audio/compose.py` (FM Rhodes, additive vibraphone, Karplus–Strong guitar, noise brushes and sea). No samples, recordings or AI audio models, so it is project-authored under the repository licence. It lasts exactly 120.000 s: 42 bars of 4/4 and one 2/4 bar.
+  - The game ships it as `apps/web/public/audio/vapur.opus` (96 kb/s, 1.6 MB), with `vapur.m4a` (AAC, 1.9 MB) for browsers that cannot decode Ogg Opus. Both decode to exactly 5,292,000 samples. The WAV master is not committed; the script rebuilds it deterministically.
+  - The sound engine fetches and decodes it on the first click or key press, never before, and only while sound is on. It loops the decoded buffer sample-exact, about 10 dB under the effects. Mute fades it out, and a hidden tab suspends the audio context.
+  - The existing sound toggle covers effects and music; there is no separate music switch.
+- **Alternatives:** A generative Web Audio score at runtime (no download, but more CPU and code on every device); an `<audio loop>` element (gaps at the loop point in several browsers); a separate music toggle (more UI for a single loop).
+- **Consequences:** A player with sound on downloads 1.6 MB once, after their first action, so startup and Lighthouse are unchanged. Where only the AAC fallback decodes, the encoder's priming may shift the loop point by a few milliseconds.
+
 ## How to add a decision
 
 Use this format:

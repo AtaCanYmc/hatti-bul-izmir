@@ -31,7 +31,7 @@ Hiçbirini. Analitik, çerez veya sunucu yok. Yazı tipi Google Fonts'tan yükle
 Tarayıcınız WebGL'i desteklemiyor veya engelliyor olabilir. Oyun bu durumda bir uyarı gösterir; durakları panel listesinden seçerek oynamaya devam edebilirsiniz.
 
 **Ses nasıl kapatılır?**
-Ana menüde **Ses**, oyun sırasında sağ üstteki **Ses Açık/Kapalı** düğmesi.
+Ana menüde **Ses**, oyun sırasında sağ üstteki **Ses Açık/Kapalı** düğmesi. Aynı düğme hem efektleri hem müziği kapatır. Müzik, ilk dokunuşta veya tuşta başlar; ses kapalıyken hiç indirilmez.
 
 **Hangi tarayıcılar destekleniyor?**
 Güncel Chrome, Edge, Firefox ve Safari; masaüstü ve mobil. Her sürüm Chromium, Firefox, WebKit ve mobil öykünmede otomatik test edilir.
