@@ -13,10 +13,13 @@ Hayır. Süreler, açık veriden türetilmiş tahmini oyun maliyetidir; canlı s
 İzmir Açık Veri Portalı ve işletmecilerin yayımladığı açık veriler ile projenin kanıta dayalı aktarma kayıt defteri. Kaynak ve lisansların tam listesi oyunda **Hakkında ve Veri** ekranındadır.
 
 **Bir durak, hat veya aktarma yanlış görünüyor.**
-[Hata bildirimi](https://github.com/AtaCanYmc/hatti-bul-izmir/issues/new?template=bug_report.yml) açın; durak adını, görev kodunu (ör. `daily-2026-12-21`) ve **Hakkında ve Veri**'deki sürümü ekleyin.
+[Hata bildirimi](https://github.com/AtaCanYmc/hatti-bul-izmir/issues/new?template=bug_report.yml) açın; durak adını, modu ve panelin sağ üstündeki görev bilgisini (ör. `2026-12-21` veya `Görev 3`) ve **Hakkında ve Veri**'deki sürümü ekleyin.
 
 **Günün Görevi ne zaman değişir?**
-Europe/Istanbul saatiyle gece yarısı. Aynı gün herkes aynı görevi oynar.
+Europe/Istanbul saatiyle gece yarısı; açık sekmede sayfayı yenilemeden güncellenir. Aynı gün herkes aynı görevi oynar.
+
+**Neden bazı satırlar "· 6 durak" diyor?**
+O hat üzerinde başka seçeneğin olmayan durakları tek hamlede geçersin. Rotan ve puanın yine durak durak hesaplanır.
 
 **İlerlemem kayboldu.**
 İlerleme yalnızca tarayıcının yerel depolamasında tutulur. Tarayıcı verisini temizlemek, gizli pencere veya başka cihaz kullanmak ilerlemeyi göstermez. Bulut senkronizasyonu yok.

@@ -13,7 +13,8 @@ State checked 2026-12-21 with `gh repo view` / `gh api`. Every action below chan
 | Labels | Default set + `accessibility`, `dependencies` | Create `beta-feedback` and `data` (used by the issue forms and beta triage) |
 | Discussions | Off | Optional: enable for beta Q&A; otherwise feedback goes through issue forms |
 | Wiki | Enabled, empty | Publish `docs/wiki/*.md` (see `docs/wiki/README.md`) |
-| README | Pitch, play link, GIF, screenshots, features, controls, architecture | Done in M12 |
+| README | Hero with light/dark logo, play link, GIF, screenshots, how to play, features, quality, architecture, English summary | Done in M12, refreshed after M13 |
+| Web app manifest / structured data | `manifest.webmanifest`, VideoGame JSON-LD | Done after M13; validate with Google Rich Results Test after deploy |
 | Open Graph / Twitter card | Added in M12 (`og-image.png` 1200×630) | Verify with a link-preview debugger after deploy |
 | Sitemap | `sitemap.xml` added under the project path | `robots.txt` must live at the domain root (`atacanymc.com.tr`, separate site); submit the sitemap in Google Search Console instead |
 | Documentation links | All relative Markdown links resolve (checked by script) | — |

@@ -11,6 +11,10 @@
     <meta name="theme-color" content="#35173d" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="application-name" content="HATTI BUL: İzmir" />
+    <meta name="author" content="AtaCanYmc" />
+    <meta name="color-scheme" content="light" />
     <link rel="canonical" href="https://atacanymc.com.tr/hatti-bul-izmir/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="HATTI BUL: İzmir" />
@@ -50,9 +54,35 @@
         href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap"
       />
     </noscript>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "HATTI BUL: İzmir",
+        "url": "https://atacanymc.com.tr/hatti-bul-izmir/",
+        "image": "https://atacanymc.com.tr/hatti-bul-izmir/og-image.png",
+        "description": "İzmir'in gerçek metro, İZBAN, tramvay, vapur ve otobüs ağında rota bulmacası. Bağımsız açık kaynak proje.",
+        "inLanguage": "tr",
+        "genre": ["Puzzle", "Strategy"],
+        "gamePlatform": "Web browser",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT",
+        "codeRepository": "https://github.com/AtaCanYmc/hatti-bul-izmir",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="max-width: 36rem; margin: 15vh auto; padding: 0 1.5rem; font-family: system-ui, sans-serif; color: #220c29">
+        <h1 style="font-size: 1.6rem">HATTI BUL: İzmir</h1>
+        <p>İzmir'in gerçek toplu taşıma ağında bir rota bulmacası. Oynamak için JavaScript'i açın.</p>
+        <p><a href="https://github.com/AtaCanYmc/hatti-bul-izmir">Kaynak kod ve oyuncu rehberi</a></p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
