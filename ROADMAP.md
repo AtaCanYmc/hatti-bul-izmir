@@ -124,7 +124,7 @@ Milestones M8–M13 (campaign, progression, production hardening, public beta, g
 - [ ] Undo or move efficiency in the score (F27). Needs a scoring-version decision.
 
 **Exit criteria:**
-- Phases 1–4 merged with regression tests.
+- Phases 1–6 merged with regression tests. Phases 1–5 are merged; Phase 6 is in review.
 - A re-run of the AI playtest shows no open high-severity finding from those phases.
 - The first human beta round is run.
 
