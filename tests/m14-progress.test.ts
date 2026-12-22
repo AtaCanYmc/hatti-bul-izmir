@@ -69,6 +69,12 @@ describe("route kept across reload (M14 phase 4)", () => {
     expect(toPlaySession(screen)).toEqual(saved);
   });
 
+  it("restores a session with no moves yet, so hints used before the first move survive", () => {
+    const screen = restorePlanning(world, { task: FREE, moves: [], hintsUsed: 2 }, TODAY)!;
+    expect(screen.attempt.moves).toEqual([]);
+    expect(screen.attempt.hintsUsed).toBe(2);
+  });
+
   it("refuses anything it cannot trust", () => {
     const bad = [
       null,
@@ -77,7 +83,7 @@ describe("route kept across reload (M14 phase 4)", () => {
       { ...saved, task: { kind: "generated", mode: "daily", seedIndex: 0 } },
       { ...saved, task: { kind: "daily", dateKey: "2026-12-20" } },
       { ...saved, hintsUsed: 4 },
-      { ...saved, moves: [] },
+      { ...saved, moves: [[]] }, // an empty move
       { ...saved, moves: [["no-such-edge"]] },
       { ...saved, moves: [path.slice(1, 2)] }, // does not start at the start stop
     ];

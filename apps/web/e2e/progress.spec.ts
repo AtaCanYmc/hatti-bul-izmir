@@ -80,6 +80,10 @@ test.describe("progress integrity (M14 phase 4)", () => {
     await expect(page.locator(".route-track li")).toHaveText(route);
     await expect(page.getByRole("button", { name: /^İpucu/ })).toHaveText("İpucu (1/3)");
     await expect(page.locator(".task-inline")).toContainText(stopName(challenge.destinationStopId));
+    // Undo back to the start: the task and the hint count still survive a reload.
+    await press(page, testInfo, page.getByRole("button", { name: "Geri al" }));
+    await page.reload();
+    await expect(page.getByRole("button", { name: /^İpucu/ })).toHaveText("İpucu (1/3)");
     // Back on the home screen the saved route is forgotten.
     await page.getByRole("button", { name: "Duraklat" }).click();
     await page.getByRole("button", { name: /Ana Menü/ }).click();

@@ -49,7 +49,8 @@ export function restorePlanning(world: World, raw: unknown, todayKey: string): E
   if (!task || (task.kind === "daily" && task.dateKey !== todayKey)) return null;
   const hints = s.hintsUsed;
   if (hints !== 0 && hints !== 1 && hints !== 2 && hints !== 3) return null;
-  if (!Array.isArray(s.moves) || s.moves.length === 0) return null;
+  // No moves yet (or undone back to the start) is still a session: the task and hints used must survive.
+  if (!Array.isArray(s.moves)) return null;
   const puzzle = resolvePuzzle(world, task);
   if (!puzzle) return null;
   let at = puzzle.challenge.startStopId;
