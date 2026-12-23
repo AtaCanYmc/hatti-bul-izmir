@@ -81,5 +81,5 @@ Not chosen: A, the large-portrait traveller page, which covers the middle of the
 
 ## Open questions for later phases
 
-- Whether a story counts as "a journey" for existing achievements (default from S-D05: journal totals yes, daily and campaign credit no). Settled in STORY-06.
+- Settled in STORY-06 (D-031): a valid story counts for journal totals and existing achievements, never for the campaign or the daily task.
 - Name: "İzmir'in Bir Günü" is the working name; STORY-07 playtests it.

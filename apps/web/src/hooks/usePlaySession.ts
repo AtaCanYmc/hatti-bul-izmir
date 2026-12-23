@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { restorePlanning, toPlaySession } from "../game/session.js";
-import type { GameState, Screen } from "../game/types.js";
+import { restoreSession, toPlaySession, type RestoredSession } from "../game/session.js";
+import type { GameState } from "../game/types.js";
 import type { World } from "../game/world.js";
 
 const KEY = "hatti-bul:play-session";
@@ -15,12 +15,12 @@ function store(): Storage | null {
 }
 
 /** The route in progress from before a reload, if there is one this tab can trust (F11). */
-export function loadPlaySession(world: World, todayKey: string): Extract<Screen, { name: "planning" }> | null {
+export function loadPlaySession(world: World, todayKey: string): RestoredSession {
   try {
     const raw = store()?.getItem(KEY);
-    return raw ? restorePlanning(world, JSON.parse(raw), todayKey) : null;
+    return restoreSession(world, raw ? JSON.parse(raw) : null, todayKey);
   } catch {
-    return null;
+    return { screen: null, storyLost: false };
   }
 }
 

@@ -11,6 +11,8 @@ interface Props {
   introDone: boolean;
   /** Shows İzmir'in Bir Günü. */
   storyMode: boolean;
+  /** An unfinished story could not be restored. */
+  storyLost: boolean;
   muted: boolean;
   onToggleMute: () => void;
   actions: GameActions;
@@ -19,7 +21,7 @@ interface Props {
 const LINES: readonly TransitMode[] = ["metro", "rail", "tram", "ferry", "bus"];
 
 /** Home: the game's name sign over the city map, and the ways to play as a departures board. */
-export function HomeScreen({ inert, progress, levelCount, todayKey, introDone, storyMode, muted, onToggleMute, actions }: Props) {
+export function HomeScreen({ inert, progress, levelCount, todayKey, introDone, storyMode, storyLost, muted, onToggleMute, actions }: Props) {
   const today = progress.dailyHistory[todayKey];
   const completedLevels = Object.values(progress.campaignLevels).filter((l) => l.completed).length;
   const dayOfMonth = Number(todayKey.slice(8, 10));
@@ -43,6 +45,15 @@ export function HomeScreen({ inert, progress, levelCount, todayKey, introDone, s
           <span className="menu-title">İlk kez mi oynuyorsun?</span>
           <span className="menu-hint">Kısa bir tanıtım turu: bir metro, bir tramvay, bir aktarma.</span>
         </button>
+      )}
+
+      {storyMode && storyLost && (
+        <div className="story-lost">
+          <p>Yarım kalan hikâyen geri getirilemedi: oyun güncellendi ya da kayıt bozuldu.</p>
+          <button type="button" className="btn-tiny" onClick={actions.startStory}>
+            Yeni hikâye
+          </button>
+        </div>
       )}
 
       <nav className="menu-list" aria-label="Oyun modları">

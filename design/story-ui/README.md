@@ -6,4 +6,6 @@ Screenshots of the real build with the mode switched on (`?hikaye`), taken by `a
 - `phone.jpg` (390×844), `phone-small.jpg` (320×568), `tablet.jpg` (768×1024): the same journey.
 - `phone-other-rules.jpg`: brief and planning for a closed stop, a transfer limit and a preference.
 
+- `desktop-6-lost.jpg`: Home after an update made an unfinished story unusable (STORY-06, D-031).
+
 To retake the size matrix: `SCREENSHOT_DIR=/some/folder npx playwright test story.spec.ts --project=chromium` in `apps/web`, after `make web-build`.

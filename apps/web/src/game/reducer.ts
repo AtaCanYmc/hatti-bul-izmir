@@ -4,7 +4,11 @@ import type { Attempt, GameAction, GameState, Screen, Task } from "./types.js";
 export const EMPTY_ATTEMPT: Attempt = { moves: [], hintsUsed: 0, undoCount: 0, hintText: null, confirmReset: false };
 
 /** A fresh game on the home screen, or back in a route restored after a reload. */
-export function createInitialState(todayKey: string, resume: Extract<Screen, { name: "planning" }> | null = null): GameState {
+export function createInitialState(
+  todayKey: string,
+  resume: Extract<Screen, { name: "planning" }> | null = null,
+  storyLost = false,
+): GameState {
   return {
     screen: resume ?? { name: "home" },
     overlay: "none",
@@ -12,6 +16,7 @@ export function createInitialState(todayKey: string, resume: Extract<Screen, { n
     announcement: "",
     notice: null,
     tutorialDismissed: false,
+    storyLost,
     completions: 0,
   };
 }
@@ -29,6 +34,7 @@ function toBriefing(state: GameState, task: Task): GameState {
     notice: null,
     todayKey: task.kind === "daily" ? task.dateKey : state.todayKey,
     tutorialDismissed: task.kind === "intro" ? false : state.tutorialDismissed,
+    storyLost: false,
   };
 }
 

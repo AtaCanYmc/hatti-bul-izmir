@@ -29,7 +29,7 @@ export type {
   MasteryTier,
   PlayerProgressState,
 } from "../../../src/campaign/index.js";
-export { generatePuzzle, scorePlayerRoute, solveChallenge } from "../../../src/challenges/index.js";
+export { generatePuzzle, hashSeed, scorePlayerRoute, solveChallenge } from "../../../src/challenges/index.js";
 export type {
   Challenge,
   ChallengeMode,

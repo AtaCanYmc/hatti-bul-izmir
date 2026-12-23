@@ -1,0 +1,112 @@
+{
+  "session": {
+    "task": {
+      "kind": "story",
+      "seed": "web-2",
+      "identity": "appearanceCatalogVersion=1.0.0;challengeGeneratorVersion=3.0.0;characterGeneratorVersion=1.0.0;datasetVersion=2026.12.22-izmir-m14;journeyGeneratorVersion=1.0.0;personaCatalogVersion=1.0.0;rulesetVersion=1.0.0;scoringVersion=2.0.0;seed=web-2;storyCatalogVersion=1.1.0;storyGeneratorVersion=1.0.0;content=10zpkc4"
+    },
+    "moves": [
+      [
+        "route:izban:B1:dir0:5"
+      ],
+      [
+        "route:izban:B1:dir0:6"
+      ]
+    ],
+    "hintsUsed": 1,
+    "undoCount": 1
+  },
+  "character": {
+    "identity": {
+      "seed": "web-2",
+      "characterGeneratorVersion": "1.0.0",
+      "personaCatalogVersion": "1.0.0",
+      "appearanceCatalogVersion": "1.0.0"
+    },
+    "persona": {
+      "personId": "p-870efa91b801584c",
+      "nameId": "evren",
+      "displayName": "Evren",
+      "ageBandId": "25-34",
+      "occupationId": "librarian",
+      "contextId": "visiting-family",
+      "dispositionIds": [
+        "curious",
+        "thoughtful"
+      ],
+      "interestIds": [
+        "cinema",
+        "walking"
+      ],
+      "routePreferenceId": "faster"
+    },
+    "appearance": {
+      "faceId": "oval",
+      "skinToneId": "skin-6",
+      "hairId": "long-straight",
+      "hairColorId": "auburn",
+      "eyesId": "almond",
+      "eyeColorId": "dark-brown",
+      "browsId": "thick",
+      "mouthId": "thin",
+      "outfitId": "hoodie",
+      "outfitColorId": "navy",
+      "accessoryIds": []
+    }
+  },
+  "copy": {
+    "timeLabel": "Sabah",
+    "brief": "Evren bu sabah taşınan bir akrabasına yardım edecek; Halkapınar'a gidiyor. Yolda Alsancak'a uğrayıp bir paket bırakacak.",
+    "ruleLabel": "Uğra: Alsancak İZBAN istasyonu",
+    "ruleKind": "hard",
+    "fallback": false
+  },
+  "trip": {
+    "start": {
+      "id": "izban:43",
+      "name": "Kuşçuburun",
+      "mode": "rail"
+    },
+    "destination": {
+      "id": "metro:6",
+      "name": "Halkapınar",
+      "mode": "metro"
+    },
+    "objective": {
+      "family": "visit-stop",
+      "stop": {
+        "id": "izban:34",
+        "name": "Alsancak",
+        "mode": "rail"
+      }
+    }
+  },
+  "constraints": {
+    "requiredStopIds": [
+      "izban:34"
+    ]
+  },
+  "best": [
+    "route:izban:B1:dir0:5",
+    "route:izban:B1:dir0:6",
+    "route:izban:B1:dir0:7",
+    "route:izban:B1:dir0:8",
+    "route:izban:B1:dir0:9",
+    "route:izban:B1:dir0:10",
+    "route:izban:B1:dir0:11",
+    "route:izban:B1:dir0:12",
+    "route:izban:B1:dir0:13",
+    "route:izban:B1:dir0:14",
+    "route:izban:B1:dir0:15",
+    "route:izban:B1:dir0:16",
+    "route:izban:B1:dir0:17",
+    "route:izban:B1:dir0:18",
+    "route:izban:B1:dir0:19",
+    "route:izban:B1:alsancak:dir0:0",
+    "transfer:tr:alsancak:izban-34:tram-3:fwd",
+    "route:tram:KONAK:dir1:p5:14",
+    "route:tram:KONAK:dir1:p5:15",
+    "route:tram:KONAK:dir1:p5:16",
+    "transfer:tr:halkapinar:metro-6:tram-1:rev"
+  ]
+}

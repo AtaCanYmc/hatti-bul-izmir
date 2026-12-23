@@ -1,9 +1,16 @@
 import { ModeTag } from "../components/ModeTag.js";
 import { ACHIEVEMENTS, type PlayerProgressState } from "../domain.js";
-import { FILTER_MODES } from "../ui/copy.js";
+import { FILTER_MODES, MODE_LABELS } from "../ui/copy.js";
 import { Dialog } from "./Dialog.js";
 
-export function JournalDialog({ progress, onClose }: { progress: PlayerProgressState; onClose: () => void }) {
+interface Props {
+  progress: PlayerProgressState;
+  /** Names İzmir'in Bir Günü among the modes that count, once it is offered. */
+  storyMode: boolean;
+  onClose: () => void;
+}
+
+export function JournalDialog({ progress, storyMode, onClose }: Props) {
   return (
     <Dialog label="Yolculuk Günlüğü" onClose={onClose} panelClassName="modal-panel campaign-modal panel-in">
       <div className="campaign-header">
@@ -13,7 +20,10 @@ export function JournalDialog({ progress, onClose }: { progress: PlayerProgressS
         </button>
       </div>
       <p className="muted-note journal-scope">
-        Seferberlik, Günün Görevi, Serbest Yolculuk ve Kesinti Görevleri sayılır. Tanıtım turu sayılmaz.
+        {storyMode
+          ? `Seferberlik, Günün Görevi, Serbest Yolculuk, Kesinti Görevleri ve ${MODE_LABELS.story} sayılır.`
+          : "Seferberlik, Günün Görevi, Serbest Yolculuk ve Kesinti Görevleri sayılır."}{" "}
+        Tanıtım turu sayılmaz.
       </p>
       <div className="journal-hero-strip">
         <div className="journal-stat">

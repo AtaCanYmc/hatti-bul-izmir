@@ -12,9 +12,10 @@ import {
 } from "../domain.js";
 import { evaluateAttempt } from "../game/outcome.js";
 import { moveAnnouncement, type RouteView } from "../game/selectors.js";
-import { drawStory, rememberJourney, resolveStory, storyProgress } from "../game/story.js";
+import { drawStory, RECENT_STORY_KEYS, rememberJourney, resolveStory, storyProgress } from "../game/story.js";
 import type { GameAction, GameState, GeneratedMode, Outcome, Overlay } from "../game/types.js";
 import { lineLabel, stopName, type World } from "../game/world.js";
+import { browserStore, readRecentStories, saveRecentStories } from "../persistence/storage.js";
 import { copyText } from "../ui/clipboard.js";
 import { dailyShareText } from "../ui/share.js";
 
@@ -37,7 +38,8 @@ function freshSeed(): string {
  * effects that belong to them (sound, clipboard). The reducer stays pure.
  */
 export function useGameActions({ world, state, dispatch, challenge, paretoFront, route }: Context) {
-  const recentStories = useRef<string[]>([]);
+  /** Read on the first story, then kept here so it also works without storage. */
+  const recentStories = useRef<string[] | null>(null);
   return useMemo(() => {
     const { screen } = state;
     const attempt = screen.name === "planning" ? screen.attempt : null;
@@ -69,10 +71,12 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
       startLevel: (level: CampaignLevel) => start({ type: "startTask", task: { kind: "campaign", levelId: level.id } }),
       nextTask: () => start({ type: "nextTask" }),
       startStory: () => {
-        const drawn = drawStory(world, freshSeed(), recentStories.current);
+        const recent = recentStories.current ?? readRecentStories(browserStore(), RECENT_STORY_KEYS);
+        const drawn = drawStory(world, freshSeed(), recent);
         // Eight seeds in a row without a trip: about one seed in 2,500 has none.
         if (!drawn) return dispatch({ type: "announce", text: "Hikâye hazırlanamadı. Yeniden dene." });
-        recentStories.current = rememberJourney(recentStories.current, drawn.journey);
+        recentStories.current = rememberJourney(recent, drawn.journey);
+        saveRecentStories(browserStore(), recentStories.current);
         start({ type: "startTask", task: drawn.task });
       },
       retryStory: () => start({ type: "retry" }),

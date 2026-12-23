@@ -1,3 +1,4 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseProgressState } from "../src/campaign/index.js";
 import { findConstrainedSolutions } from "../src/challenges/index.js";
@@ -7,7 +8,7 @@ import { applyCompletion, evaluateAttempt } from "../apps/web/src/game/outcome.j
 import { resolvePuzzle, taskKey } from "../apps/web/src/game/puzzle.js";
 import { createInitialState, EMPTY_ATTEMPT, gameReducer } from "../apps/web/src/game/reducer.js";
 import { selectRoute } from "../apps/web/src/game/selectors.js";
-import { restorePlanning, toPlaySession } from "../apps/web/src/game/session.js";
+import { restorePlanning, restoreSession, toPlaySession } from "../apps/web/src/game/session.js";
 import {
   arrivalStamp,
   drawStory,
@@ -16,6 +17,7 @@ import {
   pendingVisitStopId,
   rememberJourney,
   resolveStory,
+  storyIdentity,
   storyProgress,
 } from "../apps/web/src/game/story.js";
 import type { GameState, Outcome } from "../apps/web/src/game/types.js";
@@ -90,7 +92,7 @@ describe("story tasks in the web game", () => {
     const screen = { name: "planning" as const, task, attempt: { ...EMPTY_ATTEMPT, moves: [[first.id]], undoCount: 1 } };
     const saved = JSON.parse(JSON.stringify(toPlaySession(screen)));
     expect(restorePlanning(world, saved, TODAY)).toEqual(screen);
-    const old = { ...saved, task: { ...task, versions: task.versions.replace("storyCatalogVersion=", "storyCatalogVersion=0.") } };
+    const old = { ...saved, task: { ...task, identity: task.identity.replace("storyCatalogVersion=", "storyCatalogVersion=0.") } };
     expect(restorePlanning(world, old, TODAY)).toBeNull();
     for (const seed of [undefined, "", "a b", "x".repeat(65)]) {
       expect(restorePlanning(world, { ...saved, task: { ...task, seed } }, TODAY)).toBeNull();
@@ -167,16 +169,110 @@ describe("the story's rule during and after the trip", () => {
     expect(arrivalStamp(stories.find((s) => s.journey.plan.situationId.includes("friend") || s.journey.plan.situationId.includes("family"))!.journey)).toBe("BULUŞTU");
   });
 
-  it("selects moves on the story's own trip, and records nothing yet", () => {
-    const { task, journey } = stories[0]!;
+  it("selects moves on the story's own trip", () => {
+    const { journey } = stories[0]!;
     const route = selectRoute(world, journey.puzzle.challenge, []);
     expect(route.currentStopId).toBe(journey.trip.start.id);
     expect(route.moveOptions.length).toBeGreaterThan(0);
-    const progress = parseProgressState(null).state;
-    const outcome = evaluateAttempt(world, journey.puzzle.challenge, journey.puzzle.paretoFront, {
-      ...EMPTY_ATTEMPT,
-      moves: journey.puzzle.paretoFront[0]!.edges.map((e) => [e.id]),
+  });
+});
+
+describe("story progress and saved stories (STORY-06, D-031)", () => {
+  const play = ({ journey }: (typeof stories)[number], edges = journey.puzzle.paretoFront[0]!.edges) =>
+    evaluateAttempt(world, journey.puzzle.challenge, journey.puzzle.paretoFront, { ...EMPTY_ATTEMPT, moves: edges.map((e) => [e.id]) });
+  // A v2 save from before campaign revisions, as an earlier release wrote it.
+  const oldSave = JSON.stringify({
+    schemaVersion: 2,
+    campaignLevels: { "karsiyaka-1": { completed: true, bestScore: 145, bestMastery: 3, attempts: 2 } },
+    dailyHistory: {
+      "2026-12-20": { completed: true, bestScore: 150, bestMastery: 3, attempts: 1 },
+      "2026-12-21": { completed: true, bestScore: 140, bestMastery: 2, attempts: 1 },
+    },
+    visitedStopIds: ["metro:1"],
+    modeUsageCounts: { metro: 4 },
+    totalCompletedMissions: 3,
+  });
+
+  it("a valid story adds journal stats and leaves campaign and daily records alone", () => {
+    const before = parseProgressState(oldSave).state;
+    const story = ofFamily("transfer-limit");
+    const after = applyCompletion(before, story.task, play(story), story.journey.puzzle.simulatedDisruption);
+    expect(after.totalCompletedMissions).toBe(4);
+    expect(after.visitedStopIds.length).toBeGreaterThan(1);
+    expect(after.campaignLevels).toEqual(before.campaignLevels);
+    expect(after.dailyHistory).toEqual(before.dailyHistory);
+    expect(after.dailyStreak).toEqual(before.dailyStreak);
+    expect(after.completedDisruptions).toBe(0);
+    // Same schema: the save reads back unchanged.
+    expect(parseProgressState(JSON.stringify(after)).state).toEqual(after);
+  });
+
+  it("a closed-stop story counts as a disruption; a broken rule counts for nothing", () => {
+    const empty = parseProgressState(null).state;
+    const closed = ofFamily("closed-stop");
+    const done = applyCompletion(empty, closed.task, play(closed), closed.journey.puzzle.simulatedDisruption);
+    expect(done.unlockedAchievements).toContain("disruption_solver");
+    const visit = ofFamily("visit-stop");
+    expect(applyCompletion(empty, visit.task, play(visit, fastest(visit.journey)), false)).toBe(empty);
+  });
+
+  it("notices changed content even when no version was bumped", () => {
+    const { journey, task } = stories[0]!;
+    expect(storyIdentity(journey)).toBe(task.identity);
+    for (const changed of [
+      { ...journey, copy: { ...journey.copy, brief: `${journey.copy.brief} ` } },
+      { ...journey, character: { ...journey.character, appearance: { ...journey.character.appearance, hairStyle: "other" } } },
+      { ...journey, trip: { ...journey.trip, start: journey.trip.destination } },
+    ]) {
+      expect(storyIdentity(changed as typeof journey)).not.toBe(task.identity);
+    }
+  });
+
+  it("says a saved story was lost, and only a story", () => {
+    const { task } = stories[0]!;
+    const saved = { task, moves: [], hintsUsed: 0, undoCount: 0 };
+    expect(restoreSession(world, saved, TODAY)).toMatchObject({ screen: { name: "planning" }, storyLost: false });
+    expect(restoreSession(world, { ...saved, task: { ...task, identity: "old" } }, TODAY)).toEqual({ screen: null, storyLost: true });
+    expect(restoreSession(world, { ...saved, moves: [["no-such-edge"]] }, TODAY)).toEqual({ screen: null, storyLost: true });
+    // The STORY-05 preview saved `versions` instead of `identity`.
+    expect(restoreSession(world, { ...saved, task: { kind: "story", seed: task.seed, versions: "x" } }, TODAY).storyLost).toBe(true);
+    for (const raw of [null, 7, "x", {}, { task: null }, { ...saved, task: { kind: "daily", dateKey: "2020-01-01" } }]) {
+      expect(restoreSession(world, raw, TODAY)).toEqual({ screen: null, storyLost: false });
+    }
+    // The note goes away with the next task.
+    const lost = createInitialState(TODAY, null, true);
+    expect(gameReducer(lost, { type: "startTask", task }).storyLost).toBe(false);
+  });
+
+  /**
+   * One story mid-route, as saved by the build that recorded it. If this fails, the build now tells a
+   * different story for the same seed: bump the version of the part that changed, then record again
+   * with RECORD_STORY_REPLAY=1.
+   */
+  it("replays a recorded story: same person, looks, wording, rule and moves", () => {
+    const path = new URL("./fixtures/stories/replay.json", import.meta.url);
+    const describeStory = (s: (typeof stories)[number], moves: readonly (readonly string[])[]) => ({
+      session: { task: s.task, moves, hintsUsed: 1, undoCount: 1 },
+      character: s.journey.character,
+      copy: s.journey.copy,
+      trip: s.journey.trip,
+      constraints: s.journey.puzzle.challenge.constraints,
+      best: s.journey.puzzle.paretoFront[0]!.edges.map((e) => e.id),
     });
-    expect(applyCompletion(progress, task, outcome, false)).toBe(progress);
+    if (process.env.RECORD_STORY_REPLAY) {
+      const story = ofFamily("visit-stop");
+      const moves = story.journey.puzzle.paretoFront[0]!.edges.slice(0, 2).map((e) => [e.id]);
+      writeFileSync(path, `${JSON.stringify(describeStory(story, moves), null, 2)}\n`);
+    }
+    expect(existsSync(path)).toBe(true);
+    const recorded = JSON.parse(readFileSync(path, "utf8")) as ReturnType<typeof describeStory>;
+    // A fresh world: nothing is cached from the drawing above, as after a reload.
+    const reloaded = createWorld(buildIzmirMultiModalBundle().snapshot);
+    const { task } = recorded.session;
+    const journey = resolveStory(reloaded, task.seed)!;
+    const now = { task: { ...task, identity: storyIdentity(journey) }, journey };
+    expect(JSON.parse(JSON.stringify(describeStory(now, recorded.session.moves)))).toEqual(recorded);
+    const { screen } = restoreSession(reloaded, recorded.session, TODAY);
+    expect(screen && toPlaySession(screen)).toEqual(recorded.session);
   });
 });

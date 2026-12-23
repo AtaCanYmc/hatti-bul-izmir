@@ -341,17 +341,19 @@ Hard constraints must be visible before play and validated by the same mechanism
 
 **Goal:** prevent story/portrait drift and progress corruption across reloads and releases.
 
-- [ ] Decide whether valid stories update generic journal totals and existing achievements; recommended yes, but record a decision. No impact on campaign unlocks or Daily streak/history. No new achievement required in MVP.
-- [ ] Keep active story identity, versions, validated task and moves, hints/undos and necessary portrait IDs in the existing session persistence abstraction. Do not store base64 or giant SVG files in Web Storage.
-- [ ] Restore safely on reload. Validate the dataset, puzzle fingerprint/identity, supported versions, catalogs and moves according to existing session rules. If incompatible, explain loss of unfinished journey and provide a fresh task. Never resume a different puzzle as if identical.
-- [ ] Ensure result commit idempotency and no double rewards from rapid clicks, strict mode, reload or repeated result screen rendering.
-- [ ] Preserve legacy progress keys and all existing saves. If expanding schema, write explicit migration, validate corrupted data, preserve unrelated records, and exercise old fixture loads.
-- [ ] Consider minimal bounded recent-story history (IDs/signatures), not a catalog of every generated portrait. Define maximum count/size and deletion behavior. Random generation must still work without storage.
-- [ ] Version catalogs and portrait parts. Avoid deleting identifiers needed by supported saves without safe fallback.
-- [ ] Add a deterministic replay fixture that compares journey identity, appearance, story copy, constraints and moves across reload.
-- [ ] Document version policies for story generator/copy vs challenge generator, dataset, ruleset, scoring, campaign and storage. Do not change unrelated version IDs.
+- [x] Decide whether valid stories update generic journal totals and existing achievements; recommended yes, but record a decision. No impact on campaign unlocks or Daily streak/history. No new achievement required in MVP.
+- [x] Keep active story identity, versions, validated task and moves, hints/undos and necessary portrait IDs in the existing session persistence abstraction. Do not store base64 or giant SVG files in Web Storage.
+- [x] Restore safely on reload. Validate the dataset, puzzle fingerprint/identity, supported versions, catalogs and moves according to existing session rules. If incompatible, explain loss of unfinished journey and provide a fresh task. Never resume a different puzzle as if identical.
+- [x] Ensure result commit idempotency and no double rewards from rapid clicks, strict mode, reload or repeated result screen rendering.
+- [x] Preserve legacy progress keys and all existing saves. If expanding schema, write explicit migration, validate corrupted data, preserve unrelated records, and exercise old fixture loads.
+- [x] Consider minimal bounded recent-story history (IDs/signatures), not a catalog of every generated portrait. Define maximum count/size and deletion behavior. Random generation must still work without storage.
+- [x] Version catalogs and portrait parts. Avoid deleting identifiers needed by supported saves without safe fallback.
+- [x] Add a deterministic replay fixture that compares journey identity, appearance, story copy, constraints and moves across reload.
+- [x] Document version policies for story generator/copy vs challenge generator, dataset, ruleset, scoring, campaign and storage. Do not change unrelated version IDs.
 
 **Exit:** existing saved users retain progress; story attempt safely restores with identical identity; old, malformed and incompatible saves handled; all existing golden puzzles unchanged; journal semantics agreed.
+
+**Status:** built (D-031). Saves hold no catalog or portrait identifiers, only the seed, so removing one cannot break a save; it changes the identity and the player is told.
 
 ### STORY-07 — Content quality, diversity & human validation (L)
 

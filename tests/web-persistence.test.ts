@@ -4,8 +4,11 @@ import {
   INTRO_STORAGE_KEY,
   loadProgress,
   readIntroDone,
+  readRecentStories,
+  RECENT_STORIES_KEY,
   saveIntroDone,
   saveProgress,
+  saveRecentStories,
   type KeyValueStore,
 } from "../apps/web/src/persistence/storage.js";
 
@@ -48,6 +51,19 @@ describe("web progress persistence", () => {
     expect(saveProgress(throwing, fresh)).toBe(false);
     expect(saveProgress(null, fresh)).toBe(false);
     expect(saveIntroDone(throwing)).toBe(false);
+  });
+
+  it("keeps a bounded recent-story list, and treats anything unreadable as none", () => {
+    const store = memoryStore();
+    expect(saveRecentStories(store, ["a", "b", "c"])).toBe(true);
+    expect(readRecentStories(store, 2)).toEqual(["b", "c"]);
+    for (const raw of ["{not json", "7", "null", '{"a":1}']) {
+      expect(readRecentStories(memoryStore({ [RECENT_STORIES_KEY]: raw }), 2)).toEqual([]);
+    }
+    expect(readRecentStories(memoryStore({ [RECENT_STORIES_KEY]: '["a",3,null]' }), 9)).toEqual(["a"]);
+    expect(readRecentStories(throwing, 2)).toEqual([]);
+    expect(readRecentStories(null, 2)).toEqual([]);
+    expect(saveRecentStories(throwing, ["a"])).toBe(false);
   });
 
   it("remembers the finished intro", () => {
