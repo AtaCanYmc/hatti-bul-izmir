@@ -11,7 +11,7 @@ Metro, İZBAN, tramvay, vapur ve otobüsle hedefe var. Aktarma hakkını aşma, 
 
 [![CI](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/ci.yml)
 [![Pages](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/pages.yml/badge.svg)](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/pages.yml)
-![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-0.9.0--beta.1-35173d)
+![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-0.9.0--beta.2-35173d)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-220c29)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-123b40)
 ![WCAG 2.1 AA](https://img.shields.io/badge/WCAG_2.1-AA-24545a)
@@ -22,7 +22,7 @@ Metro, İZBAN, tramvay, vapur ve otobüsle hedefe var. Aktarma hakkını aşma, 
 
 </div>
 
-> **Açık beta `0.9.0-beta.1`.** Ücretsizdir; kurulum, hesap, reklam ve analitik yoktur. İlerlemen yalnızca kendi tarayıcında durur.
+> **Açık beta `0.9.0-beta.2`.** Ücretsizdir; kurulum, hesap, reklam ve analitik yoktur. İlerlemen yalnızca kendi tarayıcında durur.
 
 ## Neden HATTI BUL?
 
