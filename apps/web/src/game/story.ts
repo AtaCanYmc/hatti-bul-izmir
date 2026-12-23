@@ -16,7 +16,7 @@ import type { World } from "./world.js";
 
 export type StoryTask = Extract<Task, { kind: "story" }>;
 
-/** Off until the maintainer approves the screens (STORY-05 exit, D-030). `?hikaye` previews it. */
+/** Off until the playtest and the approvals in docs/roadmaps/story-08-release.md (D-033). `?hikaye` previews it. */
 const STORY_MODE_PUBLIC = false;
 
 export function isStoryModeOn(search: string): boolean {

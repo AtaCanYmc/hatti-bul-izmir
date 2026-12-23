@@ -2,7 +2,7 @@
 
 **Project:** HATTI BUL: İzmir  
 **Working Turkish mode name:** İzmir'in Bir Günü (subject to playtesting)  
-**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026); STORY-02 portraits built, awaiting the maintainer's review (D-027); STORY-03 stories built, awaiting Turkish proofreading (D-028); STORY-04 journeys built, phone timing still to be measured (D-029); STORY-05 screens built, awaiting approval (D-030); STORY-06 progress and saves built (D-031); STORY-07 prepared, no human session held yet (D-032).  
+**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026); STORY-02 portraits built, awaiting the maintainer's review (D-027); STORY-03 stories built, awaiting Turkish proofreading (D-028); STORY-04 journeys built, phone timing still to be measured (D-029); STORY-05 screens built, awaiting approval (D-030); STORY-06 progress and saves built (D-031); STORY-07 prepared, no human session held yet (D-032); STORY-08 release prepared, mode still hidden (D-033).  
 **Suggested repository location:** `docs/roadmaps/IZMIR_BIR_GUN.md`  
 **Delivery strategy:** Incremental, gated milestones; one independently reviewable PR per slice where practical.  
 **Owner:** Maintainer.  
@@ -378,14 +378,16 @@ Hard constraints must be visible before play and validated by the same mechanism
 **Goal:** release a well-documented optional mode only after exit criteria.
 
 - [ ] Confirm all prerequisite story phases are accepted and M14 release blockers resolved or consciously deferred.
-- [ ] Decide beta exposure: default off / preview / public menu entry. A feature flag is optional only if it has a concrete rollout need; no new service.
-- [ ] Run full existing test matrix, story suite, fixed and unseen seed benchmarks, production build smoke, storage migration and viewport visual checks.
+- [x] Decide beta exposure: default off / preview / public menu entry. A feature flag is optional only if it has a concrete rollout need; no new service.
+- [x] Run full existing test matrix, story suite, fixed and unseen seed benchmarks, production build smoke, storage migration and viewport visual checks.
 - [ ] Update README, relevant player guide, technical architecture, changelog, decision records, roadmap links, new screenshots and third-party asset attributions.
-- [ ] Check bundle delta, portrait rendering cost and mobile first paint against recorded baseline. Lazy load only if measured benefit, without empty flash or inaccessible content.
-- [ ] Check that all character images and narrative text are clearly fictional; no real-world navigation/schedule claim.
+- [x] Check bundle delta, portrait rendering cost and mobile first paint against recorded baseline. Lazy load only if measured benefit, without empty flash or inaccessible content.
+- [x] Check that all character images and narrative text are clearly fictional; no real-world navigation/schedule claim.
 - [ ] Ensure production CI and Pages deployment green; verify the actual deployed build rather than relying on a local report.
 - [ ] Draft prerelease through existing manual publication workflow; maintainer reviews and publishes. No automatic release/publish.
 - [ ] Gather issue/feedback reports using existing channels and prioritize regressions.
+
+**Status:** prepared, not released (D-033). Exposure is decided as preview only until the playtest. Evidence, open gates, opening steps and draft texts are in the [release page](story-08-release.md). Unticked items need the playtest, the maintainer or the release itself; the mode-specific docs are drafted there and not yet published.
 
 **Exit:** shipped build, automated and manual validations, documentation, version and licensing checks verified; no unresolved release-blocking integrity bugs.
 

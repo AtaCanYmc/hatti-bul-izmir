@@ -74,9 +74,9 @@ Rakamlar depodaki komutlarla ölçülmüştür; tarihleri ve kaynakları [Test S
 
 | Kontrol | Sonuç |
 | :--- | :--- |
-| Birim ve bütünleştirme testleri (`make check`) | 91 test, sabitlenmiş kampanya ve günlük bulmaca parmak izleri |
+| Birim ve bütünleştirme testleri (`make check`) | 288 test, sabitlenmiş kampanya ve günlük bulmaca parmak izleri |
 | Tarayıcı testleri (`make e2e`) | Chromium, Firefox, WebKit, Pixel 7 ve iPhone 13 dokunmatik öykünmesi |
-| Bulmaca üretimi (`make benchmark`, 1.000 tohum) | %100 çözülebilir, ortalama 0,92 ms, p95 4,1 ms |
+| Bulmaca üretimi (`make benchmark`, 1.000 tohum) | %100 çözülebilir, ortalama 1,63 ms, p95 5,6 ms |
 | Kampanya | 30/30 aşama hem çözücüyle hem oyuncu seçenek listesiyle çözülebilir |
 | Lighthouse (masaüstü, M11) | Performans 99–100, erişilebilirlik 100 |
 

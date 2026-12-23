@@ -268,7 +268,7 @@ export function App() {
           onQuit={actions.goHome}
         />
       )}
-      {overlay === "about" && <AboutDialog world={world} onClose={actions.closeOverlay} />}
+      {overlay === "about" && <AboutDialog world={world} storyMode={STORY_MODE} onClose={actions.closeOverlay} />}
     </div>
   );
 }

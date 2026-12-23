@@ -365,6 +365,19 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** The same puzzle twice per tester (the second time is solved from memory); Free Journey as the control (other trips and rules, so the story is not the only difference); rebalancing difficulty now (a guess).
 - **Consequences:** Unfinished stories from journey generator 1.0.0 are dropped once, with the notice from D-031. STORY-07 stays open until the sessions are held and their result is recorded. STORY-08 does not start before that.
 
+## D-033 — Preparing the story release before the playtest
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Context:** D-032 held STORY-08 back until the playtest result is recorded. No session has been held. Most of STORY-08 is testing, measuring and writing that does not depend on that result.
+- **Decision:**
+  - STORY-08's preparation is done now and the mode stays hidden behind `?hikaye`. This replaces the last sentence of D-032 for preparation only. Opening the mode still needs the recorded playtest result and the maintainer's approval of the screens, portraits and Turkish text.
+  - The story code stays in the main bundle. It costs 18.5 KB gzipped and about 92 ms of first paint on an emulated slow phone; loading it on demand would trade that for a wait at the first tap.
+  - The game says that the people are fictional, on the menu line and in "Hakkında ve Veri".
+  - The deployment smoke test checks on the live site that the mode is not offered and that the preview works.
+- **Alternatives:** Open the mode now as a beta and test later (the maintainer chose not to); wait with everything (the measurements and the missing fiction notice would have surfaced only at release time).
+- **Consequences:** Opening is one constant, two tests and the prepared texts, listed in `docs/roadmaps/story-08-release.md`. A change to the mode before then needs its checks run again.
+
 ## How to add a decision
 
 Use this format:
