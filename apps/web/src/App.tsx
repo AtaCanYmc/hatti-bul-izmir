@@ -10,7 +10,7 @@ import { PauseDialog } from "./dialogs/PauseDialog.js";
 import { getIstanbulDailyDateKey, solveChallenge, type ConstrainedSolution, type GraphEdge } from "./domain.js";
 import { resolvePuzzle, taskKey } from "./game/puzzle.js";
 import { createInitialState, gameReducer } from "./game/reducer.js";
-import { isStoryModeOn, pendingVisitStopId, readStoryLink, resolveStory, storyProgress, storyTaskFor } from "./game/story.js";
+import { isStoryModeOn, readStoryLink, resolveStory, storyProgress, storyTaskFor } from "./game/story.js";
 import {
   selectAttempt,
   selectCanUseKeys,
@@ -22,6 +22,7 @@ import {
   selectTaskLabel,
 } from "./game/selectors.js";
 import type { Attempt } from "./game/types.js";
+import { pendingVisitStopId, requiredStops, visitProgress } from "./game/visit.js";
 import { createWorld, stopName } from "./game/world.js";
 import { useGameActions } from "./hooks/useGameActions.js";
 import {
@@ -137,12 +138,12 @@ export function App() {
 
   const startName = challenge ? stopName(world, challenge.startStopId) : "";
   const destName = challenge ? stopName(world, challenge.destinationStopId) : "";
-  const closedLabels = route
-    ? [...route.closedStopIds].map((id) => {
-        const mode = modeLabel(world.graph.nodes.get(id)?.stop.mode);
-        return mode ? `${stopName(world, id)} (${mode})` : stopName(world, id);
-      })
-    : [];
+  const stopLabel = (id: string) => {
+    const mode = modeLabel(world.graph.nodes.get(id)?.stop.mode);
+    return mode ? `${stopName(world, id)} (${mode})` : stopName(world, id);
+  };
+  const closedLabels = route ? [...route.closedStopIds].map(stopLabel) : [];
+  const required = challenge ? requiredStops(world, challenge) : [];
 
   return (
     <div className="korfez-shell">
@@ -163,7 +164,7 @@ export function App() {
           screen={screen.name}
           startStopId={challenge?.startStopId ?? ""}
           destinationStopId={challenge?.destinationStopId ?? ""}
-          visitStopId={journey && route ? pendingVisitStopId(journey, route.routeStopIds) : null}
+          visitStopId={challenge && route ? pendingVisitStopId(challenge, route.routeStopIds) : null}
           currentStopId={route?.currentStopId ?? ""}
           selectedEdgeIds={displayedEdgeIds}
           baselineEdgeIds={baselineEdgeIds}
@@ -224,6 +225,7 @@ export function App() {
               startName={startName}
               destName={destName}
               closedLabels={closedLabels}
+              requiredLabels={required.map((stop) => stopLabel(stop.id))}
               actions={actions}
             />
           )}
@@ -235,6 +237,7 @@ export function App() {
               startName={startName}
               destName={destName}
               closedLabels={closedLabels}
+              visits={required.map((stop) => visitProgress(stop, route))}
               story={journey && { name: STORY_LINK.plain ? null : journey.character.persona.displayName, progress: storyProgress(journey, route) }}
               tutorialDismissed={state.tutorialDismissed}
               hoveredStopId={hoveredStopId}

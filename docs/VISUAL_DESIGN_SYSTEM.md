@@ -70,7 +70,7 @@ Yellow on land has almost no contrast, so the route always has its ink casing an
 | Component | Where | What it encodes |
 |---|---|---|
 | Station sign | Planning, Results, Home | Where you are (blue), where you arrived (olive), the game's name; lines that leave from here as bullets; the destination with a terracotta square |
-| Ticket | Briefing, Planning, Results | The task: start and destination, target time, difficulty, closed stops. Punch holes are the transfer allowance: printed ring = unused, ink = used, terracotta = over the limit. The torn stub carries the mastery rule |
+| Ticket | Briefing, Planning, Results | The task: start and destination, target time, difficulty, required and closed stops; while planning, whether a required stop has been passed. Punch holes are the transfer allowance: printed ring = unused, ink = used, terracotta = over the limit. The torn stub carries the mastery rule |
 | Departures board | Planning, Home | One row per way out: bullet, destination, line and stop count, minutes, key. Hover and focus mark the row with sign blue, matching the blue stop on the map |
 | Itinerary strip | Planning | The route so far as a yellow strip with stations; transfers dashed |
 | Interchange plate | Map | A paper bar with an ink rim joining the stops of one verified transfer hub, drawn as the shortest links that join them (no loops). Replaces per-stop rings and dashed walks (D-023) |

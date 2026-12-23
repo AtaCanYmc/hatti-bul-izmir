@@ -171,20 +171,6 @@
   padding-right: 116px;
 }
 
-/* Planning: the story shrinks to this line. */
-.story-progress {
-  font-size: var(--text-sm);
-  line-height: 1.4;
-}
-
-.story-progress.is-done {
-  color: var(--olive);
-}
-
-.story-progress.is-missed {
-  color: var(--terra);
-}
-
 .menu-pict svg {
   width: 26px;
   height: 26px;

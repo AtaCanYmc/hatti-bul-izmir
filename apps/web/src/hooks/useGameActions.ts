@@ -12,8 +12,9 @@ import {
 } from "../domain.js";
 import { evaluateAttempt } from "../game/outcome.js";
 import { moveAnnouncement, type RouteView } from "../game/selectors.js";
-import { drawStory, RECENT_STORY_KEYS, rememberJourney, resolveStory, storyProgress } from "../game/story.js";
+import { drawStory, RECENT_STORY_KEYS, rememberJourney } from "../game/story.js";
 import type { GameAction, GameState, GeneratedMode, Outcome, Overlay } from "../game/types.js";
+import { requiredStops, visitProgress } from "../game/visit.js";
 import { lineLabel, stopName, type World } from "../game/world.js";
 import { browserStore, readRecentStories, saveRecentStories } from "../persistence/storage.js";
 import { copyText } from "../ui/clipboard.js";
@@ -49,18 +50,18 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
       soundEngine.playStep();
     };
 
-    /** Visiting or missing the story's stop is read out with the move that did it. */
-    const storyNews = (option: MoveOption): string => {
-      const journey = screen.name === "planning" && screen.task.kind === "story" ? resolveStory(world, screen.task.seed) : null;
-      if (!journey || !route || journey.trip.objective.family !== "visit-stop") return "";
-      const before = storyProgress(journey, route);
+    /** Passing or missing a required stop is read out with the move that did it. */
+    const visitNews = (option: MoveOption): string[] => {
+      if (!challenge || !route) return [];
       const stops = option.edges.map((e) => e.to);
-      const after = storyProgress(journey, {
+      const next = {
         routeStopIds: [...route.routeStopIds, ...stops],
-        atDestination: stops.at(-1) === journey.trip.destination.id,
-        transfers: route.transfers,
+        atDestination: stops.at(-1) === challenge.destinationStopId,
+      };
+      return requiredStops(world, challenge).flatMap((stop) => {
+        const after = visitProgress(stop, next).text;
+        return after === visitProgress(stop, route).text ? [] : [`${after}.`];
       });
-      return after.text === before.text ? "" : `${after.text}.`;
     };
 
     return {
@@ -104,7 +105,7 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
         dispatch({
           type: "move",
           edgeIds: option.edges.map((e) => e.id),
-          announcement: [moveAnnouncement(world, option), storyNews(option)].filter(Boolean).join(" "),
+          announcement: [moveAnnouncement(world, option), ...visitNews(option)].join(" "),
         });
         if (first.kind === "transfer") soundEngine.playTransfer();
         else soundEngine.playStep();

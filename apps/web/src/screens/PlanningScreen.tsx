@@ -3,8 +3,8 @@ import { ModeTag } from "../components/ModeTag.js";
 import { TicketPunches } from "../components/TicketPunches.js";
 import type { TransitMode } from "../domain.js";
 import type { RouteView } from "../game/selectors.js";
-import type { StoryProgress } from "../game/story.js";
 import type { Attempt } from "../game/types.js";
+import type { RuleProgress } from "../game/visit.js";
 import { lineLabel, stopName, type World } from "../game/world.js";
 import type { GameActions } from "../hooks/useGameActions.js";
 import { usePointerCoarse } from "../hooks/usePointerCoarse.js";
@@ -17,8 +17,10 @@ interface Props {
   startName: string;
   destName: string;
   closedLabels: readonly string[];
+  /** Where each required stop stands. A story says it in its own line instead. */
+  visits: readonly RuleProgress[];
   /** The story behind the trip and where its rule stands; null in the other modes. No name in the plain condition. */
-  story: { name: string | null; progress: StoryProgress } | null;
+  story: { name: string | null; progress: RuleProgress } | null;
   tutorialDismissed: boolean;
   hoveredStopId: string | null;
   onHoverStop: (stopId: string | null) => void;
@@ -32,6 +34,7 @@ export function PlanningScreen({
   startName,
   destName,
   closedLabels,
+  visits,
   story,
   tutorialDismissed,
   hoveredStopId,
@@ -97,7 +100,7 @@ export function PlanningScreen({
           <TicketPunches used={route.transfers} max={maxTransfers} />
         </div>
         {story && (
-          <p className={`story-progress is-${story.progress.tone}`}>
+          <p className={`rule-progress story-progress is-${story.progress.tone}`}>
             {story.name && (
               <>
                 <strong>{story.name}</strong> ·{" "}
@@ -106,6 +109,12 @@ export function PlanningScreen({
             {story.progress.text}
           </p>
         )}
+        {!story &&
+          visits.map(({ text, tone }) => (
+            <p key={text} className={`rule-progress visit-progress is-${tone}`}>
+              {text.charAt(0).toLocaleUpperCase("tr") + text.slice(1)}
+            </p>
+          ))}
         {!story && closedLabels.length > 0 && <p className="ticket-note">Kapalı: {closedLabels.join(", ")}</p>}
         {route.transfersBroken && <p className="rule-error">Aktarma sınırı aşıldı. Son adımı geri al.</p>}
       </div>

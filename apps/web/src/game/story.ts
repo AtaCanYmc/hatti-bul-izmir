@@ -4,7 +4,6 @@ import {
   KEYS_PER_JOURNEY,
   journeyKeys,
   nextJourney,
-  placePhrase,
   STORY_CATALOG,
   type GraphEdge,
   type StoryJourney,
@@ -12,6 +11,7 @@ import {
 } from "../domain.js";
 import type { RouteView } from "./selectors.js";
 import type { Task } from "./types.js";
+import { visitProgress, type RuleProgress } from "./visit.js";
 import type { World } from "./world.js";
 
 export type StoryTask = Extract<Task, { kind: "story" }>;
@@ -100,29 +100,15 @@ export function isCurrentStory(world: World, task: StoryTask): boolean {
   return journey !== null && storyIdentity(journey) === task.identity;
 }
 
-/** The stop the story asks to visit, while the route has not been there. */
-export function pendingVisitStopId(journey: StoryJourney, routeStopIds: readonly string[]): string | null {
-  const o = journey.trip.objective;
-  return o.family === "visit-stop" && !routeStopIds.includes(o.stop.id) ? o.stop.id : null;
-}
-
-export interface StoryProgress {
-  text: string;
-  tone: "open" | "done" | "missed";
-}
-
 /** Where the story's rule stands on the route so far, in one line. */
 export function storyProgress(
   journey: StoryJourney,
   route: Pick<RouteView, "routeStopIds" | "atDestination" | "transfers">,
-): StoryProgress {
+): RuleProgress {
   const o = journey.trip.objective;
   switch (o.family) {
-    case "visit-stop": {
-      const place = placePhrase(o.stop, "dat");
-      if (!pendingVisitStopId(journey, route.routeStopIds)) return { text: `${place} uğradın`, tone: "done" };
-      return route.atDestination ? { text: `${place} uğramadın`, tone: "missed" } : { text: `önce ${place} uğra`, tone: "open" };
-    }
+    case "visit-stop":
+      return visitProgress(o.stop, route);
     case "transfer-limit": {
       const left = o.maxTransfers - route.transfers;
       if (left < 0) return { text: "aktarma sınırını aştın", tone: "missed" };

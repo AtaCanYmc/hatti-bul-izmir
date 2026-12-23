@@ -328,7 +328,7 @@ This file records accepted project decisions. Update it when a decision is mater
   - A `story` task is a seed plus the versions of everything the journey was built from. The seed is random; the journey is built once per seed and kept, so rerenders, undo, reset and retry never redraw it. "Yeni hikâye" and "Başka hikâye" avoid the premises and stop pairs of the last six journeys, in memory only.
   - A reload restores the story like any other route. If any version differs, the unfinished story is dropped. Telling the player about it is STORY-06.
   - The pass replaces the ticket on the brief and the arrival sign on the result, inside the existing panel, so the map keeps its size. Score, mastery and breakdown stay below it, unchanged.
-  - A stop to visit gets a terracotta ring and label on the map until the route has been there. No other mode shows required stops this way yet.
+  - A stop to visit gets a terracotta ring and label on the map until the route has been there. Since the required-stop fix, every mode marks a required stop this way.
   - The stamp says BULUŞTU only when the story is about meeting someone, and VARDI otherwise. D-025 named only BULUŞTU, which would be false for someone collecting a watch.
   - Difficulty is not offered, because journeys are not built to a requested tier.
   - Finished stories record nothing until STORY-06 settles the journal rules (S-D05).
