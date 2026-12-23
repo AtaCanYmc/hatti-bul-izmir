@@ -1,0 +1,160 @@
+{
+  "prefix": "story-01-sample",
+  "count": 1000,
+  "versions": {
+    "generator": "1.0.0",
+    "personaCatalog": "1.0.0",
+    "appearanceCatalog": "1.0.0"
+  },
+  "invalid": 0,
+  "firstIssues": [],
+  "uniquePersonIds": 1000,
+  "uniquePersonas": 1000,
+  "uniqueAppearances": 1000,
+  "distribution": {
+    "name": {
+      "aydin": 57,
+      "baris": 46,
+      "bilge": 56,
+      "can": 53,
+      "deniz": 46,
+      "derya": 60,
+      "doga": 59,
+      "ege": 47,
+      "ekin": 48,
+      "evren": 54,
+      "gokce": 50,
+      "ilgaz": 30,
+      "nur": 41,
+      "ozgur": 39,
+      "safak": 52,
+      "sevgi": 44,
+      "tuna": 58,
+      "umut": 66,
+      "yagmur": 53,
+      "yaz": 41
+    },
+    "ageBand": {
+      "18-24": 140,
+      "25-34": 321,
+      "35-49": 251,
+      "50-64": 222,
+      "65+": 66
+    },
+    "occupation": {
+      "architect": 72,
+      "cook": 76,
+      "freelancer": 71,
+      "graduate-student": 82,
+      "librarian": 79,
+      "musician": 75,
+      "nurse": 77,
+      "pharmacist": 81,
+      "retired": 55,
+      "shop-worker": 82,
+      "software-developer": 98,
+      "teacher": 74,
+      "university-student": 78
+    },
+    "context": {
+      "appointment": 149,
+      "commute-to-work": 122,
+      "errand": 147,
+      "going-home": 144,
+      "going-to-class": 23,
+      "meeting-friend": 142,
+      "visiting-family": 141,
+      "weekend-outing": 132
+    },
+    "disposition": {
+      "calm": 353,
+      "cheerful": 322,
+      "curious": 341,
+      "organised": 304,
+      "talkative": 341,
+      "thoughtful": 339
+    },
+    "interest": {
+      "books": 172,
+      "chess": 151,
+      "cinema": 179,
+      "cooking": 158,
+      "football": 174,
+      "gardening": 176,
+      "history": 150,
+      "markets": 183,
+      "music": 167,
+      "photography": 169,
+      "sea": 168,
+      "walking": 153
+    },
+    "routePreference": {
+      "enjoys-ferry": 278,
+      "explores": 245,
+      "faster": 216,
+      "fewer-transfers": 261
+    },
+    "face": {
+      "heart": 167,
+      "long": 202,
+      "oval": 211,
+      "round": 209,
+      "square": 211
+    },
+    "skinTone": {
+      "skin-1": 122,
+      "skin-2": 156,
+      "skin-3": 152,
+      "skin-4": 146,
+      "skin-5": 143,
+      "skin-6": 135,
+      "skin-7": 146
+    },
+    "hair": {
+      "bald": 104,
+      "bob": 106,
+      "bun": 103,
+      "buzz": 109,
+      "crop": 92,
+      "curly-long": 98,
+      "curly-short": 108,
+      "long-straight": 90,
+      "ponytail": 94,
+      "wavy-medium": 96
+    },
+    "hairColor": {
+      "auburn": 148,
+      "black": 144,
+      "blond": 168,
+      "brown": 156,
+      "dark-brown": 125,
+      "grey": 155,
+      "none": 104
+    },
+    "outfit": {
+      "cardigan": 129,
+      "denim-jacket": 131,
+      "hoodie": 116,
+      "jacket": 120,
+      "raincoat": 115,
+      "shirt": 125,
+      "sweater": 124,
+      "t-shirt": 140
+    },
+    "accessory": {
+      "beanie": 90,
+      "cap": 81,
+      "glasses-round": 118,
+      "glasses-square": 104,
+      "headphones": 129,
+      "headscarf": 107,
+      "none": 411,
+      "small-earrings": 113
+    },
+    "accessoryCount": {
+      "0": 411,
+      "1": 436,
+      "2": 153
+    }
+  }
+}

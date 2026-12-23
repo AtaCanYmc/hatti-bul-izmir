@@ -2,7 +2,7 @@
 
 **Project:** HATTI BUL: İzmir  
 **Working Turkish mode name:** İzmir'in Bir Günü (subject to playtesting)  
-**Status:** Direction and art direction accepted (D-025); STORY-00 done. No implementation yet.  
+**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026). No story UI yet.  
 **Suggested repository location:** `docs/roadmaps/IZMIR_BIR_GUN.md`  
 **Delivery strategy:** Incremental, gated milestones; one independently reviewable PR per slice where practical.  
 **Owner:** Maintainer.  
@@ -247,17 +247,19 @@ Hard constraints must be visible before play and validated by the same mechanism
 
 **Goal:** generate a valid fictional persona and independent appearance data from a seed.
 
-- [ ] Define immutable Persona, Appearance, CharacterCatalog and version contracts.
-- [ ] Build curated pools for Turkish given names, age bands (default adults), occupations, lifestyles/travel contexts, interests and route preferences.
-- [ ] Use gender-neutral name selection where appropriate; avoid demographic inference and stereotype-driven compatibility.
-- [ ] Specify legitimate compatibility rules (e.g. school role matches age band; reasonable clothing layering) separate from assumptions about demographic groups.
-- [ ] Create a versioned initial catalog. Use ID-based keys, no inline random Turkish strings in rendering logic.
-- [ ] Generate distinct personId, name, person context, appearance parameters and stable display copy.
-- [ ] Ensure independent PRNG substreams. Add deterministic seed golden fixtures; ensure stable serialization.
-- [ ] Validate each catalog: absent references, incompatible combinations, unsupported palette/part IDs, empty pools and duplicate IDs.
-- [ ] Add a CLI or developer-only test fixture for sampling 100/1,000 personas. No public debug mode necessary.
+- [x] Define immutable Persona, Appearance, CharacterCatalog and version contracts. (`src/characters/types.ts`)
+- [x] Build curated pools for Turkish given names, age bands (default adults), occupations, lifestyles/travel contexts, interests and route preferences. (`src/characters/catalog.ts`)
+- [x] Use gender-neutral name selection where appropriate; avoid demographic inference and stereotype-driven compatibility. (names in common use for any gender; appearance drawn independently, tested)
+- [x] Specify legitimate compatibility rules (e.g. school role matches age band; reasonable clothing layering) separate from assumptions about demographic groups. (`src/characters/catalog.ts`, `validate.ts`)
+- [x] Create a versioned initial catalog. Use ID-based keys, no inline random Turkish strings in rendering logic. (persona and appearance catalogs 1.0.0)
+- [x] Generate distinct personId, name, person context, appearance parameters and stable display copy. (`generateCharacter`, `describePersona`)
+- [x] Ensure independent PRNG substreams. Add deterministic seed golden fixtures; ensure stable serialization. (name, persona and appearance streams; goldens in `tests/story-characters.test.ts`)
+- [x] Validate each catalog: absent references, incompatible combinations, unsupported palette/part IDs, empty pools and duplicate IDs. (`validatePersonaCatalog`, `validateAppearanceCatalog`, `validateCharacter`)
+- [x] Add a CLI or developer-only test fixture for sampling 100/1,000 personas. No public debug mode necessary. (`make character-sample`; report in [story-01-character-sample.json](story-01-character-sample.json))
 
 **Exit:** 1,000-seed sample has no invalid combinations or exceptions; same seed gives same output; appearance changes in a deliberate isolated fixture do not change story-related randomness. Coverage and distribution report saved. No UI coupling.
+
+**Met (2026-12-23):** 1,000 seeds, 0 invalid, 1,000 distinct people and portraits, every catalog entry drawn; goldens pinned; catalog isolation and persona–appearance independence tested; no app code imports the module.
 
 ### STORY-02 — Original layered portrait toolkit (L)
 
