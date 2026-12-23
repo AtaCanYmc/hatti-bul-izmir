@@ -10,7 +10,7 @@ The riskiest parts are the data, the graph, direction, transfers, solvability an
 | `make e2e` | The production build in five browser setups |
 | `make benchmark` | 1,000 seeds: solvability, choices, difficulty and speed |
 | `make story-benchmark` | Story journeys: solvability and variety for each rule |
-| `npm run smoke:prod` (in `apps/web`) | The live site: files, metadata, a daily move and the story preview |
+| `npm run smoke:prod` (in `apps/web`) | The live site: files, metadata, a daily move and a story |
 
 CI runs the first two on every pull request. The live check runs after each deployment.
 
@@ -58,7 +58,7 @@ Setups: Chromium, Firefox, WebKit, Pixel 7 and iPhone 13 emulation.
 | `quality` | Six screen sizes, axe WCAG 2.1 AA, keyboard and focus, 44 px touch targets, reduced motion, leaks |
 | `resilience` | Broken, blocked or full storage; no WebGL; no audio |
 | `soundtrack` | Starts after a gesture, loops, respects mute |
-| `story` | The hidden story mode from brief to result |
+| `story` | The story mode from brief to result |
 | `smoke` | Files, metadata and a first move; also used on the live site |
 
 A test fails on any uncaught error or console error. Some tests skip setups where they have nothing to check. CI's Firefox has no WebGL, so map-label checks skip it.

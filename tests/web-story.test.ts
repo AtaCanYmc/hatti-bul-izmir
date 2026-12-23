@@ -43,18 +43,18 @@ function fastest(journey: (typeof stories)[number]["journey"]) {
 }
 
 describe("story tasks in the web game", () => {
-  it("stays hidden until it is approved, with a preview address", () => {
-    expect(isStoryModeOn("")).toBe(false);
-    expect(isStoryModeOn("?utm=hikaye")).toBe(false);
+  it("is open to every player, and its old preview address still works", () => {
+    expect(isStoryModeOn("")).toBe(true);
     expect(isStoryModeOn("?hikaye")).toBe(true);
-    expect(isStoryModeOn("?a=1&hikaye=1")).toBe(true);
   });
 
-  it("reads a playtest address, and only within the preview", () => {
+  it("reads a playtest address, and only with `hikaye` in it", () => {
     expect(readStoryLink("?hikaye&yolculuk=story-07-2&sade")).toEqual({ seed: "story-07-2", plain: true });
     expect(readStoryLink("?hikaye&yolculuk=story-07-2")).toEqual({ seed: "story-07-2", plain: false });
     expect(readStoryLink("?hikaye")).toEqual({ seed: null, plain: false });
-    expect(readStoryLink("?yolculuk=story-07-2&sade")).toEqual({ seed: null, plain: false });
+    for (const other of ["?yolculuk=story-07-2&sade", "?utm=hikaye&yolculuk=story-07-2&sade", "?sade"]) {
+      expect(readStoryLink(other)).toEqual({ seed: null, plain: false });
+    }
     for (const bad of ["", "a b", "<img>", "x".repeat(65)]) {
       expect(readStoryLink(`?hikaye&yolculuk=${encodeURIComponent(bad)}`).seed).toBeNull();
     }

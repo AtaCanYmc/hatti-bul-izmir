@@ -75,6 +75,12 @@ test("screenshots", async ({ page, context, baseURL }) => {
   await page.getByRole("button", { name: /Seferberlik/ }).click();
   await settle(page);
   await jpg(page, "campaign-desktop");
+
+  // One fixed journey, so the picture stays the same from run to run.
+  await page.goto(`${PUBLIC_URL}?hikaye&yolculuk=story-07-508`);
+  await expect(page.locator(".story-pass svg").first()).toBeVisible();
+  await settle(page);
+  await jpg(page, "story-desktop");
 });
 
 test("mobile screenshots", async ({ browser }) => {

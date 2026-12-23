@@ -2,7 +2,7 @@
 
 **Project:** HATTI BUL: İzmir  
 **Working Turkish mode name:** İzmir'in Bir Günü (subject to playtesting)  
-**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026); STORY-02 portraits built, awaiting the maintainer's review (D-027); STORY-03 stories built, awaiting Turkish proofreading (D-028); STORY-04 journeys built, phone timing still to be measured (D-029); STORY-05 screens built, awaiting approval (D-030); STORY-06 progress and saves built (D-031); STORY-07 prepared, no human session held yet (D-032); STORY-08 release prepared, mode still hidden (D-033).  
+**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026); STORY-02 portraits built, awaiting the maintainer's review (D-027); STORY-03 stories built, awaiting Turkish proofreading (D-028); STORY-04 journeys built, phone timing still to be measured (D-029); STORY-05 screens built (D-030); STORY-06 progress and saves built (D-031); STORY-07 prepared, no human session held yet (D-032); STORY-08 mode opened as a beta before the playtest, by the maintainer's decision (D-034); tagged release still to come.  
 **Suggested repository location:** `docs/roadmaps/IZMIR_BIR_GUN.md`  
 **Delivery strategy:** Incremental, gated milestones; one independently reviewable PR per slice where practical.  
 **Owner:** Maintainer.  
@@ -335,7 +335,7 @@ Hard constraints must be visible before play and validated by the same mechanism
 
 **Exit:** first-time player selects mode, understands objective, plans, wins or fails correctly, retries or starts a new distinct journey. E2E covers desktop and touch including invalid/valid results, portrait/MapLibre failure path and route restore. Maintainer approves screenshots before public enablement.
 
-**Status:** built (D-030), previewed with `?hikaye`. Open: the maintainer's approval of the [screenshots](../../design/story-ui/README.md), then the public switch. A portrait failure cannot be provoked in the browser because nothing is loaded; the fallback is covered by unit tests.
+**Status:** built (D-030) and open to players as a beta (D-034). [Screenshots](../../design/story-ui/README.md). A portrait failure cannot be provoked in the browser because nothing is loaded; the fallback is covered by unit tests.
 
 ### STORY-06 — Persistence, identity & compatibility (M)
 
@@ -377,17 +377,17 @@ Hard constraints must be visible before play and validated by the same mechanism
 
 **Goal:** release a well-documented optional mode only after exit criteria.
 
-- [ ] Confirm all prerequisite story phases are accepted and M14 release blockers resolved or consciously deferred.
+- [x] Confirm all prerequisite story phases are accepted and M14 release blockers resolved or consciously deferred. (The STORY-07 playtest is deferred, D-034.)
 - [x] Decide beta exposure: default off / preview / public menu entry. A feature flag is optional only if it has a concrete rollout need; no new service.
 - [x] Run full existing test matrix, story suite, fixed and unseen seed benchmarks, production build smoke, storage migration and viewport visual checks.
-- [ ] Update README, relevant player guide, technical architecture, changelog, decision records, roadmap links, new screenshots and third-party asset attributions.
+- [x] Update README, relevant player guide, technical architecture, changelog, decision records, roadmap links, new screenshots and third-party asset attributions.
 - [x] Check bundle delta, portrait rendering cost and mobile first paint against recorded baseline. Lazy load only if measured benefit, without empty flash or inaccessible content.
 - [x] Check that all character images and narrative text are clearly fictional; no real-world navigation/schedule claim.
 - [ ] Ensure production CI and Pages deployment green; verify the actual deployed build rather than relying on a local report.
 - [ ] Draft prerelease through existing manual publication workflow; maintainer reviews and publishes. No automatic release/publish.
 - [ ] Gather issue/feedback reports using existing channels and prioritize regressions.
 
-**Status:** prepared, not released (D-033). Exposure is decided as preview only until the playtest. Evidence, open gates, opening steps and draft texts are in the [release page](story-08-release.md). Unticked items need the playtest, the maintainer or the release itself; the mode-specific docs are drafted there and not yet published.
+**Status:** opened as a public beta (D-034) before the playtest. Still open: the live check after the merge, the tagged prerelease and player feedback. Evidence is in the [release page](story-08-release.md).
 
 **Exit:** shipped build, automated and manual validations, documentation, version and licensing checks verified; no unresolved release-blocking integrity bugs.
 

@@ -8,6 +8,8 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Added
 
+- **Yeni: İzmir'in Bir Günü (beta).** Kurgu bir yolcunun yolculuğunu, onun kuralına uyarak planla. Diğer dört mod, puanlama ve ilerlemen değişmedi.
+  **New: A Day in İzmir (beta).** Plan a fictional traveller's trip and keep to their rule. The other four modes, scoring and your progress are unchanged. It opens before its playtest, so reports are welcome (D-034).
 - Licence notices of the bundled open-source packages ship with the game as `THIRD_PARTY_LICENSES.txt`, linked from "Hakkında ve Veri". The build generates the file and fails if a runtime package has no licence text.
 
 ## [0.9.0-beta.2] - 2026-12-24

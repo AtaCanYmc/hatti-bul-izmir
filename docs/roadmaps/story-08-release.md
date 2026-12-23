@@ -1,18 +1,18 @@
 # İzmir'in Bir Günü: release preparation (STORY-08)
 
-Prepared on 2026-12-23 on top of `main` commit `8aaa7b4`. **The mode is not released.** Players do not see it; it opens only with `?hikaye` in the address (D-033).
+Measured on 2026-12-23 on top of `main` commit `8aaa7b4`, while the mode was hidden. **The maintainer opened it to all players as a beta on 2026-12-24, before the playtest (D-034).**
 
-## What still blocks the release
+## Still open
 
-| Gate | State | Who |
+| Item | State | Who |
 |---|---|---|
-| Playtest with 12–20 people, result recorded ([protocol](../playtests/STORY_PLAYTEST_PROTOCOL.md)) | Not held; the [results sheet](../playtests/STORY_PLAYTEST_RESULTS.md) is empty | Maintainer |
-| Screens approved ([design/story-ui](../../design/story-ui/README.md)) | Waiting | Maintainer |
-| Portraits approved (`design/story-portraits/`) | Waiting | Maintainer |
-| Turkish proofread ([100 stories](story-03-proofreading.md)) | Waiting | Maintainer |
+| Playtest with 12–20 people ([protocol](../playtests/STORY_PLAYTEST_PROTOCOL.md)) | Deferred, not held; the [results sheet](../playtests/STORY_PLAYTEST_RESULTS.md) is empty | Maintainer |
+| Review of the [screens](../../design/story-ui/README.md) and portraits (`design/story-portraits/`) | None recorded | Maintainer |
+| Turkish proofreading ([100 stories](story-03-proofreading.md)) | None recorded | Maintainer |
 | Generation time on a real phone (D-029) | Not measured; emulation below | Anyone with a phone |
+| Tagged prerelease ([checklist](../RELEASE_CHECKLIST.md)) | The version is still `0.9.0-beta.2` | Maintainer |
 
-The playtest must not be replaced by the measurements on this page. They show that the mode works, not that anyone enjoys it.
+The measurements on this page do not replace the playtest. They show that the mode works, not that anyone enjoys it.
 
 ## What was checked
 
@@ -29,7 +29,7 @@ Local measurements on one Mac, compared with the [STORY-00 baseline](IZMIR_BIR_G
 | Saves | Progress schema still 2, no migration. Old, corrupt and missing storage are covered by unit and browser tests |
 | Sizes 320×568 to 1440×900 | Every story screen fits; no serious axe violation; touch targets at least 44 px |
 
-The story benchmark misses the proposal's provisional "100% solvability" gate by those four seeds. In play the next seed is tried instead, so a player always gets a solvable trip. Accepting this is part of the release decision.
+The story benchmark misses the proposal's provisional "100% solvability" gate by those four seeds. In play the next seed is tried instead, so a player always gets a solvable trip. Opening the mode accepts this.
 
 ### Size and speed
 
@@ -57,32 +57,6 @@ This includes generating the trip and drawing the portrait, which is at most 60 
 - Portraits are drawn in code for this project, with no third-party art ([licence audit](../LICENSE_AUDIT.md)). No runtime dependency was added.
 - The catalog linter rejects clock times, lateness, fares and "best route" claims. Times stay labelled as estimates.
 
-## Opening the mode
+## Closing the mode
 
-After the gates above are met, in one pull request:
-
-1. Record the playtest result and the decision (next free number in [DECISIONS.md](../DECISIONS.md)): menu entry marked as beta, or no mark.
-2. Set `STORY_MODE_PUBLIC = true` in `apps/web/src/game/story.ts`.
-3. Turn round the two tests that expect a hidden mode: "is not offered without the preview address" in `story.spec.ts` and "the story preview opens only from its own address" in `smoke.spec.ts`.
-4. Move the drafts below into the player guide, FAQ, README and changelog. Add the mode to `modes` in `.github/ISSUE_TEMPLATE/beta_feedback.yml`, and add a story screenshot to `apps/web/media/capture.spec.ts`.
-5. Raise the version in both `package.json` files, date the changelog section, and follow the [release checklist](../RELEASE_CHECKLIST.md).
-6. After the maintainer merges, wait for the Pages `smoke` job. Then the maintainer pushes the tag, reviews the draft prerelease and publishes it.
-
-To close it again, set the constant back to `false`. Saved progress is not affected.
-
-## Drafts, not published
-
-**Player guide, "Modlar":**
-
-> **İzmir'in Bir Günü:** Her yolculukta kurgu bir yolcu, bir neden ve bir kural var: bir durağa uğramak, kapalı bir duraktan kaçınmak ya da aktarma sınırı. "Zorunlu değil" yazan tercihler puanı ve sonucu değiştirmez. Aynı yolculuğu yeniden deneyebilir veya **Başka hikâye** ile yenisini seçebilirsin. Geçerli yolculuklar Yolculuk Günlüğü'ne sayılır.
-
-**FAQ:**
-
-> **Hikâyelerdeki kişiler gerçek mi?**
-> Hayır. Kişiler, portreler ve nedenler kurgudur ve cihazında üretilir. Duraklar ve hatlar açık veriden gelir.
-
-**Release notes:**
-
-> **Yeni: İzmir'in Bir Günü (beta).** Kurgu bir yolcunun yolculuğunu, onun kuralına uyarak planla. Diğer dört mod, puanlama ve ilerlemen değişmedi.
->
-> **New: A Day in İzmir (beta).** Plan a fictional traveller's trip and keep to their rule. The other four modes, scoring and your progress are unchanged.
+Set `STORY_MODE_PUBLIC` back to `false` in `apps/web/src/game/story.ts` and turn round the tests that expect the mode on the home page. Saved progress is not affected.

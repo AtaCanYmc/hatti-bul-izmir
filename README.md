@@ -34,9 +34,9 @@ Tek bir doğru cevap yoktur: daha hızlı bir rota da, daha az aktarmalı bir ro
 | :---: | :---: | :---: |
 | ![Ana menü: oyunun adını taşıyan tabela, oyun modlarını sıralayan sefer panosu ve İzmir haritası](docs/media/home-desktop.jpg) | ![Rota planlama: bulunduğun durağın tabelası, bilet, sıradaki duraklar panosu ve haritada sarı rota](docs/media/planning-desktop.jpg) | ![Sonuç: yeşil varış tabelası, 170 puan, 3/3 ustalık damgası ve puan kalemleri](docs/media/results-desktop.jpg) |
 
-| Seferberlik | Mobil |
-| :---: | :---: |
-| ![Seferberlik: her bölüm bir hat, her aşama o hatta bir istasyon](docs/media/campaign-desktop.jpg) | <img src="docs/media/planning-mobile.jpg" alt="Mobil rota planlama" width="260" /> |
+| Seferberlik | İzmir'in Bir Günü (beta) | Mobil |
+| :---: | :---: | :---: |
+| ![Seferberlik: her bölüm bir hat, her aşama o hatta bir istasyon](docs/media/campaign-desktop.jpg) | ![İzmir'in Bir Günü: kurgu bir yolcunun portresini, hikâyesini, duraklarını ve kuralını taşıyan yolculuk kartı](docs/media/story-desktop.jpg) | <img src="docs/media/planning-mobile.jpg" alt="Mobil rota planlama" width="260" /> |
 
 ## Nasıl oynanır?
 
@@ -55,6 +55,7 @@ Tek bir doğru cevap yoktur: daha hızlı bir rota da, daha az aktarmalı bir ro
 | **Seferberlik** | Beş bölümde 30 aşama. Bölümler sırayla aktarmayı, türleri birleştirmeyi, ara durakları ve kapanmaları öğretir. |
 | **Serbest Yolculuk** | Sınırsız görev, seçtiğin zorlukta. |
 | **Kesinti Görevleri** | Kurgu bir durak kapanmasının etrafından yol bulursun. |
+| **İzmir'in Bir Günü** (beta) | Kurgu bir yolcunun yolculuğunu, onun nedenine ve kuralına uyarak planlarsın. |
 
 ## Öne çıkanlar
 
@@ -154,7 +155,7 @@ hatti-bul-izmir/
 | `make benchmark` | 1.000 deterministik tohumda bulmaca üretimi, gecikme ve çeşitlilik raporu. |
 | `make story-benchmark` | Hikâye yolculuklarının çözülebilirlik ve çeşitlilik raporu. |
 | `make dataset-build` | Kaynak anlık görüntülerinden 5 modlu veri paketini yeniden üretir. |
-| `npm run smoke:prod` (`apps/web`) | Canlı sitede varlıkları, meta verileri, gerçek bir Günün Görevi hamlesini ve hikâye önizlemesini doğrular (`PROD_URL` ile değiştirilebilir). |
+| `npm run smoke:prod` (`apps/web`) | Canlı sitede varlıkları, meta verileri, gerçek bir Günün Görevi hamlesini ve bir hikâyeyi doğrular (`PROD_URL` ile değiştirilebilir). |
 | `npm run media` (`apps/web`) | README ekran görüntülerini, GIF'i ve sosyal görselleri gerçek üretim paketinden yeniden üretir (ffmpeg gerekir). |
 | `make web-dev` | Vite geliştirme sunucusu. |
 | `make clean` | Derleme çıktılarını temizler. |
@@ -175,7 +176,7 @@ Tüm belgeler kategorilere ayrılmış olarak [docs/README.md](docs/README.md) s
 
 Each task gives you a start and a destination. Some limit your transfers, others close a stop on your way. You choose the route one junction at a time. There is no single right answer: a faster route and one with fewer transfers can both earn mastery.
 
-- **Four ways to play:** a daily puzzle shared by everyone, a 30-level campaign, unlimited free play, and tasks with a fictional closed stop.
+- **Five ways to play:** a daily puzzle shared by everyone, a 30-level campaign, unlimited free play, tasks with a fictional closed stop, and, in beta, trips planned for a fictional traveller.
 - **Real data:** 307 stops and 14 routes from İzmir's open data, joined only by 16 reviewed transfers. Travel times are estimates, not live information.
 - **Private by design:** no account, ads or analytics. Progress stays in your browser.
 - **Accessible:** full keyboard play, screen reader announcements, reduced motion, and automated WCAG 2.1 AA checks.

@@ -2,7 +2,7 @@
 
 **Question:** does a person and a reason make a journey more engaging than the same journey without them, without making the rule harder to understand?
 
-**Status:** ready to run. No session has been held, and there are no results yet.
+**Status:** ready to run. No session has been held, and there are no results yet. The mode has been open to all players as a beta since 2026-12-24 (D-034), so ask at the end whether the tester had played it before, and note it.
 
 This extends the [Beta Testing Protocol](../BETA_TESTING_PROTOCOL.md); its consent, privacy and severity rules apply here. The sample is a small convenience sample: report counts and quotes, never percentages of a population or statistical significance.
 
@@ -75,7 +75,7 @@ Per tester: stories started voluntarily, preferred version, and answers in their
 
 Compare each tester's two story tasks with their own two plain tasks.
 
-**Continue to STORY-08** when all of these hold:
+**Continue** (keep the mode open and consider expansions) when all of these hold:
 
 - No open S1 or S2 issue, and no displayed rule that contradicts the game.
 - More testers wanted to finish the story tasks more than the plain ones than the other way round.

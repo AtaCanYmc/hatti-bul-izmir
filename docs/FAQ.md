@@ -15,6 +15,9 @@ Hayır. Süreler, açık veriden türetilmiş tahmini oyun maliyetidir; canlı s
 **Bir durak, hat veya aktarma yanlış görünüyor.**
 [Hata bildirimi](https://github.com/AtaCanYmc/hatti-bul-izmir/issues/new?template=bug_report.yml) açın; durak adını, modu ve panelin sağ üstündeki görev bilgisini (ör. `2026-12-21` veya `Görev 3`) ve **Hakkında ve Veri**'deki sürümü ekleyin.
 
+**Hikâyelerdeki kişiler gerçek mi?**
+Hayır. İzmir'in Bir Günü'ndeki kişiler, portreler ve nedenler kurgudur ve cihazında üretilir. Duraklar ve hatlar açık veriden gelir.
+
 **Günün Görevi ne zaman değişir?**
 Europe/Istanbul saatiyle gece yarısı; açık sekmede sayfayı yenilemeden güncellenir. Aynı gün herkes aynı görevi oynar.
 
