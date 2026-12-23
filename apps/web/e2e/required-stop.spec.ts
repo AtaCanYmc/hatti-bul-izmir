@@ -1,5 +1,6 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { findConstrainedSolutions } from "../../../src/challenges/index.js";
+import { LABEL_GAP } from "../src/map/camera.js";
 import { campaign, challenges, graph, openApp, playEdges, press, STORAGE_KEY, stopName, trackErrors } from "./helpers.js";
 
 // The daily for this date must pass through Şelale Parkı on the way from Mezarlıkbaşı to Gül.
@@ -76,5 +77,23 @@ test.describe("a stop the task requires", () => {
     await expect(label).toHaveCount(1);
     await playEdges(page, testInfo, challenge);
     await expect(label).toHaveCount(0);
+  });
+
+  test("phones: the credit line covers neither the stop's ring nor the destination", async ({ page, browserName, isMobile }, testInfo) => {
+    test.skip(browserName === "firefox" || !isMobile, "phone layout, needs WebGL");
+    await openBriefing(page, testInfo);
+    await begin(page, testInfo);
+    await page.waitForTimeout(600); // camera easing (450ms)
+    const credits = (await page.locator(".map-credits").boundingBox())!;
+    for (const kind of ["is-visit", "is-dest"]) {
+      const label = page.locator(`.map-stop-label.${kind}`);
+      // A label sits LABEL_GAP above its stop, and the dot reaches about as far below the stop's centre.
+      await expect
+        .poll(async () => {
+          const box = (await label.boundingBox())!;
+          return box.y + box.height + 2 * LABEL_GAP;
+        }, { message: `${kind} dot above the credit line` })
+        .toBeLessThanOrEqual(credits.y);
+    }
   });
 });

@@ -70,12 +70,16 @@ export const LABEL_GAP = 13;
  */
 export const LABEL_SIDE_RESERVE = 48;
 
+/** Room for a framed stop's own dot and ring above the credit line. */
+export const STOP_CLEARANCE = 18;
+
 /**
  * Camera padding that keeps framed stops and their labels clear of the
  * overlays: the 400px play panel on desktop, the mode filters, zoom control
  * and credits on narrow screens. Labels sit above their stop by default, so
  * the top grows by the label height and each side by up to
- * LABEL_SIDE_RESERVE (F07).
+ * LABEL_SIDE_RESERVE (F07). On narrow screens the credit line wraps, so the
+ * bottom grows with its measured height.
  * Clamped to 85% of the canvas so padding never consumes it, which would make
  * MapLibre refuse to fit the bounds.
  */
@@ -84,11 +88,12 @@ export function cameraPadding(
   viewportWidth: number,
   filtersBottom: number,
   labels: LabelExtent = { halfWidth: 0, height: 0 },
+  creditsHeight = 0,
 ): Padding {
   const base =
     viewportWidth > 900
       ? { left: 500, right: 96, top: 88, bottom: 72 }
-      : { left: 16, right: 48, top: filtersBottom + 12, bottom: 32 };
+      : { left: 16, right: 48, top: filtersBottom + 12, bottom: Math.max(32, creditsHeight + STOP_CLEARANCE) };
   const labelTop = labels.height > 0 ? labels.height + LABEL_GAP : 0;
   const side = Math.min(labels.halfWidth, LABEL_SIDE_RESERVE);
   const raw = {
@@ -105,6 +110,12 @@ export function cameraPadding(
     top: Math.round(raw.top * scaleY),
     bottom: Math.round(raw.bottom * scaleY),
   };
+}
+
+/** How far an overlay reaches up from the bottom of `scope`, or 0 when it is absent. */
+export function overlayHeightFromBottom(scope: HTMLElement | null, selector: string): number {
+  const el = scope?.querySelector<HTMLElement>(selector);
+  return scope && el ? scope.clientHeight - el.offsetTop : 0;
 }
 
 /** Bottom edge of an overlay inside `scope`, or 12px when it is absent. */
