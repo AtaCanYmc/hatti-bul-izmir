@@ -10,7 +10,10 @@ import { validateStory } from "./validate.js";
 export const MAX_BRIEF_LENGTH = 200;
 
 /** Facts from the played route. */
-type RouteFacts = Pick<RouteValidationResult, "totalCost" | "transferCount">;
+type RouteFacts = Pick<RouteValidationResult, "edges" | "totalCost" | "transferCount">;
+
+/** Whether the route's cost is a time. Some walks have no timing data and count one game point instead. */
+const isTimed = (facts: RouteFacts) => facts.edges.every((e) => e.cost.unit === "seconds");
 
 const CASES: readonly string[] = ["abl", "dat", "loc"];
 
@@ -38,7 +41,7 @@ function slotValue(slot: string, persona: Persona, time: string, trip: StoryTrip
     case "transfers":
       return !c && facts ? transferPhrase(facts.transferCount) : null;
     case "minutes":
-      return !c && facts ? String(Math.max(1, Math.round(facts.totalCost / 60))) : null;
+      return !c && facts && isTimed(facts) ? String(Math.max(1, Math.round(facts.totalCost / 60))) : null;
     default:
       return null;
   }
@@ -99,7 +102,7 @@ export function writeOutcome(
   switch (storyOutcome(plan, result, cat)) {
     case "arrived": {
       if (writeStory(plan, persona, trip, cat).fallback) return text(cat.fallbackArrived);
-      const useReason = createSeededRng(`${plan.seed}|story|outcome`)() < 0.5;
+      const useReason = createSeededRng(`${plan.seed}|story|outcome`)() < 0.5 && (isTimed(result) || !reason.done.includes("{minutes}"));
       return text(useReason ? reason.done : situation.arrived);
     }
     case "rule-broken":
