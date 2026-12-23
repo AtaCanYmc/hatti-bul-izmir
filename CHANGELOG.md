@@ -8,6 +8,7 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Added
 
+- İzmir'in Bir Günü, playable as a preview at `?hikaye` (STORY-05, D-030): a travel pass introduces a person, their trip and one rule; planning shows where the rule stands in one line and rings a stop to visit on the map; the result stamps the pass or names the broken rule. Retry keeps the story, a reload restores it. Hidden from players until the screens are approved, and it records no progress yet.
 - Story journeys for İzmir'in Bir Günü (STORY-04, D-029): each story gets a solver-checked trip on which its rule matters and leaves a real choice, or fails visibly. `make story-benchmark` measures 2,000 journeys per rule family. Stories about allowed modes are gone, because that rule never changes a route on this network. Not used by the game yet.
 - Story catalog for İzmir'in Bir Günü (STORY-03, D-028): `src/stories/` draws a premise from a seed and writes a two-sentence Turkish brief, an unambiguous rule and a one-sentence outcome that follows the route validator. A content linter runs in the tests; `make story-sample` refreshes the report and proofreading sheet. Not used by the game yet.
 - Story portraits for İzmir'in Bir Günü (STORY-02, D-027): an original layered SVG renderer for the travel-pass photo, four outcome expressions, a neutral fallback, and a dev-only gallery at `apps/web/gallery.html`. Not used by the game yet.

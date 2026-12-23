@@ -1,4 +1,4 @@
-import { useMemo, type Dispatch } from "react";
+import { useMemo, useRef, type Dispatch } from "react";
 import { soundEngine } from "../audio/soundEngine.js";
 import {
   getIstanbulDailyDateKey,
@@ -12,6 +12,7 @@ import {
 } from "../domain.js";
 import { evaluateAttempt } from "../game/outcome.js";
 import { moveAnnouncement, type RouteView } from "../game/selectors.js";
+import { drawStory, rememberJourney, resolveStory, storyProgress } from "../game/story.js";
 import type { GameAction, GameState, GeneratedMode, Outcome, Overlay } from "../game/types.js";
 import { lineLabel, stopName, type World } from "../game/world.js";
 import { copyText } from "../ui/clipboard.js";
@@ -26,11 +27,17 @@ interface Context {
   route: RouteView | null;
 }
 
+/** A seed no one has to share or guess; the journey is reproducible from it. */
+function freshSeed(): string {
+  return [...crypto.getRandomValues(new Uint32Array(2))].map((n) => n.toString(36)).join("-");
+}
+
 /**
  * The controller: turns player intent into reducer actions plus the side
  * effects that belong to them (sound, clipboard). The reducer stays pure.
  */
 export function useGameActions({ world, state, dispatch, challenge, paretoFront, route }: Context) {
+  const recentStories = useRef<string[]>([]);
   return useMemo(() => {
     const { screen } = state;
     const attempt = screen.name === "planning" ? screen.attempt : null;
@@ -40,6 +47,20 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
       soundEngine.playStep();
     };
 
+    /** Visiting or missing the story's stop is read out with the move that did it. */
+    const storyNews = (option: MoveOption): string => {
+      const journey = screen.name === "planning" && screen.task.kind === "story" ? resolveStory(world, screen.task.seed) : null;
+      if (!journey || !route || journey.trip.objective.family !== "visit-stop") return "";
+      const before = storyProgress(journey, route);
+      const stops = option.edges.map((e) => e.to);
+      const after = storyProgress(journey, {
+        routeStopIds: [...route.routeStopIds, ...stops],
+        atDestination: stops.at(-1) === journey.trip.destination.id,
+        transfers: route.transfers,
+      });
+      return after.text === before.text ? "" : `${after.text}.`;
+    };
+
     return {
       startIntro: () => start({ type: "startTask", task: { kind: "intro" } }),
       startDaily: () => start({ type: "startTask", task: { kind: "daily", dateKey: getIstanbulDailyDateKey() } }),
@@ -47,6 +68,14 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
         start({ type: "startTask", task: { kind: "generated", mode, seedIndex: 0, difficulty: undefined } }),
       startLevel: (level: CampaignLevel) => start({ type: "startTask", task: { kind: "campaign", levelId: level.id } }),
       nextTask: () => start({ type: "nextTask" }),
+      startStory: () => {
+        const drawn = drawStory(world, freshSeed(), recentStories.current);
+        // Eight seeds in a row without a trip: about one seed in 2,500 has none.
+        if (!drawn) return dispatch({ type: "announce", text: "Hikâye hazırlanamadı. Yeniden dene." });
+        recentStories.current = rememberJourney(recentStories.current, drawn.journey);
+        start({ type: "startTask", task: drawn.task });
+      },
+      retryStory: () => start({ type: "retry" }),
       begin: () => start({ type: "begin" }),
       setDifficulty: (difficulty: DifficultyTier | undefined) => dispatch({ type: "setDifficulty", difficulty }),
       goHome: () => dispatch({ type: "goHome" }),
@@ -68,7 +97,11 @@ export function useGameActions({ world, state, dispatch, challenge, paretoFront,
           soundEngine.playInvalid();
           return;
         }
-        dispatch({ type: "move", edgeIds: option.edges.map((e) => e.id), announcement: moveAnnouncement(world, option) });
+        dispatch({
+          type: "move",
+          edgeIds: option.edges.map((e) => e.id),
+          announcement: [moveAnnouncement(world, option), storyNews(option)].filter(Boolean).join(" "),
+        });
         if (first.kind === "transfer") soundEngine.playTransfer();
         else soundEngine.playStep();
       },

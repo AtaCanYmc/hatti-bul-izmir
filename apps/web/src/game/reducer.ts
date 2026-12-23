@@ -157,6 +157,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return toBriefing(state, { ...screen.task, seedIndex: screen.task.seedIndex + 1 });
     }
 
+    case "retry": {
+      const { screen } = state;
+      if (screen.name !== "results" || screen.task.kind !== "story") return state;
+      return { ...toBriefing(state, screen.task), screen: { name: "planning", task: screen.task, attempt: EMPTY_ATTEMPT } };
+    }
+
     // Leaving play also clears the live region, so no stale "… durağına geçildi." remains.
     case "goHome":
       return { ...state, screen: { name: "home" }, overlay: "none", announcement: "", notice: null };

@@ -4,7 +4,8 @@
   .panel-in,
   .is-shake,
   .reveal-row,
-  .mastery-stamps {
+  .mastery-stamps,
+  .pass-stamp {
     animation: none;
   }
 }

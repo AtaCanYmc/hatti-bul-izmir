@@ -318,6 +318,23 @@ This file records accepted project decisions. Update it when a decision is mater
   - Generation time is measured on a desktop only. A phone measurement is still needed before the budget is accepted.
   - Existing puzzles, pins and fingerprints are unchanged. No game screen uses journeys yet.
 
+## D-030 — Story screens: built, previewed at an address, not public yet
+
+- **Status:** Accepted; public release waits for the maintainer's approval of the screens
+- **Date:** 2026-12-23
+- **Context:** STORY-05 puts İzmir'in Bir Günü into the game. Its exit asks the maintainer to approve the screens before players see them.
+- **Decision:**
+  - The mode is hidden unless the address carries `?hikaye`. `STORY_MODE_PUBLIC` in `apps/web/src/game/story.ts` is the one switch that opens it to everyone.
+  - A `story` task is a seed plus the versions of everything the journey was built from. The seed is random; the journey is built once per seed and kept, so rerenders, undo, reset and retry never redraw it. "Yeni hikâye" and "Başka hikâye" avoid the premises and stop pairs of the last six journeys, in memory only.
+  - A reload restores the story like any other route. If any version differs, the unfinished story is dropped. Telling the player about it is STORY-06.
+  - The pass replaces the ticket on the brief and the arrival sign on the result, inside the existing panel, so the map keeps its size. Score, mastery and breakdown stay below it, unchanged.
+  - A stop to visit gets a terracotta ring and label on the map until the route has been there. No other mode shows required stops this way yet.
+  - The stamp says BULUŞTU only when the story is about meeting someone, and VARDI otherwise. D-025 named only BULUŞTU, which would be false for someone collecting a watch.
+  - Difficulty is not offered, because journeys are not built to a requested tier.
+  - Finished stories record nothing until STORY-06 settles the journal rules (S-D05).
+- **Alternatives:** A build-time flag (the deployed site could not be reviewed); a pass floating over the map's corner as sketched (it would cover the trip on small windows and need a second layout).
+- **Consequences:** The app's JavaScript grows from 487 KB to about 507 KB gzipped against the STORY-00 baseline, whether or not the mode is on. Generation time on a phone is still unmeasured (D-029).
+
 ## How to add a decision
 
 Use this format:

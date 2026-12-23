@@ -1,5 +1,6 @@
 import type { DifficultyTier } from "../domain.js";
 import { difficultyChoices, resolvePuzzle } from "./puzzle.js";
+import { isCurrentStory } from "./story.js";
 import type { Attempt, GeneratedMode, HintLevel, Screen, Task } from "./types.js";
 import type { World } from "./world.js";
 
@@ -12,6 +13,7 @@ export interface PlaySession {
 }
 
 const DIFFICULTIES = new Set(["easy", "medium", "hard"]);
+const STORY_SEED = /^[\w~-]{1,64}$/;
 const GENERATED_MODES = new Set(["free_journey", "scenario"]);
 
 function parseTask(raw: unknown): Task | null {
@@ -35,6 +37,9 @@ function parseTask(raw: unknown): Task | null {
         seedIndex: t.seedIndex as number,
         difficulty: t.difficulty as Extract<Task, { kind: "generated" }>["difficulty"],
       };
+    case "story":
+      if (typeof t.seed !== "string" || !STORY_SEED.test(t.seed) || typeof t.versions !== "string") return null;
+      return { kind: "story", seed: t.seed, versions: t.versions };
     default:
       return null;
   }
@@ -43,13 +48,15 @@ function parseTask(raw: unknown): Task | null {
 /**
  * Turns a saved session back into a planning screen, or null when it cannot
  * be trusted: unknown shape, a task that no longer resolves, a daily task from
- * another day, or moves that do not chain from the start along real edges.
+ * another day, a story this build would tell differently, or moves that do not chain from the start along real edges.
  */
 export function restorePlanning(world: World, raw: unknown, todayKey: string): Extract<Screen, { name: "planning" }> | null {
   if (!raw || typeof raw !== "object") return null;
   const s = raw as Record<string, unknown>;
   const task = parseTask(s.task);
   if (!task || (task.kind === "daily" && task.dateKey !== todayKey)) return null;
+  // Another version of any part would be another journey under the same moves.
+  if (task.kind === "story" && !isCurrentStory(world, task)) return null;
   const hints = s.hintsUsed;
   if (hints !== 0 && hints !== 1 && hints !== 2 && hints !== 3) return null;
   // Saved before scoring 2.0.0: no count, so no undo is known. A malformed count is not trusted.

@@ -10,6 +10,7 @@ import { PauseDialog } from "./dialogs/PauseDialog.js";
 import { getIstanbulDailyDateKey, solveChallenge, type ConstrainedSolution, type GraphEdge } from "./domain.js";
 import { resolvePuzzle, taskKey } from "./game/puzzle.js";
 import { createInitialState, gameReducer } from "./game/reducer.js";
+import { isStoryModeOn, pendingVisitStopId, resolveStory, storyProgress } from "./game/story.js";
 import {
   selectAttempt,
   selectCanUseKeys,
@@ -39,9 +40,11 @@ import { BriefingScreen } from "./screens/BriefingScreen.js";
 import { HomeScreen } from "./screens/HomeScreen.js";
 import { PlanningScreen } from "./screens/PlanningScreen.js";
 import { ResultsScreen } from "./screens/ResultsScreen.js";
+import { StoryBriefingScreen } from "./screens/StoryBriefingScreen.js";
 import { modeLabel } from "./ui/copy.js";
 
 const WORLD = createWorld(IZMIR_SNAPSHOT);
+const STORY_MODE = isStoryModeOn(window.location.search);
 const NO_MOVES: Attempt["moves"] = [];
 const NO_FRONT: readonly ConstrainedSolution[] = [];
 const NO_EDGES: readonly string[] = [];
@@ -62,6 +65,7 @@ export function App() {
   const task = selectTask(screen);
   const puzzle = useMemo(() => (task ? resolvePuzzle(world, task) : null), [world, task]);
   const challenge = puzzle?.challenge ?? null;
+  const journey = task?.kind === "story" ? resolveStory(world, task.seed) : null;
   const solved = useMemo(() => (challenge ? solveChallenge(world.graph, challenge) : null), [world, challenge]);
   const moves = selectAttempt(screen)?.moves ?? NO_MOVES;
   const route = useMemo(() => (challenge ? selectRoute(world, challenge, moves) : null), [world, challenge, moves]);
@@ -150,6 +154,7 @@ export function App() {
           screen={screen.name}
           startStopId={challenge?.startStopId ?? ""}
           destinationStopId={challenge?.destinationStopId ?? ""}
+          visitStopId={journey && route ? pendingVisitStopId(journey, route.routeStopIds) : null}
           currentStopId={route?.currentStopId ?? ""}
           selectedEdgeIds={displayedEdgeIds}
           baselineEdgeIds={baselineEdgeIds}
@@ -183,6 +188,7 @@ export function App() {
           levelCount={world.levels.length}
           todayKey={state.todayKey}
           introDone={introDone}
+          storyMode={STORY_MODE}
           muted={map.muted}
           onToggleMute={map.toggleMute}
           actions={actions}
@@ -197,7 +203,8 @@ export function App() {
             menuLabel={screen.name === "planning" ? "Duraklat" : "Ana menüye dön"}
             onMenu={screen.name === "planning" ? actions.togglePause : actions.goHome}
           />
-          {screen.name === "briefing" && (
+          {screen.name === "briefing" && journey && <StoryBriefingScreen key={journey.plan.seed} journey={journey} actions={actions} />}
+          {screen.name === "briefing" && !journey && (
             <BriefingScreen
               task={screen.task}
               puzzle={puzzle}
@@ -216,6 +223,7 @@ export function App() {
               startName={startName}
               destName={destName}
               closedLabels={closedLabels}
+              story={journey && { name: journey.character.persona.displayName, progress: storyProgress(journey, route) }}
               tutorialDismissed={state.tutorialDismissed}
               hoveredStopId={hoveredStopId}
               onHoverStop={setHoveredStopId}
@@ -228,6 +236,7 @@ export function App() {
               world={world}
               screen={screen}
               challenge={challenge}
+              journey={journey}
               nextLevel={selectNextLevel(world, screen.task)}
               actions={actions}
             />

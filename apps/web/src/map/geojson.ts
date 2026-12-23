@@ -26,7 +26,7 @@ export interface Point {
 }
 
 export type ScreenMode = "home" | "briefing" | "planning" | "results";
-export type StopRole = "current" | "start" | "destination" | "next" | "visited" | "interchange" | "regular";
+export type StopRole = "current" | "start" | "destination" | "visit" | "next" | "visited" | "interchange" | "regular";
 
 export interface EdgeProps {
   id: string;
@@ -178,6 +178,7 @@ export interface StopContext {
   screen: ScreenMode;
   startStopId: string;
   destinationStopId: string;
+  visitStopId?: string | null;
   currentStopId: string;
   visited: ReadonlySet<string>;
   nextStopIds: ReadonlySet<string>;
@@ -190,6 +191,7 @@ export function stopRole(id: string, ctx: StopContext): StopRole {
   if (id === ctx.destinationStopId) return "destination";
   if (id === ctx.currentStopId) return "current";
   if (id === ctx.startStopId) return "start";
+  if (id === ctx.visitStopId) return "visit";
   if (ctx.screen === "planning" && ctx.nextStopIds.has(id)) return "next";
   if (ctx.visited.has(id)) return "visited";
   if (ctx.interchanges.has(id)) return "interchange";
@@ -204,6 +206,7 @@ export function stopFeatures(graph: TransportGraph, ctx: StopContext): FeatureCo
       ctx.visibleModes.has(node.stop.mode) ||
       node.id === ctx.startStopId ||
       node.id === ctx.destinationStopId ||
+      node.id === ctx.visitStopId ||
       node.id === ctx.currentStopId ||
       ctx.visited.has(node.id) ||
       ctx.nextStopIds.has(node.id);
@@ -243,6 +246,7 @@ export interface LabelContext {
   screen: ScreenMode;
   startStopId: string;
   destinationStopId: string;
+  visitStopId?: string | null;
   currentStopId: string;
   nextRides: readonly (readonly GraphEdge[])[];
   hoveredStopId: string | null;
@@ -260,16 +264,17 @@ export function labelSpecs(graph: TransportGraph, ctx: LabelContext): LabelSpec[
   for (const node of graph.nodes.values()) {
     const isStart = node.id === ctx.startStopId;
     const isDest = node.id === ctx.destinationStopId;
+    const isVisit = node.id === ctx.visitStopId;
     const isCurrent = node.id === ctx.currentStopId;
     const nextNum = ctx.screen === "planning" ? nextIndexByStop.get(node.id) : undefined;
     const isHovered = node.id === ctx.hoveredStopId;
-    if (!isStart && !isDest && !isCurrent && nextNum === undefined && !isHovered) continue;
-    const className = `map-stop-label ${isDest ? "is-dest" : ""} ${isStart || isCurrent ? "is-key" : ""} ${nextNum !== undefined ? "is-next" : ""}`;
+    if (!isStart && !isDest && !isVisit && !isCurrent && nextNum === undefined && !isHovered) continue;
+    const className = `map-stop-label ${isDest ? "is-dest" : ""} ${isVisit ? "is-visit" : ""} ${isStart || isCurrent ? "is-key" : ""} ${nextNum !== undefined ? "is-next" : ""}`;
     const num = nextNum !== undefined && nextNum <= 9 ? nextNum : undefined;
     specs.push({
       key: `${node.id}|${className}|${num ?? ""}`,
       stopId: node.id,
-      priority: isDest ? 0 : nextNum !== undefined ? nextNum : isStart || isCurrent ? 10 : 20,
+      priority: isDest || isVisit ? 0 : nextNum !== undefined ? nextNum : isStart || isCurrent ? 10 : 20,
       lngLat: [node.stop.lon, node.stop.lat],
       className,
       num,

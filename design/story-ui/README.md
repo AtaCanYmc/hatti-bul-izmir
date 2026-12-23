@@ -1,0 +1,9 @@
+# Story screens for review (STORY-05)
+
+Screenshots of the real build with the mode switched on (`?hikaye`), taken by `apps/web/e2e/story.spec.ts`. The mode stays hidden from players until the maintainer approves these (D-030).
+
+- `desktop-1-home.jpg` … `desktop-5-failed.jpg`: 1440×900, one journey from Home to a valid result, then the same journey with the required stop skipped.
+- `phone.jpg` (390×844), `phone-small.jpg` (320×568), `tablet.jpg` (768×1024): the same journey.
+- `phone-other-rules.jpg`: brief and planning for a closed stop, a transfer limit and a preference.
+
+To retake the size matrix: `SCREENSHOT_DIR=/some/folder npx playwright test story.spec.ts --project=chromium` in `apps/web`, after `make web-build`.

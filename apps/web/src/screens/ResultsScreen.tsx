@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { MASTERY_LABELS_TR, type Challenge, type CampaignLevel } from "../domain.js";
+import { StoryArrival } from "../components/StoryArrival.js";
+import { MASTERY_LABELS_TR, type Challenge, type CampaignLevel, type StoryJourney } from "../domain.js";
 import { dailyShareText } from "../ui/share.js";
 import type { Screen } from "../game/types.js";
 import { stopName, type World } from "../game/world.js";
@@ -17,11 +18,12 @@ interface Props {
   world: World;
   screen: Extract<Screen, { name: "results" }>;
   challenge: Challenge;
+  journey: StoryJourney | null;
   nextLevel: CampaignLevel | undefined;
   actions: GameActions;
 }
 
-export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: Props) {
+export function ResultsScreen({ world, screen, challenge, journey, nextLevel, actions }: Props) {
   const { task, outcome, shareStatus } = screen;
   const { score, mastery, masteryReason, tradeoffNote } = outcome;
   const isDaily = task.kind === "daily";
@@ -38,16 +40,20 @@ export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: 
 
   return (
     <div className="panel-body results-body">
-      <section
-        className={`station-sign arrival-sign ${score.valid ? "" : "is-invalid"}`}
-        aria-label={score.valid ? "Varış" : "Geçersiz rota"}
-      >
-        <h2 className="sr-only" tabIndex={-1} data-view-focus>
-          Sonuç
-        </h2>
-        <p className="sign-caption">{score.valid ? "Vardın" : "Rota geçersiz"}</p>
-        <p className="sign-where">{stopName(world, challenge.destinationStopId)}</p>
-      </section>
+      <h2 className="sr-only" tabIndex={-1} data-view-focus>
+        Sonuç
+      </h2>
+      {journey ? (
+        <StoryArrival world={world} journey={journey} validation={score.validation} />
+      ) : (
+        <section
+          className={`station-sign arrival-sign ${score.valid ? "" : "is-invalid"}`}
+          aria-label={score.valid ? "Varış" : "Geçersiz rota"}
+        >
+          <p className="sign-caption">{score.valid ? "Vardın" : "Rota geçersiz"}</p>
+          <p className="sign-where">{stopName(world, challenge.destinationStopId)}</p>
+        </section>
+      )}
 
       <div className="ticket result-ticket">
         <div className="score-line">
@@ -135,6 +141,16 @@ export function ResultsScreen({ world, screen, challenge, nextLevel, actions }: 
           <button type="button" className="btn-ink" onClick={actions.nextTask}>
             Yeni Görev
           </button>
+        )}
+        {journey && (
+          <>
+            <button type="button" className="btn-ink" onClick={actions.startStory}>
+              Yeni hikâye
+            </button>
+            <button type="button" className="btn-outline" onClick={actions.retryStory}>
+              Tekrar oyna
+            </button>
+          </>
         )}
         <button type="button" className="btn-outline" onClick={actions.goHome}>
           Ana Menü

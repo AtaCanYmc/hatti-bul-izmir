@@ -12,12 +12,13 @@ export const HOME_BOUNDS: Bounds = [
 export const HOME_MAX_ZOOM = 12.6;
 export const TASK_MAX_ZOOM = 13.3;
 
-/** Box around start, destination and every next choice; null if a stop is unknown. */
+/** Box around start, destination, a stop to visit and every next choice; null if a stop is unknown. */
 export function taskBounds(
   graph: TransportGraph,
   startStopId: string,
   destinationStopId: string,
   nextRides: readonly (readonly GraphEdge[])[],
+  visitStopId: string | null = null,
 ): Bounds | null {
   const start = graph.nodes.get(startStopId);
   const dest = graph.nodes.get(destinationStopId);
@@ -34,6 +35,8 @@ export function taskBounds(
   };
   extend(start.stop.lon, start.stop.lat);
   extend(dest.stop.lon, dest.stop.lat);
+  const visit = visitStopId ? graph.nodes.get(visitStopId) : undefined;
+  if (visit) extend(visit.stop.lon, visit.stop.lat);
   for (const ride of nextRides) {
     const node = graph.nodes.get(rideEnd(ride));
     if (node) extend(node.stop.lon, node.stop.lat);

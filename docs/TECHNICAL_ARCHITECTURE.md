@@ -139,7 +139,7 @@ A game result should record all four identifiers plus the challenge seed. This a
 
 Story characters (`src/characters/`, D-026) carry three more, apart from the game's: `characterGeneratorVersion` (how characters are drawn), `personaCatalogVersion` and `appearanceCatalogVersion` (what they are drawn from). Changing one never changes a puzzle, and changing a puzzle never changes a character.
 
-Stories (`src/stories/`, D-028) add two: `storyGeneratorVersion` (how a premise is drawn) and `storyCatalogVersion` (what it is drawn from, wording included). Journeys (D-029) add `journeyGeneratorVersion` (how stops are chosen for a premise) and record it with the dataset, generator, ruleset and scoring versions.
+Stories (`src/stories/`, D-028) add two: `storyGeneratorVersion` (how a premise is drawn) and `storyCatalogVersion` (what it is drawn from, wording included). Journeys (D-029) add `journeyGeneratorVersion` (how stops are chosen for a premise) and record it with the dataset, generator, ruleset and scoring versions. In the web app a `story` task holds the seed and those versions; `game/story.ts` builds the journey once per seed, and a saved route whose versions differ is not restored (D-030).
 
 ## 9. Determinism
 

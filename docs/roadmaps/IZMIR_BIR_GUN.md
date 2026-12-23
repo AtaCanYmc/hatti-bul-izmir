@@ -320,20 +320,22 @@ Hard constraints must be visible before play and validated by the same mechanism
 
 **Goal:** one optional polished mode, from Home to a result and a new journey.
 
-- [ ] Add a concise Home entry; no competing onboarding messages or duplicate hero badges. Choose whether mode name is distinct from Free Journey with the maintainer; default additive.
-- [ ] Add `story` task identity to existing discriminated game types, reducer and selectors, maintaining invalid transition guards and single completion recording.
-- [ ] Resolve a journey only once for its immutable identity; do not regenerate on hover, animation, viewport change, back button or rerender.
-- [ ] Briefing: original portrait, name, short premise, real origin/destination, objective, one primary action; optional difficulty only if the chosen tier can be honored.
-- [ ] Planning: use existing map and interaction model. Present current objective progress at relevant decision points, not a permanent verbose narrative.
-- [ ] Results: actual success/failure, existing mastery/score semantics and brief character reaction. Show a valid vs invalid distinction; do not congratulate a failed hard requirement.
-- [ ] Add next-story, retry and home actions. Retry must reuse the existing story identity; next-story generates a new one. No unintentional reroll on undo/reset.
-- [ ] Use current audio/motion settings, reduced-motion support. Do not add vehicle motion, background music or audio work as part of this story MVP.
-- [ ] Ensure mode works with map fallback, portrait fallback, clipboard denied, unavailable storage; preserve offline-after-load behavior.
-- [ ] Verify 320/360/390 mobile widths, landscape/tablet, desktop and touch controls. Portrait must not shrink the map or next options to unusable size; keep 44 px targets and focus management.
-- [ ] Ensure decorative portraits are not announced redundantly; give meaningful alternative text only if the portrait communicates unique information. Story objective and result accessible as text; live announcements not duplicated.
-- [ ] Keep current CSS structure and design tokens; no rebuild of all screens.
+- [x] Add a concise Home entry; no competing onboarding messages or duplicate hero badges. Choose whether mode name is distinct from Free Journey with the maintainer; default additive.
+- [x] Add `story` task identity to existing discriminated game types, reducer and selectors, maintaining invalid transition guards and single completion recording.
+- [x] Resolve a journey only once for its immutable identity; do not regenerate on hover, animation, viewport change, back button or rerender.
+- [x] Briefing: original portrait, name, short premise, real origin/destination, objective, one primary action; optional difficulty only if the chosen tier can be honored.
+- [x] Planning: use existing map and interaction model. Present current objective progress at relevant decision points, not a permanent verbose narrative.
+- [x] Results: actual success/failure, existing mastery/score semantics and brief character reaction. Show a valid vs invalid distinction; do not congratulate a failed hard requirement.
+- [x] Add next-story, retry and home actions. Retry must reuse the existing story identity; next-story generates a new one. No unintentional reroll on undo/reset.
+- [x] Use current audio/motion settings, reduced-motion support. Do not add vehicle motion, background music or audio work as part of this story MVP.
+- [x] Ensure mode works with map fallback, portrait fallback, clipboard denied, unavailable storage; preserve offline-after-load behavior.
+- [x] Verify 320/360/390 mobile widths, landscape/tablet, desktop and touch controls. Portrait must not shrink the map or next options to unusable size; keep 44 px targets and focus management.
+- [x] Ensure decorative portraits are not announced redundantly; give meaningful alternative text only if the portrait communicates unique information. Story objective and result accessible as text; live announcements not duplicated.
+- [x] Keep current CSS structure and design tokens; no rebuild of all screens.
 
 **Exit:** first-time player selects mode, understands objective, plans, wins or fails correctly, retries or starts a new distinct journey. E2E covers desktop and touch including invalid/valid results, portrait/MapLibre failure path and route restore. Maintainer approves screenshots before public enablement.
+
+**Status:** built (D-030), previewed with `?hikaye`. Open: the maintainer's approval of the [screenshots](../../design/story-ui/README.md), then the public switch. A portrait failure cannot be provoked in the browser because nothing is loaded; the fallback is covered by unit tests.
 
 ### STORY-06 — Persistence, identity & compatibility (M)
 

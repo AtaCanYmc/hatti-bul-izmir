@@ -38,6 +38,16 @@ export type {
   GeneratedPuzzle,
   ScoreResult,
 } from "../../../src/challenges/index.js";
+export {
+  buildJourney,
+  journeyKeys,
+  nextJourney,
+  placePhrase,
+  STORY_CATALOG,
+  storyOutcome,
+  writeOutcome,
+} from "../../../src/stories/index.js";
+export type { JourneyIdentity, StoryJourney, StoryStop } from "../../../src/stories/index.js";
 export { APPEARANCE_CATALOG, generateCharacter } from "../../../src/characters/index.js";
 export type { Appearance, AppearanceCatalog, Character } from "../../../src/characters/index.js";
 export { buildTransportGraph } from "../../../src/graph/index.js";

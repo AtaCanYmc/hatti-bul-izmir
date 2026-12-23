@@ -59,8 +59,7 @@ export interface PlannedMove {
  * Turns the solver's route into the moves a player makes, using the same option
  * list the app shows (deduplicated steps, forced rides along one line).
  */
-export function planMoves(challenge: Challenge): PlannedMove[] {
-  const route = solve(challenge);
+export function planMoves(challenge: Challenge, route: readonly GraphEdge[] = solve(challenge)): PlannedMove[] {
   const haltStopIds = new Set([challenge.destinationStopId, ...(challenge.constraints.requiredStopIds ?? [])]);
   const closedStopIds = new Set(challenge.constraints.forbiddenStopIds ?? []);
   const visited = [challenge.startStopId];
@@ -86,8 +85,8 @@ export function planMoves(challenge: Challenge): PlannedMove[] {
 }
 
 /** Plays the solved route (or its first `maxMoves` moves); returns how many moves were made. */
-export async function playEdges(page: Page, testInfo: TestInfo, challenge: Challenge, maxMoves = Infinity) {
-  const plan = planMoves(challenge).slice(0, maxMoves);
+export async function playEdges(page: Page, testInfo: TestInfo, challenge: Challenge, maxMoves = Infinity, route?: readonly GraphEdge[]) {
+  const plan = planMoves(challenge, route).slice(0, maxMoves);
   for (const move of plan) {
     const row = page.locator(".next-row").nth(move.index);
     await expect(row).toContainText(stopName(move.edges[move.edges.length - 1]!.to));
@@ -113,7 +112,7 @@ export function trackErrors(page: Page): string[] {
 }
 
 /** `runningClock` installs a controllable clock (timers advance with `page.clock`) instead of a frozen one. */
-export async function openApp(page: Page, options: { runningClock?: string } = {}) {
+export async function openApp(page: Page, options: { runningClock?: string; path?: string } = {}) {
   if (options.runningClock) await page.clock.install({ time: new Date(options.runningClock) });
   else await page.clock.setFixedTime(new Date(FIXED_NOW));
   // Deterministic clipboard across engines (WebKit/Firefox lack permission grants).
@@ -125,7 +124,7 @@ export async function openApp(page: Page, options: { runningClock?: string } = {
       value: { writeText: async (t: string) => void w.__copied.push(t) },
     });
   });
-  await page.goto("./");
+  await page.goto(options.path ?? "./");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
 
