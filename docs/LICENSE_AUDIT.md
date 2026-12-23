@@ -36,6 +36,7 @@ The portal license page (checked 2026-12-21) states that all portal material is 
 | Logo, favicon, app icon, capsule art | Project-authored (`design/`), MIT with the repository |
 | Sound effects | Synthesized at runtime with Web Audio; no audio files |
 | Soundtrack "Vapur" (`apps/web/public/audio/vapur.opus`, `vapur.m4a`) | Project-authored: composed and synthesized by `design/audio/compose.py` (no samples, recordings or AI audio models), MIT with the repository (D-024) |
+| Story portraits (`apps/web/src/portrait/`) | Project-authored: flat shapes written as code for İzmir'in Bir Günü, no traced, sampled or generated images and no avatar library, MIT with the repository (D-027) |
 | README screenshots, GIF, Open Graph and social art | Captured from the real build by `apps/web/media/capture.spec.ts` |
 
 ## Privacy

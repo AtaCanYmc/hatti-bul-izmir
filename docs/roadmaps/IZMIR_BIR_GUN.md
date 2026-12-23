@@ -2,7 +2,7 @@
 
 **Project:** HATTI BUL: İzmir  
 **Working Turkish mode name:** İzmir'in Bir Günü (subject to playtesting)  
-**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026). No story UI yet.  
+**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026); STORY-02 portraits built, awaiting the maintainer's review (D-027). No story UI yet.  
 **Suggested repository location:** `docs/roadmaps/IZMIR_BIR_GUN.md`  
 **Delivery strategy:** Incremental, gated milestones; one independently reviewable PR per slice where practical.  
 **Owner:** Maintainer.  
@@ -265,16 +265,16 @@ Hard constraints must be visible before play and validated by the same mechanism
 
 **Goal:** a cohesive and sufficiently varied visual cast with a lightweight runtime renderer.
 
-- [ ] Define neutral base proportions, anchors, coordinate viewBox, silhouette, palette, stroke/fill rules and lighting. Use consistent art direction.
-- [ ] Draw the asset matrix with compatible layers: back hair, shoulders/clothing, neck, ears, face, eyes/brows, nose, mouth, front hair, facial hair, accessories, optional headwear.
-- [ ] Make occlusion explicit with anchor metadata and z-order; avoid eyes/pieces floating, hair covering glasses unexpectedly, mismatched necks and garments, clipping and inconsistent scaling.
-- [ ] Build an original MVP asset set: target 4–6 face shapes, 8–12 hairstyles, 5–8 skin tones, 5–6 hair colors, 4–6 eye/brow styles, 4 expressions/mouths, 6–10 outfits, 4–6 optional accessories. Targets are not combination promises; fewer coherent assets beat more mismatched assets.
-- [ ] Include normal positive, thoughtful, concerned and relieved expressions. Expressions change with actual outcome, not stereotyped character attributes.
-- [ ] Render reproducibly from an Appearance ID tuple, using trusted local SVG paths/components only. No unsafe markup injection, remote avatars, or runtime image generation.
-- [ ] Define a neutral fallback portrait for invalid asset IDs or failed load. Keep essential name and objective in text.
-- [ ] Create a dev-only portrait gallery with deterministic batches of at least 100 visually varied combinations and pairwise coverage for risky overlapping layers.
-- [ ] Review skin-tone representation, hair variety, headwear/accessory semantics, color contrast and framing. Document asset authorship/licenses in the existing audit.
-- [ ] Check portraits at mobile size, high DPI, dark/light surfaces (if present), and cropping. Keep payload budget measured; avoid generating and shipping all combinations as PNGs.
+- [x] Define neutral base proportions, anchors, coordinate viewBox, silhouette, palette, stroke/fill rules and lighting. Use consistent art direction. (120 × 136 bust, D-027)
+- [ ] Draw the asset matrix with compatible layers: back hair, shoulders/clothing, neck, ears, face, eyes/brows, nose, mouth, front hair, facial hair, accessories, optional headwear. (All drawn except facial hair, which catalog 1.0.0 does not have; D-027)
+- [x] Make occlusion explicit with anchor metadata and z-order; avoid eyes/pieces floating, hair covering glasses unexpectedly, mismatched necks and garments, clipping and inconsistent scaling. (fixed layer order, tested over 1,000 characters)
+- [x] Build an original MVP asset set: target 4–6 face shapes, 8–12 hairstyles, 5–8 skin tones, 5–6 hair colors, 4–6 eye/brow styles, 4 expressions/mouths, 6–10 outfits, 4–6 optional accessories. Targets are not combination promises; fewer coherent assets beat more mismatched assets.
+- [x] Include normal positive, thoughtful, concerned and relieved expressions. Expressions change with actual outcome, not stereotyped character attributes. (only eyes, brows and mouth change; tested)
+- [x] Render reproducibly from an Appearance ID tuple, using trusted local SVG paths/components only. No unsafe markup injection, remote avatars, or runtime image generation. (`buildPortrait`; tag and attribute allow-list tested)
+- [x] Define a neutral fallback portrait for invalid asset IDs or failed load. Keep essential name and objective in text. (`fallbackPortrait`; portrait is decorative beside the written name)
+- [x] Create a dev-only portrait gallery with deterministic batches of at least 100 visually varied combinations and pairwise coverage for risky overlapping layers. (`apps/web/gallery.html`; review shots in `design/story-portraits/`)
+- [ ] Review skin-tone representation, hair variety, headwear/accessory semantics, color contrast and framing. Document asset authorship/licenses in the existing audit. (Authorship recorded in `docs/LICENSE_AUDIT.md`; the review is the maintainer's)
+- [x] Check portraits at mobile size, high DPI, dark/light surfaces (if present), and cropping. Keep payload budget measured; avoid generating and shipping all combinations as PNGs. (84 and 112 px at 2×, both surfaces; 4.4 KB gzipped)
 
 **Exit:** maintainer approves art direction and sampled portraits; no severe clipping or invalid layer combinations in reviewed gallery; keyboard/screen reader behavior fits surrounding text; original assets traceable. No external dependency or network request for rendering.
 
