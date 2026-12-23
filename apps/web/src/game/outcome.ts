@@ -31,8 +31,8 @@ export function evaluateAttempt(
 }
 
 /**
- * Progress after one completion. The intro and generated tasks are practice
- * for progress purposes and leave it unchanged (same object returned).
+ * Progress after one completion. The intro is a tutorial and leaves it
+ * unchanged (same object returned).
  */
 export function applyCompletion(
   progress: PlayerProgressState,
@@ -55,13 +55,11 @@ export function applyCompletion(
       return recordCampaignAttempt(progress, task.levelId, score.valid, score.totalScore, mastery, ctx);
     case "daily":
       return recordDailyAttempt(progress, task.dateKey, score.valid, score.totalScore, mastery, ctx);
-    // Free Journey and Disruption count toward the journal and achievements (D-018).
+    // Free Journey, Disruption and stories count toward the journal and achievements only (D-018, D-031).
     case "generated":
-      return recordJourneyCompletion(progress, ctx);
-    // The intro tour is a tutorial and records nothing. Story journeys record nothing until STORY-06
-    // settles how they count (D-030).
-    case "intro":
     case "story":
+      return recordJourneyCompletion(progress, ctx);
+    case "intro":
       return progress;
   }
 }

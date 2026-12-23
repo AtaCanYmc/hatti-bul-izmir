@@ -186,3 +186,24 @@
   height: 26px;
   fill: currentColor;
 }
+
+/* Home: an unfinished story that could not be restored. */
+.story-lost {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-left: 6px solid var(--terra);
+  background: var(--paper);
+  color: var(--type-ink);
+  font-size: var(--text-sm);
+}
+
+.story-lost p {
+  flex: 1;
+  margin: 0;
+}
+
+.story-lost .btn-tiny {
+  flex: none;
+}

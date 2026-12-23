@@ -55,7 +55,8 @@ export function App() {
   const world = WORLD;
   const [state, dispatch] = useReducer(gameReducer, undefined, () => {
     const today = getIstanbulDailyDateKey();
-    return createInitialState(today, loadPlaySession(world, today));
+    const { screen, storyLost } = loadPlaySession(world, today);
+    return createInitialState(today, screen, storyLost);
   });
   const { progress, introDone, commitProgress, markIntroDone } = useProgress();
   const [hover, setHover] = useState<{ stopId: string | null; viewKey: string }>({ stopId: null, viewKey: "" });
@@ -189,6 +190,7 @@ export function App() {
           todayKey={state.todayKey}
           introDone={introDone}
           storyMode={STORY_MODE}
+          storyLost={state.storyLost}
           muted={map.muted}
           onToggleMute={map.toggleMute}
           actions={actions}
@@ -244,7 +246,7 @@ export function App() {
         </aside>
       )}
 
-      {overlay === "journal" && <JournalDialog progress={progress} onClose={actions.closeOverlay} />}
+      {overlay === "journal" && <JournalDialog progress={progress} storyMode={STORY_MODE} onClose={actions.closeOverlay} />}
       {overlay === "campaign" && (
         <CampaignDialog world={world} progress={progress} onStartLevel={actions.startLevel} onClose={actions.closeOverlay} />
       )}

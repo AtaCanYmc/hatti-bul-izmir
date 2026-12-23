@@ -42,7 +42,7 @@ The portal license page (checked 2026-12-21) states that all portal material is 
 ## Privacy
 
 - No accounts, backend, analytics, cookies, advertising or tracking.
-- Progress is stored only in the browser's `localStorage` (`hatti-bul-izmir:progress:v2`).
+- Progress is stored only in the browser's `localStorage` (`hatti-bul-izmir:progress:v2`). Story mode adds `hatti-bul-izmir:recent-stories`: identifiers of the last six fictional trips.
 - Third-party requests: Google Fonts CSS and font files (`fonts.googleapis.com`, `fonts.gstatic.com`) expose the visitor's IP and user agent to Google. GitHub Pages serves the site under GitHub's terms.
 - The share button copies text to the clipboard only on click; it contains no stop names or personal data.
 

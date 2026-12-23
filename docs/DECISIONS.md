@@ -335,6 +335,20 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** A build-time flag (the deployed site could not be reviewed); a pass floating over the map's corner as sketched (it would cover the trip on small windows and need a second layout).
 - **Consequences:** The app's JavaScript grows from 487 KB to about 507 KB gzipped against the STORY-00 baseline, whether or not the mode is on. Generation time on a phone is still unmeasured (D-029).
 
+## D-031 — Story progress, saved stories and versions
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Context:** STORY-06 settles what a finished story earns and what happens to an unfinished one across a reload or an update. It completes S-D05 and S-D07 (D-025) and replaces the "records nothing" and "in memory only" parts of D-030.
+- **Decision:**
+  - A valid story counts exactly like Free Journey and Disruption (D-018): journal totals, stops, modes and achievements. A closed-stop story also counts as a disruption. Campaign levels, unlocks, daily history and the streak never change, and there is no story achievement. A route that breaks the story's rule counts for nothing. Playing the same story again counts again, as replaying any other task does.
+  - The saved session holds the seed, the moves, hints, undos and an identity string: every version the journey was built from plus a hash of the person, portrait parts, wording, trip and rule. The hash catches a change released without its version bump. Portraits are never stored; the seed rebuilds them.
+  - If the identity or the moves do not match, the story is not resumed. The home screen says it was lost and offers a new one. Only stories say so; other tasks can be started again as they were.
+  - The last six journeys' premises and stop pairs (12 short keys) are kept in `localStorage` under `hatti-bul-izmir:recent-stories`, so a new visit does not repeat them. The oldest falls off, unreadable content counts as no history, and without storage the list lives in memory.
+  - The progress schema stays at version 2 and its keys are untouched, so no migration is needed.
+- **Alternatives:** Store the whole journey in the session (an old story could then finish against a new network and be scored by rules it was not built for); keep old catalogs to rebuild old stories (cost without a player who needs it: sessions last one tab); a per-story history or best score (no story is meant to be collected yet).
+- **Consequences:** Any change to a catalog, the wording, the dataset or the scoring ends unfinished stories in open tabs once, with a notice. `tests/fixtures/stories/replay.json` pins one story; a change that alters it must bump the version of the part that changed and record it again.
+
 ## How to add a decision
 
 Use this format:

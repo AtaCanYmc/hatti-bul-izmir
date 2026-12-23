@@ -8,8 +8,8 @@ export type Task =
   | { kind: "campaign"; levelId: string }
   | { kind: "daily"; dateKey: string }
   | { kind: "generated"; mode: GeneratedMode; seedIndex: number; difficulty: DifficultyTier | undefined }
-  /** A story journey. The seed rebuilds it; `versions` tells whether this build still builds the same one. */
-  | { kind: "story"; seed: string; versions: string };
+  /** A story journey. The seed rebuilds it; `identity` tells whether this build still builds the same one. */
+  | { kind: "story"; seed: string; identity: string };
 
 export type HintLevel = 0 | 1 | 2 | 3;
 
@@ -62,6 +62,8 @@ export interface GameState {
   /** A short visible note for refused input (F21); `id` lets a timer clear only its own note. */
   notice: { id: number; text: string } | null;
   tutorialDismissed: boolean;
+  /** An unfinished story could not be restored after a reload; the home screen says so until a task starts. */
+  storyLost: boolean;
   completions: number;
 }
 

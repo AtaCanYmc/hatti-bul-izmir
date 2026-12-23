@@ -139,7 +139,21 @@ A game result should record all four identifiers plus the challenge seed. This a
 
 Story characters (`src/characters/`, D-026) carry three more, apart from the game's: `characterGeneratorVersion` (how characters are drawn), `personaCatalogVersion` and `appearanceCatalogVersion` (what they are drawn from). Changing one never changes a puzzle, and changing a puzzle never changes a character.
 
-Stories (`src/stories/`, D-028) add two: `storyGeneratorVersion` (how a premise is drawn) and `storyCatalogVersion` (what it is drawn from, wording included). Journeys (D-029) add `journeyGeneratorVersion` (how stops are chosen for a premise) and record it with the dataset, generator, ruleset and scoring versions. In the web app a `story` task holds the seed and those versions; `game/story.ts` builds the journey once per seed, and a saved route whose versions differ is not restored (D-030).
+Stories (`src/stories/`, D-028) add two: `storyGeneratorVersion` (how a premise is drawn) and `storyCatalogVersion` (what it is drawn from, wording included). Journeys (D-029) add `journeyGeneratorVersion` (how stops are chosen for a premise) and record it with the dataset, generator, ruleset and scoring versions. In the web app a `story` task holds the seed and an identity string: those versions plus a hash of the journey's content. `game/story.ts` builds the journey once per seed, and a saved route whose identity differs is not restored (D-030, D-031).
+
+When to bump what:
+
+| Change | Bump | Do not touch |
+|---|---|---|
+| Persona or appearance entries | `personaCatalogVersion` / `appearanceCatalogVersion` | Any puzzle version |
+| How a character is drawn from a seed | `characterGeneratorVersion` | Catalog versions |
+| Story wording, situations or rule reasons | `storyCatalogVersion` | `storyGeneratorVersion` |
+| How a premise is drawn from a seed | `storyGeneratorVersion` | `storyCatalogVersion` |
+| How stops are chosen for a premise | `journeyGeneratorVersion` | `challengeGeneratorVersion` |
+| Dataset, puzzle generator, ruleset, scoring | Their own version, as before. Unfinished stories end; daily and campaign follow D-019 and D-020 | Story and character versions |
+| Shape of saved progress | `STORAGE_SCHEMA_VERSION`, with a migration | Everything else |
+
+Portrait drawing (SVG paths for an existing part) needs no bump: it changes how a part looks, not which part a person has.
 
 ## 9. Determinism
 

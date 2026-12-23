@@ -1,11 +1,11 @@
 import {
   buildJourney,
+  hashSeed,
   journeyKeys,
   nextJourney,
   placePhrase,
   STORY_CATALOG,
   type GraphEdge,
-  type JourneyIdentity,
   type StoryJourney,
   type TransitMode,
 } from "../domain.js";
@@ -22,11 +22,11 @@ export function isStoryModeOn(search: string): boolean {
   return STORY_MODE_PUBLIC || /[?&]hikaye(?:[=&]|$)/.test(search);
 }
 
-/** Journeys whose premise and stops a new story avoids; each adds two keys. */
-const RECENT_JOURNEYS = 6;
+/** A new story avoids the premise and stops of the last six journeys; each adds two keys. */
+export const RECENT_STORY_KEYS = 12;
 
 export function rememberJourney(recentKeys: readonly string[], journey: StoryJourney): string[] {
-  return [...recentKeys, ...journeyKeys(journey)].slice(-2 * RECENT_JOURNEYS);
+  return [...recentKeys, ...journeyKeys(journey)].slice(-RECENT_STORY_KEYS);
 }
 
 const journeysByWorld = new WeakMap<World, Map<string, StoryJourney | null>>();
@@ -44,12 +44,18 @@ export function resolveStory(world: World, seed: string): StoryJourney | null {
   return cache.get(seed)!;
 }
 
-/** Every version the journey was built from, as one comparable string. */
-function versionsOf({ seed: _seed, ...versions }: JourneyIdentity): string {
-  return Object.keys(versions)
-    .sort()
-    .map((k) => `${k}=${versions[k as keyof typeof versions]}`)
-    .join(";");
+/**
+ * What makes a journey this one, as one comparable string: every version it was built from, plus a
+ * hash of what the player sees and plans (person, portrait parts, wording, trip, rule). The hash
+ * catches a change that was released without its version bump.
+ */
+export function storyIdentity(journey: StoryJourney): string {
+  const { identity, character, trip, copy, puzzle } = journey;
+  const parts = Object.entries(identity)
+    .map(([k, v]) => `${k}=${v}`)
+    .sort();
+  const content = hashSeed(JSON.stringify([character, trip, copy, puzzle.challenge])).toString(36);
+  return [...parts, `content=${content}`].join(";");
 }
 
 /** A new story, unlike the recent ones where possible. Null when no seed near this one gives a trip. */
@@ -57,13 +63,13 @@ export function drawStory(world: World, seed: string, recentKeys: readonly strin
   const journey = nextJourney(world.graph, seed, recentKeys);
   if (!journey) return null;
   journeys(world).set(journey.plan.seed, journey);
-  return { task: { kind: "story", seed: journey.plan.seed, versions: versionsOf(journey.identity) }, journey };
+  return { task: { kind: "story", seed: journey.plan.seed, identity: storyIdentity(journey) }, journey };
 }
 
 /** Whether this build still makes the same journey from a saved task. */
 export function isCurrentStory(world: World, task: StoryTask): boolean {
   const journey = resolveStory(world, task.seed);
-  return journey !== null && versionsOf(journey.identity) === task.versions;
+  return journey !== null && storyIdentity(journey) === task.identity;
 }
 
 /** The stop the story asks to visit, while the route has not been there. */

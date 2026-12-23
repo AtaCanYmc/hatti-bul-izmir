@@ -49,7 +49,7 @@ async function toPlanning(page: Page, testInfo: TestInfo) {
 
 const SHOTS = process.env.SCREENSHOT_DIR;
 
-test.describe("İzmir'in Bir Günü (STORY-05)", () => {
+test.describe("İzmir'in Bir Günü", () => {
   let errors: string[];
   test.beforeEach(({ page }) => {
     errors = trackErrors(page);
@@ -148,6 +148,47 @@ test.describe("İzmir'in Bir Günü (STORY-05)", () => {
     await expect(page.getByRole("button", { name: /^İpucu/ })).toHaveText("İpucu (1/3)");
     await press(page, testInfo, page.getByRole("button", { name: "Geri al" }));
     await expect(page.locator(".story-progress")).toHaveText(`${nameOf(journey)} · ${journey.copy.ruleLabel}`);
+  });
+
+  test("a finished story counts once in the journal, whatever is clicked or reloaded", async ({ page, browserName, isMobile }) => {
+    test.skip(browserName !== "chromium" || isMobile, "progress logic runs once");
+    const { first, journey } = firstOf("closed-stop");
+    await openStories(page, first);
+    await storyRow(page).click();
+    await begin(page).click();
+    await playEdges(page, test.info(), journey.puzzle.challenge);
+    await finish(page).dblclick();
+    await expect(page.locator(".pass-stamp")).toBeVisible();
+    await page.reload();
+    await page.getByRole("button", { name: /Yolculuk Günlüğü/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Yolculuk Günlüğü" });
+    await expect(dialog).toContainText("Kesinti Görevleri ve İzmir'in Bir Günü sayılır.");
+    await expect(dialog.locator(".journal-stat strong").first()).toHaveText("1");
+    await expect(dialog.locator(".level-tile", { hasText: "Kesinti Çözücü" })).toContainText("Kazanıldı");
+  });
+
+  test("a story from another version is not resumed: the player is told and offered a new one", async ({ page }, testInfo) => {
+    await openStories(page, 1);
+    await toPlanning(page, testInfo);
+    // The app saves on every change, so the old save is put in place as the next page loads.
+    await page.addInitScript(() => {
+      const key = "hatti-bul:play-session";
+      const raw = sessionStorage.getItem(key);
+      if (!raw || sessionStorage.getItem("aged")) return;
+      const saved = JSON.parse(raw);
+      saved.task.identity = saved.task.identity.replace("storyCatalogVersion=", "storyCatalogVersion=0.");
+      sessionStorage.setItem(key, JSON.stringify(saved));
+      sessionStorage.setItem("aged", "1");
+    });
+    await page.reload();
+    const note = page.locator(".story-lost");
+    await expect(note).toContainText("Yarım kalan hikâyen geri getirilemedi");
+    await expectNoHorizontalOverflow(page);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/lost-${testInfo.project.name}.png` });
+    await press(page, testInfo, note.getByRole("button", { name: "Yeni hikâye" }));
+    await expect(page.locator(".pass-name")).toBeFocused();
+    await press(page, testInfo, page.getByRole("button", { name: "Ana menüye dön" }));
+    await expect(note).toHaveCount(0);
   });
 
   test("plays without WebGL or storage", async ({ page }, testInfo) => {

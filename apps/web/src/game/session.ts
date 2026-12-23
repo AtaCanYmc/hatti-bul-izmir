@@ -38,8 +38,8 @@ function parseTask(raw: unknown): Task | null {
         difficulty: t.difficulty as Extract<Task, { kind: "generated" }>["difficulty"],
       };
     case "story":
-      if (typeof t.seed !== "string" || !STORY_SEED.test(t.seed) || typeof t.versions !== "string") return null;
-      return { kind: "story", seed: t.seed, versions: t.versions };
+      if (typeof t.seed !== "string" || !STORY_SEED.test(t.seed) || typeof t.identity !== "string") return null;
+      return { kind: "story", seed: t.seed, identity: t.identity };
     default:
       return null;
   }
@@ -48,14 +48,15 @@ function parseTask(raw: unknown): Task | null {
 /**
  * Turns a saved session back into a planning screen, or null when it cannot
  * be trusted: unknown shape, a task that no longer resolves, a daily task from
- * another day, a story this build would tell differently, or moves that do not chain from the start along real edges.
+ * another day, a story this build would tell differently, or moves that do not
+ * chain from the start along real edges.
  */
 export function restorePlanning(world: World, raw: unknown, todayKey: string): Extract<Screen, { name: "planning" }> | null {
   if (!raw || typeof raw !== "object") return null;
   const s = raw as Record<string, unknown>;
   const task = parseTask(s.task);
   if (!task || (task.kind === "daily" && task.dateKey !== todayKey)) return null;
-  // Another version of any part would be another journey under the same moves.
+  // Any difference would be another journey under the same moves.
   if (task.kind === "story" && !isCurrentStory(world, task)) return null;
   const hints = s.hintsUsed;
   if (hints !== 0 && hints !== 1 && hints !== 2 && hints !== 3) return null;
@@ -79,6 +80,18 @@ export function restorePlanning(world: World, raw: unknown, todayKey: string): E
   }
   const attempt: Attempt = { moves, hintsUsed: hints, undoCount: undos as number, hintText: null, confirmReset: false };
   return { name: "planning", task, attempt };
+}
+
+export interface RestoredSession {
+  screen: Extract<Screen, { name: "planning" }> | null;
+  /** An unfinished story was saved but cannot be trusted: the player is told instead of losing it silently. */
+  storyLost: boolean;
+}
+
+export function restoreSession(world: World, raw: unknown, todayKey: string): RestoredSession {
+  const screen = restorePlanning(world, raw, todayKey);
+  const kind = (raw as { task?: { kind?: unknown } | null } | null)?.task?.kind;
+  return { screen, storyLost: screen === null && kind === "story" };
 }
 
 /** The part of a planning screen worth saving. */

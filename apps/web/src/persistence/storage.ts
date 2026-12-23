@@ -7,6 +7,7 @@ export interface KeyValueStore {
 }
 
 export const INTRO_STORAGE_KEY = "hatti-bul-izmir:intro-done";
+export const RECENT_STORIES_KEY = "hatti-bul-izmir:recent-stories";
 
 /** localStorage, or null where reading it throws (blocked cookies, sandboxed frames). */
 export function browserStore(): KeyValueStore | null {
@@ -43,6 +44,20 @@ export function readIntroDone(store: KeyValueStore | null): boolean {
 
 export function saveIntroDone(store: KeyValueStore | null): boolean {
   return write(store, INTRO_STORAGE_KEY, "1");
+}
+
+/** Keys of the last few stories, newest last, at most `limit`. Anything unreadable counts as no history. */
+export function readRecentStories(store: KeyValueStore | null, limit: number): string[] {
+  try {
+    const raw: unknown = JSON.parse(store?.getItem(RECENT_STORIES_KEY) ?? "[]");
+    return Array.isArray(raw) ? raw.filter((k): k is string => typeof k === "string").slice(-limit) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveRecentStories(store: KeyValueStore | null, keys: readonly string[]): boolean {
+  return write(store, RECENT_STORIES_KEY, JSON.stringify(keys));
 }
 
 function write(store: KeyValueStore | null, key: string, value: string): boolean {
