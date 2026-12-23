@@ -1,0 +1,86 @@
+{
+  "prefix": "story-03-sample",
+  "count": 1000,
+  "versions": {
+    "storyGenerator": "1.0.0",
+    "storyCatalog": "1.0.0"
+  },
+  "uniqueBriefs": 1000,
+  "uniquePremises": 112,
+  "fallbacks": 2,
+  "longestBrief": 200,
+  "repeatedPremiseInARow": 11,
+  "distribution": {
+    "archetype": {
+      "appointment": 120,
+      "celebration": 85,
+      "class-day": 19,
+      "errand": 134,
+      "family-visit": 105,
+      "friend-meetup": 93,
+      "heading-home": 159,
+      "hobby": 16,
+      "outing": 151,
+      "workday": 118
+    },
+    "family": {
+      "allowed-modes": 213,
+      "closed-stop": 218,
+      "faster": 46,
+      "fewer-transfers": 64,
+      "transfer-limit": 251,
+      "visit-stop": 208
+    },
+    "reason": {
+      "big-box": 20,
+      "closed-explorer": 54,
+      "closed-plain": 95,
+      "closed-usual": 69,
+      "dessert-order": 18,
+      "drop-parcel": 48,
+      "easy-day": 122,
+      "forgotten-umbrella": 43,
+      "heavy-suitcase": 10,
+      "in-a-hurry": 23,
+      "lent-book": 55,
+      "no-bus": 126,
+      "no-ferry": 39,
+      "potted-plant": 26,
+      "rail-only": 44,
+      "reads-on-rails": 4,
+      "settles-in": 31,
+      "short-ride": 23,
+      "simple-route": 73,
+      "spare-key": 44,
+      "tired": 33
+    },
+    "situation": {
+      "appointment": 120,
+      "birthday": 37,
+      "book-return": 12,
+      "chess-game": 16,
+      "class": 10,
+      "family-dinner": 59,
+      "family-move": 46,
+      "friend-tea": 54,
+      "home-after-outing": 95,
+      "home-after-work": 64,
+      "old-friend": 39,
+      "photo-walk": 7,
+      "repair-pickup": 60,
+      "seaside": 78,
+      "shopping": 62,
+      "stroll": 66,
+      "study-group": 9,
+      "surprise": 48,
+      "work-meeting": 60,
+      "work-shift": 58
+    },
+    "timeBand": {
+      "afternoon": 315,
+      "evening": 237,
+      "midday": 246,
+      "morning": 202
+    }
+  }
+}

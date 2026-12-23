@@ -2,7 +2,7 @@
 
 **Project:** HATTI BUL: İzmir  
 **Working Turkish mode name:** İzmir'in Bir Günü (subject to playtesting)  
-**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026); STORY-02 portraits built, awaiting the maintainer's review (D-027). No story UI yet.  
+**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026); STORY-02 portraits built, awaiting the maintainer's review (D-027); STORY-03 stories built, awaiting Turkish proofreading (D-028). No story UI yet.  
 **Suggested repository location:** `docs/roadmaps/IZMIR_BIR_GUN.md`  
 **Delivery strategy:** Incremental, gated milestones; one independently reviewable PR per slice where practical.  
 **Owner:** Maintainer.  
@@ -282,16 +282,16 @@ Hard constraints must be visible before play and validated by the same mechanism
 
 **Goal:** produce believable İzmir stories with parameters, not unbounded freeform generation.
 
-- [ ] Define initial 8–12 archetypes, 12–20 situation templates, 4 time bands, and 4–6 objective families using only supported mechanics.
-- [ ] Define compatible slots: reason, time band, origin context, destination context, social context, objective, obstacle and candidate outcome families.
-- [ ] Separate human-friendly Turkish wording from IDs; handle Turkish suffixes, proper names, casing and punctuation naturally. Prefer variable-safe sentence templates over brittle string concatenation.
-- [ ] Curate variants with everyday İzmir flavor (commute, ferry trip, study, errands, visits, meeting friends); do not fabricate precise employers, schools, addresses, transit schedules or services.
-- [ ] Use graph-backed regional/stop classifications. If a city landmark is mentioned, ensure sufficiently verified relationship to the destination; otherwise use generic context.
-- [ ] Short brief: target one or two sentences about motivation; separately show unambiguous objective. Outcome target one sentence tied to actual result.
-- [ ] Distinguish fiction from route data. Avoid claiming a physically late arrival unless supported by the scenario's clearly simulated time budget.
-- [ ] Add content linter/validator for complete required slots, unsupported objective mappings, excessive text length and missing translations; review at least 50 generated briefs with human Turkish proofreading.
-- [ ] Narrative diversity: reduce recent duplicate trip + premise combinations. Track template and objective family frequency, not just random name permutations.
-- [ ] Include safe fallback copy for each supported objective. Never disclose a solver's answer in a story or result preview.
+- [x] Define initial 8–12 archetypes, 12–20 situation templates, 4 time bands, and 4–6 objective families using only supported mechanics. (10, 20, 4 and 6; `src/stories/catalog.ts`)
+- [x] Define compatible slots: reason, time band, origin context, destination context, social context, objective, obstacle and candidate outcome families. (`Situation` and `Reason`; `validateStory`)
+- [x] Separate human-friendly Turkish wording from IDs; handle Turkish suffixes, proper names, casing and punctuation naturally. Prefer variable-safe sentence templates over brittle string concatenation. (`src/stories/turkish.ts`; every case form tested)
+- [x] Curate variants with everyday İzmir flavor (commute, ferry trip, study, errands, visits, meeting friends); do not fabricate precise employers, schools, addresses, transit schedules or services. (linter)
+- [x] Use graph-backed regional/stop classifications. If a city landmark is mentioned, ensure sufficiently verified relationship to the destination; otherwise use generic context. (a reviewed district list checked against the network; sea air only at ferry piers; every other stop is written as a stop)
+- [x] Short brief: target one or two sentences about motivation; separately show unambiguous objective. Outcome target one sentence tied to actual result. (`writeStory`, `writeOutcome`)
+- [x] Distinguish fiction from route data. Avoid claiming a physically late arrival unless supported by the scenario's clearly simulated time budget. (linter; closures are labelled "oyun kurgusu")
+- [ ] Add content linter/validator for complete required slots, unsupported objective mappings, excessive text length and missing translations; review at least 50 generated briefs with human Turkish proofreading. (The linter is done; the [100-story sheet](story-03-proofreading.md) waits for the maintainer's proofreading)
+- [x] Narrative diversity: reduce recent duplicate trip + premise combinations. Track template and objective family frequency, not just random name permutations. (`freshPremise`; frequencies in [story-03-story-sample.json](story-03-story-sample.json). Repeated trips are STORY-04's part)
+- [x] Include safe fallback copy for each supported objective. Never disclose a solver's answer in a story or result preview. (`fallbackReason`)
 
 **Exit:** 100 sampled stories readable in Turkish, consistent persona/time/context relationships, no unsupported claims or rule-copy contradictions in review. No LLM runtime.
 
