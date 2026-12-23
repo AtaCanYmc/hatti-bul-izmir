@@ -1,6 +1,6 @@
 # İzmir'in Bir Günü — product specification (STORY-00)
 
-**Status:** accepted direction and art direction (D-025). The screens are built and hidden behind `?hikaye` until the maintainer approves them (D-030). The full plan is [IZMIR_BIR_GUN.md](IZMIR_BIR_GUN.md); this page fixes what STORY-01 to STORY-05 build towards.
+**Status:** accepted direction and art direction (D-025). The screens are built (D-030) and open to players as a beta (D-034). The full plan is [IZMIR_BIR_GUN.md](IZMIR_BIR_GUN.md); this page fixes what STORY-01 to STORY-05 build towards.
 
 ## What the mode is
 

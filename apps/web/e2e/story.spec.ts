@@ -33,7 +33,7 @@ async function openStories(page: Page, first: number) {
       return original(array as Uint8Array<ArrayBuffer>);
     }) as typeof crypto.getRandomValues;
   }, first);
-  await openApp(page, { path: "./?hikaye" });
+  await openApp(page);
   await expect(storyRow(page)).toBeVisible();
 }
 
@@ -58,10 +58,11 @@ test.describe("İzmir'in Bir Günü", () => {
     expect(errors).toEqual([]);
   });
 
-  test("is not offered without the preview address", async ({ page }) => {
+  test("is offered on the home page as a beta, and called fictional", async ({ page }) => {
     await openApp(page);
-    await expect(page.getByRole("button", { name: /Serbest Yolculuk/ })).toBeVisible();
-    await expect(storyRow(page)).toHaveCount(0);
+    await expect(storyRow(page)).toBeVisible();
+    await expect(storyRow(page)).toContainText("Beta");
+    await expect(storyRow(page)).toContainText("Kurgu yolcular");
   });
 
   test("brief, visit, arrive, play again, new story", async ({ page }, testInfo) => {

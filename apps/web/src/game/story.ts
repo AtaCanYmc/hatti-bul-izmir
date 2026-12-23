@@ -16,11 +16,13 @@ import type { World } from "./world.js";
 
 export type StoryTask = Extract<Task, { kind: "story" }>;
 
-/** Off until the playtest and the approvals in docs/roadmaps/story-08-release.md (D-033). `?hikaye` previews it. */
-const STORY_MODE_PUBLIC = false;
+/** Open to every player as a beta (D-034). With `false` only a `?hikaye` address shows the mode; saves stay. */
+const STORY_MODE_PUBLIC = true;
+
+const isStoryAddress = (search: string) => /[?&]hikaye(?:[=&]|$)/.test(search);
 
 export function isStoryModeOn(search: string): boolean {
-  return STORY_MODE_PUBLIC || /[?&]hikaye(?:[=&]|$)/.test(search);
+  return STORY_MODE_PUBLIC || isStoryAddress(search);
 }
 
 /** A new story avoids the name, premise, reason and stops of the last six journeys. */
@@ -82,7 +84,7 @@ export interface StoryLink {
 
 /** `?hikaye&yolculuk=<seed>&sade`. Nothing without `hikaye`. */
 export function readStoryLink(search: string): StoryLink {
-  if (!isStoryModeOn(search)) return { seed: null, plain: false };
+  if (!isStoryAddress(search)) return { seed: null, plain: false };
   const params = new URLSearchParams(search);
   const seed = params.get(STORY_LINK_PARAM);
   return { seed: seed && STORY_SEED.test(seed) ? seed : null, plain: params.has("sade") };

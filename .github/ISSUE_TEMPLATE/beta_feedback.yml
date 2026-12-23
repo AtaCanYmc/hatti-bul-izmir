@@ -35,6 +35,7 @@ body:
         - label: Günün Görevi / Daily
         - label: Serbest Yolculuk / Free journey
         - label: Kesinti Görevleri / Disruption
+        - label: "İzmir'in Bir Günü / A Day in İzmir"
   - type: dropdown
     id: izmir
     attributes:

@@ -34,8 +34,9 @@ A move runs to the next place where there is a choice: a junction, a transfer, a
 | **Seferberlik** | 30 fixed levels in five chapters: Konak (first lines and transfers), Karşıyaka (combining modes), Bornova (a stop on the way), Balçova (closed stops) and Körfez |
 | **Serbest Yolculuk** | Unlimited puzzles with a chosen difficulty |
 | **Kesinti Görevleri** | Unlimited puzzles with a fictional closed stop; Karışık or Zor |
+| **İzmir'in Bir Günü** (beta) | A trip with a fictional traveller, a reason and usually a rule. See its [spec](roadmaps/IZMIR_BIR_GUN_SPEC.md) |
 
-A sixth mode, **İzmir'in Bir Günü**, gives a trip a fictional traveller and a reason. It is a hidden preview until its playtest is held (D-033). See its [spec](roadmaps/IZMIR_BIR_GUN_SPEC.md).
+İzmir'in Bir Günü opened as a beta before its playtest was held (D-034).
 
 ## 5. Difficulty
 

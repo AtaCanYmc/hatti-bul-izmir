@@ -64,6 +64,7 @@ Ustalık üç kademedir: **Tamamlandı (1/3)**, **Verimli (2/3)**, **Ustalık (3
 - **Günün Görevi:** Europe/Istanbul saatiyle gece yarısı yenilenir (sayfayı yenilemeye gerek yok); o gün herkes aynı görevi oynar ve zorluk seçilmez. Sonucu durak adı içermeyen bir kartla paylaşabilirsin: puan, ustalık elmasları ve kullandığın türlerin renk kareleri.
 - **Serbest Yolculuk:** Zorluk seç, **Yeni Görev** ile sınırsız ve tekrarsız oyna.
 - **Kesinti Görevleri:** Kurgu kapanmaların etrafından yedek yol bul. Kapalı durak görevi zorlaştırdığı için yalnız **Karışık** ve **Zor** seçilebilir.
+- **İzmir'in Bir Günü (beta):** Her yolculukta kurgu bir yolcu, bir neden ve çoğunlukla bir kural var: bir durağa uğramak, kapalı bir duraktan kaçınmak ya da aktarma sınırı. "Zorunlu değil" yazan tercihler puanı ve sonucu değiştirmez. Aynı yolculuğu yeniden deneyebilir veya **Başka hikâye** ile yenisini seçebilirsin.
 
 ## 7. İlerleme
 

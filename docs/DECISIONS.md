@@ -378,6 +378,20 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Open the mode now as a beta and test later (the maintainer chose not to); wait with everything (the measurements and the missing fiction notice would have surfaced only at release time).
 - **Consequences:** Opening is one constant, two tests and the prepared texts, listed in `docs/roadmaps/story-08-release.md`. A change to the mode before then needs its checks run again.
 
+## D-034 — İzmir'in Bir Günü opens as a beta before the playtest
+
+- **Status:** Accepted
+- **Date:** 2026-12-24
+- **Context:** The mode is built, tested and prepared (D-033). Its release waited for a playtest with 12–20 people and for the maintainer's review of the screens, portraits and Turkish text. No session has been held.
+- **Decision:**
+  - The maintainer decided to open the mode to every player now. This replaces the gates of D-032 and D-033 for opening the mode only.
+  - Its row on the home screen is marked "Beta" and says that the travellers are fictional.
+  - The playtest is deferred, not dropped. STORY-07 stays open, its results sheet stays empty, and nothing may claim that players enjoy the mode. The STORY-X expansions still wait for its result.
+  - No review of the portraits or proofreading of the Turkish text is recorded. Corrections are made as they are reported.
+  - Playtest links still need `hikaye` in the address, so `yolculuk` and `sade` alone change nothing for other players.
+- **Alternatives:** Playtest first (the recommendation in D-033); open without a beta mark (would present an untested mode as finished).
+- **Consequences:** Testers may already know the mode, so the protocol asks for it. Setting `STORY_MODE_PUBLIC` back to `false` closes the mode without touching saved progress.
+
 ## How to add a decision
 
 Use this format:

@@ -111,6 +111,7 @@ export function HomeScreen({ inert, progress, levelCount, todayKey, introDone, s
               <span className="menu-title">{MODE_LABELS.story}</span>
               <span className="menu-hint">Kurgu yolcular, gerçek duraklar</span>
             </span>
+            <span className="menu-pill">Beta</span>
           </button>
         )}
       </nav>
