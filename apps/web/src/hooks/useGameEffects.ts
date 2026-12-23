@@ -2,6 +2,7 @@ import { useEffect, useRef, type Dispatch } from "react";
 import { soundEngine } from "../audio/soundEngine.js";
 import { getIstanbulDailyDateKey, type PlayerProgressState } from "../domain.js";
 import { applyCompletion } from "../game/outcome.js";
+import { STORY_LINK_PARAM } from "../game/story.js";
 import type { GameAction, GameState } from "../game/types.js";
 import type { MoveOption } from "../domain.js";
 
@@ -138,6 +139,27 @@ export function useBackOpensPause(inPlay: boolean, onBack: () => void) {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [inPlay]);
+}
+
+/**
+ * Takes a playtest link's journey out of the address once the player has left
+ * it, so a reload resumes what they play now (D-032). Back can land on an
+ * entry that still has it, and play's extra entry copies the address it is
+ * pushed from, so every step through history is cleaned too.
+ */
+export function useForgetStoryLink(left: boolean) {
+  useEffect(() => {
+    if (!left) return;
+    const forget = () => {
+      const url = new URL(window.location.href);
+      if (!url.searchParams.has(STORY_LINK_PARAM)) return;
+      url.searchParams.delete(STORY_LINK_PARAM);
+      window.history.replaceState(window.history.state, "", url);
+    };
+    forget();
+    window.addEventListener("popstate", forget);
+    return () => window.removeEventListener("popstate", forget);
+  }, [left]);
 }
 
 /** Clears a refusal note after a moment; a newer note restarts the clock. */

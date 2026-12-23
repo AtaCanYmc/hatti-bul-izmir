@@ -70,6 +70,9 @@ export function drawStory(world: World, seed: string, recentKeys: readonly strin
 /** A seed as this game writes them; anything else in a save or an address is ignored. */
 export const STORY_SEED = /^[\w~-]{1,64}$/;
 
+/** The address parameter that names a journey. */
+export const STORY_LINK_PARAM = "yolculuk";
+
 /** What a playtest address asks for: one given journey, told with or without its person (D-032). */
 export interface StoryLink {
   seed: string | null;
@@ -81,7 +84,7 @@ export interface StoryLink {
 export function readStoryLink(search: string): StoryLink {
   if (!isStoryModeOn(search)) return { seed: null, plain: false };
   const params = new URLSearchParams(search);
-  const seed = params.get("yolculuk");
+  const seed = params.get(STORY_LINK_PARAM);
   return { seed: seed && STORY_SEED.test(seed) ? seed : null, plain: params.has("sade") };
 }
 

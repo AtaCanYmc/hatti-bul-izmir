@@ -28,6 +28,7 @@ import {
   useBackOpensPause,
   useCompletionEffects,
   useDailyDateRefresh,
+  useForgetStoryLink,
   useGameKeyboard,
   useNoticeTimer,
   useReplayTimer,
@@ -100,6 +101,7 @@ export function App() {
   });
   useBackOpensPause(screen.name === "planning", actions.pause);
   usePlaySession(screen);
+  useForgetStoryLink(task?.kind !== "story" || task.seed !== STORY_LINK.seed);
   useNoticeTimer(state.notice, dispatch);
 
   // One key per view: screen, task and route length. Hover and focus belong to the view they happened in.
