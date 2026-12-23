@@ -38,6 +38,8 @@ export type {
   GeneratedPuzzle,
   ScoreResult,
 } from "../../../src/challenges/index.js";
+export { APPEARANCE_CATALOG, generateCharacter } from "../../../src/characters/index.js";
+export type { Appearance, AppearanceCatalog, Character } from "../../../src/characters/index.js";
 export { buildTransportGraph } from "../../../src/graph/index.js";
 export type { GraphEdge, TransportGraph } from "../../../src/graph/index.js";
 export { countTransfers, listMoveOptions } from "../../../src/routing/index.js";

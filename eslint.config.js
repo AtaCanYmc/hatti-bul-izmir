@@ -80,7 +80,7 @@ export default tseslint.config(
 
   // Web game core: a pure state machine with selectors. No React, MapLibre or browser globals.
   {
-    files: ["apps/web/src/game/**/*.ts", "apps/web/src/ui/copy.ts", "apps/web/src/map/geojson.ts", "apps/web/src/map/labels.ts", "apps/web/src/map/camera.ts"],
+    files: ["apps/web/src/game/**/*.ts", "apps/web/src/ui/copy.ts", "apps/web/src/map/geojson.ts", "apps/web/src/map/labels.ts", "apps/web/src/map/camera.ts", "apps/web/src/portrait/buildPortrait.ts", "apps/web/src/portrait/svg.ts"],
     rules: {
       "no-restricted-globals": ["error", ...BROWSER_GLOBALS],
       "no-restricted-imports": [

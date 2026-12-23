@@ -265,6 +265,21 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** One stream for the whole character (a new hair style would reshuffle every person); inferring a portrait from the persona (rejected: it is the stereotyping the proposal rules out); a third-party avatar library (a runtime dependency, and not original art).
 - **Consequences:** The golden output for version 1.0.0 is pinned in `tests/story-characters.test.ts`. Changing a catalog or the sampling means bumping its version, not re-pinning. No UI, story copy or puzzle code uses the module yet.
 
+## D-027 — Story portraits: original layered SVG drawn in code
+
+- **Status:** Accepted, pending the maintainer's review of the sampled portraits (STORY-02 exit)
+- **Date:** 2026-12-23
+- **Context:** STORY-02 needs a face for every story character (D-026) in the travel pass's photo frame, 84–112 px wide (D-025). The proposal rules out remote avatars, runtime image generation, unsafe markup and shipping every combination as images.
+- **Decision:**
+  - The renderer lives in `apps/web/src/portrait/`. `buildPortrait(appearance, expression)` returns a plain tree of SVG elements; `<Portrait>` hands it to React element by element. No markup strings, `innerHTML`, `href` or external references; a test allows only six tags and a fixed attribute list.
+  - A 120 × 136 bust with fixed anchors (eye line, crown, chin per face shape) and a fixed back-to-front layer order: back hair, body, neck, neckline, ears, headscarf drape, face, eyes, brows, nose, mouth, front hair or headscarf band, earrings, glasses, cap or beanie, headphones. Flat fills, no outlines on skin, one darker shade per colour for detail.
+  - Every part in appearance catalog 1.0.0 is drawn: 5 faces, 7 skin tones, 10 hair styles, 6 hair colours, 5 eye shapes, 5 eye colours, 5 brows, 4 mouths, 8 outfits, 6 outfit colours, 7 accessories. Headwear takes an outfit colour two steps along the palette so it never matches the outfit.
+  - Four expressions (positive, thoughtful, concerned, relieved) change only the eyes, brows and mouth. STORY-05 chooses one from the journey's real outcome, never from who the person is.
+  - An appearance with an id the renderer has no drawing for gets a neutral grey silhouette, not a half-drawn face. The portrait is decorative by default (`aria-hidden`), because the name is always written next to it; a `label` prop gives it a text alternative where it stands alone.
+  - A dev-only gallery (`apps/web/gallery.html`, served by `npm run dev`) shows deterministic batches of 120 characters and pairwise grids for the risky layers: hair × headwear, hair × glasses and ear accessories, headwear × glasses and ear accessories, face × hair, skin tone × hair colour, and sizes on light and dark surfaces. The production build has one entry and ships none of it.
+- **Alternatives:** Hand-drawn SVG files per part (more expressive, but needs an illustrator and an asset pipeline); an avatar library (a dependency, and not original art); PNG sprites (heavier, and fixed to one size).
+- **Consequences:** Facial hair is not drawn: catalog 1.0.0 has no facial-hair part, and adding one changes every generated character, so it needs a catalog version bump of its own. The renderer costs 11.9 KB minified (4.4 KB gzipped) and the character module 16.8 KB (5.6 KB gzipped) once STORY-04 imports them; today nothing in the game does, and the production bundle is unchanged. Output is pinned by a fingerprint over 200 characters and four expressions.
+
 ## How to add a decision
 
 Use this format:
