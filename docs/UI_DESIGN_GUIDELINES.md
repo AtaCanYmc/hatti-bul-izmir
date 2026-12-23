@@ -1,120 +1,99 @@
 # UI Design Guidelines
 
-How the visual system becomes a playable interface. Screens, states and scope are defined in [UX_UI_DESIGN.md](UX_UI_DESIGN.md); this document says how they look and behave. Values come from [VISUAL_DESIGN_SYSTEM.md](VISUAL_DESIGN_SYSTEM.md).
+How the game's screens look and behave today. Colours, type and components are defined in [VISUAL_DESIGN_SYSTEM.md](VISUAL_DESIGN_SYSTEM.md) (Peron, D-022); what each screen is for is in [UX_UI_DESIGN.md](UX_UI_DESIGN.md).
 
-## 1. Reference screen
+## 1. Planning screen
 
-![Main screen](../design/export/main-screen-1440x900.png)
+![Planning screen: a station sign, a ticket and a departures board in the left panel, and the İzmir map with blue options and a yellow route on the right](media/planning-desktop.jpg)
 
-Open [`design/reference/main-screen.html`](../design/reference/main-screen.html) in a browser. It is a static picture of the `planning` state, not application code: the buttons do nothing.
+The panel is 400 px wide on the left. It reads from top to bottom in the order of play:
 
-**The scene:** go from Bostanlı to Buca Toplu Konutları, use a ferry, make at most three transfers. The player has taken the ferry to Konak and the metro to Hilal, and can now continue to three stops. The network is illustrative.
+1. **Platform strip:** menu button, mode name, and the task's date or number.
+2. **Station sign:** where you are, the lines that leave from here, and the destination.
+3. **Ticket:** the trip, the time so far and one punch hole per allowed transfer.
+4. **Sıradaki durak:** the departures board, one row per move.
+5. **Rotan:** the route so far as a yellow strip.
+6. **Actions:** Geri al, Sıfırla, İpucu and Rotayı bitir.
 
-## 2. Layout
+The map fills the rest. Only stop labels, line filters, the sound button, zoom and credits sit on it.
 
-![Planning screen layout: a fixed 372 px left panel holds the brand, task, route, next stops and actions; the map fills the right side with floating mode filters and credits.](diagrams/ui-layout.svg)
-
-The diagram source is [`design/diagrams/ui-layout.html`](../design/diagrams/ui-layout.html).
-
-- The panel is 372 px, fixed on the left, so it covers the open gulf and not the dense east of the network.
-- It reads top to bottom in the order of play: what to do, what I did, what I can do, finish.
-- The route list scrolls. Task, next stops and actions never leave the screen.
-- Floating elements over the map are limited to filters and credits.
-- Below 900 px the map moves on top and the panel follows. This is a fallback, not a mobile design.
-
-## 3. What must stand out
+## 2. What must stand out
 
 | Order | Element | How |
 |---:|---|---|
-| 1 | Start and destination | Yellow marks, 20 px names |
-| 2 | The player's route | Widest line on the map, the only yellow one |
-| 3 | Next stops | Dashed yellow ring with a numbered key |
-| 4 | The network | Mode colours at full strength |
-| 5 | Districts, fabric | Low contrast, no outline |
+| 1 | Where you are | Station sign in the panel, yellow mark on the map |
+| 2 | The destination | Terracotta, on the sign and the map |
+| 3 | The moves you can make | Sign blue, on the board and the map |
+| 4 | Your route | The only yellow line |
+| 5 | The network | Mode colours, with their own line patterns |
+| 6 | Districts and coast | Low contrast |
 
-If a new element competes with the first three, remove it or move it to the panel.
+If something new competes with the first four, move it to the panel or remove it.
 
-## 4. Lines as gameplay
+## 3. Map and board are one control
 
-- **Every line can be used.** A line that is drawn but not playable is shown at 35% opacity, or hidden.
-- **The route replaces the line.** Yellow runs exactly along the track chosen, so the player sees the network being claimed.
-- **The map and list are one control.** Stop 2 on the map, row 2 in "Sıradaki durak" and the `2` key do the same thing. Hovering or focusing one highlights the other.
-- **The panel draws the route as a line too.** The list is the same yellow track, straightened.
-- **Tap a stop to choose it.** There is no freehand drawing (D-010).
+- Option 2 on the map, row 2 on the board and the `2` key do the same thing. Hovering or focusing one marks the other.
+- A row shows the line bullet, or a walking figure for a transfer; the stop; the line and number of stops; the time; and its key. The key is hidden on touch screens.
+- "aktarma" marks a move that costs a transfer, before the player chooses it.
+- A stretch with no choice is ridden in one move (D-016).
+- A closed stop is struck through and labelled "kapalı". Choosing it explains why it is refused.
+- A line filter never hides the current route.
 
-## 5. Stop states
+## 4. Actions
 
-| State | Mark |
-|---|---|
-| Normal | The mode's stop shape |
-| Interchange | White circle, ink ring |
-| Valid next | Dashed yellow ring in an ink casing, with a number |
-| Focused | Adds a 3 px ink outline with a yellow edge |
-| Visited | Ink dot on the yellow line |
-| Transfer made | White circle on the yellow line |
-| Current | Large solid yellow circle |
-| Start | Solid yellow circle |
-| Destination | Yellow ring |
+- **Rotayı bitir** is the main button. Before the destination it stays focusable with `aria-disabled` and says why it is unavailable.
+- **Geri al** and **Sıfırla** affect only the planning points (D-021).
+- **İpucu (n/3)** shows how many hints were used.
+- Every unavailable action explains itself, on screen and to screen readers.
 
-Start and current look the same on purpose: at the beginning they are the same stop. The name and "buradasın" in the list tell them apart later.
+## 5. Phones and small windows
 
-## 6. Components
+- At 900 px and below, the map sits on top at 42% of the height, never under 220 px, and the panel scrolls below it.
+- The line filters fold into one **Hatlar** button.
+- Touch targets are at least 44 × 44 px.
+- When labels cannot all fit, they cover each other before they cover a button.
 
-**Task.** One sentence at 30 px. Turkish place names need the right suffix (`Bostanlı’dan`, `Buca’ya`), so store reviewed forms or generate them with a tested helper. If neither exists, show start and destination on two labelled lines with no suffix. Never guess.
-
-**Rules.** One line each, with an icon, the rule and its progress (`1 / 3`). Show three at most; whether more is too many is still an open question. When a rule breaks, the icon changes to a cross, the text turns red, and the sentence says what to undo.
-
-**Next stop row.** Number, mode tag, stop name, then mode and "aktarma" if it costs a transfer. The player should know the price before choosing. With more than nine options, the list scrolls and only the first nine have keys.
-
-**Actions.** "Geri al" and "Sıfırla" are outlined. "Rotayı bitir" is the one solid button. Until the destination is reached it stays focusable with `aria-disabled`, and a sentence says why. "Sıfırla" asks for confirmation once the route has two or more steps.
-
-**Mode filters.** Toggles with tag and name. Off is an outline tag with struck-through text. A filter never hides part of the current route.
-
-## 7. Keyboard
+## 6. Keyboard and screen readers
 
 | Key | Action |
 |---|---|
-| `1` to `9` | Choose that next stop |
-| `Tab`, `Enter` | Move through and choose |
-| `Ctrl/Cmd + Z` | Geri al |
-| `Enter` on "Rotayı bitir" | Submit |
-| `+`, `-`, arrows | Zoom and pan when the map has focus |
+| `1`–`9` | Choose that move |
+| `Ctrl`/`Cmd` + `Z` | Geri al |
+| `Esc` | Open or close the pause menu |
+| `Tab`, `Enter` | Move and choose |
 
-A whole task must be solvable without touching the map. Announce each added stop and the transfer count in a polite live region.
+- Every task can be finished without the map.
+- Focus moves to the new screen's heading. Dialogs hold focus and return it when closed.
+- Moves, refusals, hints and results are announced.
 
-## 8. Other screens
+## 7. Other screens
 
-| Screen | Direction |
+| Screen | Composition |
 |---|---|
-| Home | Full map with the gulf at left holding the stacked logo. Play, Günün Görevi and Serbest Yolculuk as a list on the gulf |
-| Briefing | The map zooms to fit start and destination. The panel shows the task, rules, modes and "Başla" |
-| Result | Same layout. The panel becomes the score breakdown; the player's route stays on the map |
-| Comparison | Best known route as a thin ink line beside the player's yellow one, never yellow |
-| Loading | The coastline alone, then lines |
-| Error, no data | Say what is missing and offer one action. Keep the coastline visible |
-| About and data | Plain lime page: sources, dataset date, limits, non-affiliation |
+| Home | Name sign and the ways to play as a departures board |
+| Briefing | The task as a ticket; the stub carries the mastery rule |
+| Results | Olive arrival sign, or terracotta if invalid; score and stamp on the ticket; score rows; your route against the best |
+| Seferberlik | Each chapter is a line and each level a station on it |
+| Yolculuk Günlüğü | Totals, a count per line, achievements as stamps |
 
-Results show the calculation, not praise. Estimated numbers carry "tahmini", balancing values "oyun maliyeti".
+Results show the calculation, not only praise. The best route is a thin ink line beside the player's yellow one.
 
-## 9. Not a navigation app
+## 8. Not a navigation app
 
-Reject a design if it has any of these:
+Reject a design that has:
 
 - a search box as the main control
-- location pins, a "you are here" dot for the real player, or a route in blue
-- arrival times, live status or vehicle icons moving on the map
-- white rounded cards floating over a grey street map
-- operator logos or official signage
+- location pins, or a dot for the player's real position
+- live times or moving vehicles
+- operator logos or copies of official signage
 
-## 10. Review checklist
+## 9. Review checklist
 
 - [ ] Yellow is used only for the player.
-- [ ] The screen works in greyscale.
-- [ ] The gulf is visible and İzmir is recognisable without labels.
+- [ ] The screen still reads in greyscale.
 - [ ] The task can be finished with the keyboard alone.
 - [ ] Every unavailable action explains itself.
-- [ ] Turkish text is checked for `ı/i` and suffixes.
-- [ ] English text 30% longer than Turkish still fits, and so does the reverse.
-- [ ] No gradient, shadow, glass or rounded card has appeared.
+- [ ] Turkish text is checked for `ı`/`i` and suffixes.
 - [ ] No copy implies live data or official status.
 - [ ] Map credits are visible.
+- [ ] Nothing scrolls sideways at 360 px.

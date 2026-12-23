@@ -19,6 +19,7 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Changed
 
+- Documentation now describes the game as built: a rewritten README with a fuller English section, corrected player guide and FAQ, and new versions of the architecture, domain, routing, scoring, data, testing, game, UX and UI documents. The diagram of the replaced layout is gone.
 - The map's land and shoreline now come from OpenStreetMap (© OpenStreetMap contributors, ODbL), simplified to about 20 m (D-023). Coastal stops no longer sit in the sea, and the far İZBAN and bus stops are on land.
 - Interchanges are drawn as one paper station plate joining their stops, instead of overlapping rings and dashed walks; Konak reads as one hub.
 

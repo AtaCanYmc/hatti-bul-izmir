@@ -7,7 +7,7 @@
 
 ### İzmir'in gerçek toplu taşıma ağında rota bulmacası
 
-Metro, İZBAN, tramvay, vapur ve otobüs. Aktarma bütçesine uy, kapalı durakların etrafından dolaş, en verimli rotayla ustalık damgasını al.
+Metro, İZBAN, tramvay, vapur ve otobüsle hedefe var. Aktarma hakkını aşma, kapalı durakların etrafından dolaş, ustalık damgasını al.
 
 [![CI](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/ci.yml)
 [![Pages](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/pages.yml/badge.svg)](https://github.com/AtaCanYmc/hatti-bul-izmir/actions/workflows/pages.yml)
@@ -16,48 +16,55 @@ Metro, İZBAN, tramvay, vapur ve otobüs. Aktarma bütçesine uy, kapalı durakl
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-123b40)
 ![WCAG 2.1 AA](https://img.shields.io/badge/WCAG_2.1-AA-24545a)
 
-**[▶ Tarayıcıda oyna](https://atacanymc.com.tr/hatti-bul-izmir/)** · [Oyuncu Rehberi](docs/PLAYER_GUIDE.md) · [SSS](docs/FAQ.md) · [Belgeler](docs/README.md) · [Beta geri bildirimi](https://github.com/AtaCanYmc/hatti-bul-izmir/issues/new?template=beta_feedback.yml)
+**[▶ Tarayıcıda oyna](https://atacanymc.com.tr/hatti-bul-izmir/)** · [English](#in-english) · [Oyuncu Rehberi](docs/PLAYER_GUIDE.md) · [SSS](docs/FAQ.md) · [Belgeler](docs/README.md) · [Beta geri bildirimi](https://github.com/AtaCanYmc/hatti-bul-izmir/issues/new?template=beta_feedback.yml)
 
 <img src="docs/media/gameplay.gif" alt="Oynanış: Günün Görevi'nde Narlıdere İtfaiye'den Köprü (Deniz)'e metro ve tramvayla rota kurma" width="820" />
 
 </div>
 
-> **Açık beta `0.9.0-beta.1`.** Kurulum, hesap, reklam veya analitik yok. İlerleme yalnızca tarayıcının yerel depolamasında tutulur.
+> **Açık beta `0.9.0-beta.1`.** Ücretsizdir; kurulum, hesap, reklam ve analitik yoktur. İlerlemen yalnızca kendi tarayıcında durur.
 
 ## Neden HATTI BUL?
 
-Toplu taşıma haritası okumak bir beceridir. HATTI BUL bu beceriyi kısa, tekrar oynanabilir bulmacalara çevirir: her görevde gerçek İzmir duraklarından bir başlangıç ve hedef, bir aktarma sınırı ve bazen kapalı bir iskele vardır. Tek bir "doğru cevap" yoktur; süre ve aktarma arasında dengeli her rota ustalık kazanabilir.
+Toplu taşıma haritası okumak bir beceridir. HATTI BUL onu birkaç dakikalık bulmacalara çevirir. Her görev gerçek İzmir duraklarından bir başlangıç ve bir hedef verir. Bazen aktarma hakkın sınırlıdır, bazen de yolunun üstündeki durak kapalıdır.
+
+Tek bir doğru cevap yoktur: daha hızlı bir rota da, daha az aktarmalı bir rota da ustalık kazanabilir.
 
 | Ana menü | Rota planlama | Sonuç ve ustalık |
 | :---: | :---: | :---: |
-| ![Ana menü: körfez haritası, tanıtım turu ve dört oyun modu](docs/media/home-desktop.jpg) | ![Rota planlama: sıradaki kavşaklar, hat ve aktarma seçenekleri](docs/media/planning-desktop.jpg) | ![Sonuç: puan kırılımı, 3/3 ustalık ve paylaşım kartı](docs/media/results-desktop.jpg) |
+| ![Ana menü: oyunun adını taşıyan tabela, oyun modlarını sıralayan sefer panosu ve İzmir haritası](docs/media/home-desktop.jpg) | ![Rota planlama: bulunduğun durağın tabelası, bilet, sıradaki duraklar panosu ve haritada sarı rota](docs/media/planning-desktop.jpg) | ![Sonuç: yeşil varış tabelası, 170 puan, 3/3 ustalık damgası ve puan kalemleri](docs/media/results-desktop.jpg) |
 
 | Seferberlik | Mobil |
 | :---: | :---: |
-| ![Seferberlik: 5 bölüm, 30 aşama](docs/media/campaign-desktop.jpg) | <img src="docs/media/planning-mobile.jpg" alt="Mobil rota planlama" width="260" /> |
+| ![Seferberlik: her bölüm bir hat, her aşama o hatta bir istasyon](docs/media/campaign-desktop.jpg) | <img src="docs/media/planning-mobile.jpg" alt="Mobil rota planlama" width="260" /> |
 
 ## Nasıl oynanır?
 
-1. **Görevi oku:** başlangıç, hedef, aktarma sınırı ve varsa kapalı duraklar.
-2. **Kavşak seç:** her seçenek seni hattın bir sonraki karar noktasına götürür; seçimsiz duraklar tek hamlede geçilir.
-3. **Aktar:** **A** etiketli satırlar aynı istasyonda başka bir hatta yürür. Etiket, gideceğin türü gösterir.
-4. **Bitir:** hedefe varınca **Rotayı bitir**. Daha az süre ve aktarma, daha çok puan.
+1. **Bileti oku.** Başlangıç, hedef, aktarma hakkın ve varsa kapalı duraklar üzerinde yazar.
+2. **Sıradaki durağı seç.** Her satır seni bir sonraki karar noktasına götürür; seçim olmayan duraklar tek hamlede geçilir.
+3. **Aktar.** Yürüyen insan işaretli satırlar yakındaki başka bir durağa yürür. Başka bir hatta binmek bir aktarma hakkı kullanır; "aktarma" etiketi bunu önceden gösterir.
+4. **Bitir.** Hedefe varınca **Rotayı bitir**'e bas. Süren ve aktarman ne kadar azsa puanın o kadar yüksektir; geri almadan bitirirsen planlama puanı da alırsın.
 
-İlk kez mi oynuyorsun? Ana menüdeki **tanıtım turu** bir dakikada metro + tramvay ile bir aktarma yaptırır.
+İlk kez mi oynuyorsun? Ana menüdeki **tanıtım turu**, metro, bir aktarma ve tramvayla oyunu gösterir. Ayrıntılar [Oyuncu Rehberi](docs/PLAYER_GUIDE.md)'nde.
 
-## Özellikler
+## Oyun modları
 
-| | |
+| Mod | Ne yaparsın? |
 | :--- | :--- |
-| 🗺️ **Gerçek ağ** | 5 ulaşım türü, 307 durak, 14 hat, kanıtı kayıtlı 32 yönlü aktarma. Sürümlü, SHA-256 doğrulamalı veri paketi (`2026.12.22-izmir-m14`). |
-| 🎯 **Dört mod** | 30 aşamalı **Seferberlik**; Europe/Istanbul saatine göre herkese aynı **Günün Görevi**; sınırsız, zorluk seçimli **Serbest Yolculuk**; simüle kapanmalı **Kesinti Görevleri**. |
-| 🧭 **Kararlar, tıklamalar değil** | Zorunlu duraklar tek hamlede geçilir, aynı hattın kopyaları birleşir, geçtiğin duraklar listeden çıkar. Günün görevi 14 tıklamadan 5 karara iner. |
-| ⚖️ **Şeffaf puan** | Tamamlama, süre, aktarma ve planlama kalemleri. Ustalık, Pareto (süre × aktarma) dengesine göre 3 kademe: tek "en hızlı" cevap yok. |
-| 💡 **Kademeli ipucu** | 3 seviye; son seviye seçilebilir bir kavşağı adlandırır. İpucu kullanmak ustalığı 2/3 ile sınırlar. |
-| 🟦 **Spoiler'sız paylaşım** | Günün sonucu: puan, ustalık elmasları ve kullanılan türlerin renk kareleri. Durak adı yok. |
-| 🏅 **İlerleme** | 12 başarım, günlük seri ve Yolculuk Günlüğü; hepsi cihazında. |
-| ♿ **Erişilebilir** | Tam klavye kontrolü, ekran okuyucu duyuruları, azaltılmış hareket, odak tuzağı olan diyaloglar; her sürümde axe ile WCAG 2.1 AA denetimi. |
-| 📱 **Her ekranda** | 360 px telefondan 1920 px masaüstüne; harita üstte sabit, panel altta kayar. WebGL yoksa panelden oynamaya devam edersin. |
+| **Günün Görevi** | Her gün herkes için aynı bulmaca. Sonucunu durak adı vermeden paylaşabilirsin. |
+| **Seferberlik** | Beş bölümde 30 aşama. Bölümler sırayla aktarmayı, türleri birleştirmeyi, ara durakları ve kapanmaları öğretir. |
+| **Serbest Yolculuk** | Sınırsız görev, seçtiğin zorlukta. |
+| **Kesinti Görevleri** | Kurgu bir durak kapanmasının etrafından yol bulursun. |
+
+## Öne çıkanlar
+
+- **Gerçek ağ.** Beş türde 307 durak ve 14 hat. Türler arasında yalnız kanıtı kayıtlı 16 aktarma noktası vardır; yakınlığa bakarak bağlantı uydurulmaz.
+- **Açık puan.** Tamamlama, süre, aktarma ve planlama ayrı ayrı görünür; en fazla 170 puan. Ustalık yalnız rotaya bakar.
+- **Kademeli ipucu.** Üç adımda giderek belirginleşir. İpucu alınca ustalık en fazla 2/3 olur.
+- **İstasyon gibi bir arayüz.** Tabela, bilet, sefer panosu ve damga; hepsi basılı bir İzmir haritasının önünde.
+- **Özgün müzik.** "Vapur", planlarken arkada çalan sakin bir döngü. Tek düğmeyle susar.
+- **Herkes için.** Tam klavye kontrolü, ekran okuyucu duyuruları, azaltılmış hareket ve WCAG 2.1 AA denetimi. Harita açılmazsa oyun panelden sürer.
+- **Telefonda da.** 360 piksel genişlikten masaüstüne kadar aynı oyun.
 
 ## Kontroller
 
@@ -82,14 +89,14 @@ Rakamlar depodaki komutlarla ölçülmüştür; tarihleri ve kaynakları [Test S
 
 ## Mimari
 
-Ulaşım şeması, graf, rota motoru ve bulmaca üreticisi React ve MapLibre'den bağımsızdır (`src/`). Oyun canlı API çağırmaz; sürümlü, çevrimdışı veri paketini kullanır. Arayüz (`apps/web/`) bu çekirdeği doğrudan içe aktarır, böylece testler ve oyun aynı motoru çalıştırır.
+Oyunun kuralları arayüzden ayrıdır. `src/` ağı, rotayı, bulmacaları ve puanı bilir; React'i veya haritayı bilmez. `apps/web/` bu çekirdeği kullanır, böylece testler ve oyun aynı motoru çalıştırır. Oyun canlı servis çağırmaz: kaynak dosyalar ve onlardan üretilen, SHA-256 ile doğrulanan veri paketi (`2026.12.22-izmir-m14`) depodadır.
 
 ![İzmir veri ve uygulama hattı: kaynak anlık görüntüsünden sürümlü veri paketine, oradan graf yönlendirmesi, bulmaca motoru ve React + MapLibre arayüzüne](docs/diagrams/pipeline.svg)
 
 | Katman | Teknoloji |
 | :--- | :--- |
-| Çekirdek | TypeScript (strict), bağımlılıksız graf, Dijkstra ve kısıtlı Pareto çözücü |
-| Arayüz | React 19, Vite 6, MapLibre GL 5, KÖRFEZ tasarım tokenları |
+| Çekirdek | TypeScript (strict); çalışma zamanı bağımlılığı yok. Yönlü graf, Dijkstra, kısıtlı Pareto çözücü |
+| Arayüz | React 19, Vite 6, MapLibre GL 5; harita yerel veriden çizilir, karo sunucusu yok |
 | Test | Vitest, Playwright, axe-core |
 | Yayın | GitHub Actions, GitHub Pages, taslak sürüm iş akışı |
 
@@ -99,7 +106,7 @@ Gereksinim: Node.js `>= 22.12.0`.
 
 ```bash
 npm ci
-cd apps/web && npm ci && cd ..
+npm --prefix apps/web ci
 make check
 make web-dev
 ```
@@ -111,22 +118,24 @@ Geliştirme sunucusu `http://localhost:5173/` adresinde açılır.
 
 ```text
 hatti-bul-izmir/
-├── apps/web/              # React, Vite ve MapLibre KÖRFEZ web arayüzü
+├── apps/web/              # React, Vite ve MapLibre oyun arayüzü
 ├── data/
 │   ├── generated/         # Sürümlü 5 modlu İzmir veri paketi (JSON)
 │   ├── sources/izmir/     # Çevrimdışı kaynak anlık görüntüleri ve manifest
 │   └── transfers/         # Kanıtlı aktarma kayıt defteri
-├── design/                # KÖRFEZ tasarım tokenları, logo ve diyagramlar
+├── design/                # Tasarım değerleri, logo, müzik ve diyagram kaynakları
 ├── docs/                  # Ürün, mimari, veri, yönlendirme ve tasarım belgeleri
 ├── src/
 │   ├── adapters/          # ESHOT, İZBAN, Metro, Tramvay ve Vapur adaptörleri
 │   ├── bundle/            # Sürümlü veri paketi üreticisi ve doğrulayıcı
 │   ├── campaign/          # Seferberlik, günlük görev, ustalık, ipucu ve ilerleme
 │   ├── challenges/        # Deterministik bulmaca motoru, kısıtlı çözücü ve puanlama
+│   ├── characters/        # Tohumdan üretilen kurgu yolcular
 │   ├── graph/             # Yönlü çoklu-kenar ulaşım grafı ve doğrulama raporu
 │   ├── pipeline/          # Çevrimdışı 5 modlu veri işleme hattı CLI
 │   ├── routing/           # Dijkstra, oyuncu rota doğrulama ve hamle seçenekleri
 │   ├── snapshot/          # Deterministik mod birleştirici
+│   ├── stories/           # Hikâye kataloğu, metinleri ve yolculukları (önizleme)
 │   ├── transfers/         # Aktarma doğrulama ve yönlü kenar açılımı
 │   └── transit-schema/    # Kanonik veri modeli ve şema doğrulayıcı
 ├── tests/                 # Birim, bütünleştirme, graf ve bulmaca testleri
@@ -141,10 +150,11 @@ hatti-bul-izmir/
 | Komut | Açıklama |
 | :--- | :--- |
 | `make check` | Kök `typecheck`, `lint`, `test`, `build` ile `apps/web` `typecheck` ve `build`. |
-| `make e2e` | Üretim paketini GitHub Pages alt yolunda sunar ve Playwright testlerini tüm tarayıcılarda çalıştırır (ilk kurulum: `cd apps/web && npm run e2e:install`). |
+| `make e2e` | Üretim paketini GitHub Pages alt yolunda sunar ve Playwright testlerini beş tarayıcı kurulumunda çalıştırır (ilk kurulum: `cd apps/web && npm run e2e:install`). |
 | `make benchmark` | 1.000 deterministik tohumda bulmaca üretimi, gecikme ve çeşitlilik raporu. |
+| `make story-benchmark` | Hikâye yolculuklarının çözülebilirlik ve çeşitlilik raporu. |
 | `make dataset-build` | Kaynak anlık görüntülerinden 5 modlu veri paketini yeniden üretir. |
-| `npm run smoke:prod` (`apps/web`) | Canlı sitede varlıkları, meta verileri ve gerçek bir Günün Görevi hamlesini doğrular (`PROD_URL` ile değiştirilebilir). |
+| `npm run smoke:prod` (`apps/web`) | Canlı sitede varlıkları, meta verileri, gerçek bir Günün Görevi hamlesini ve hikâye önizlemesini doğrular (`PROD_URL` ile değiştirilebilir). |
 | `npm run media` (`apps/web`) | README ekran görüntülerini, GIF'i ve sosyal görselleri gerçek üretim paketinden yeniden üretir (ffmpeg gerekir). |
 | `make web-dev` | Vite geliştirme sunucusu. |
 | `make clean` | Derleme çıktılarını temizler. |
@@ -161,7 +171,24 @@ Tüm belgeler kategorilere ayrılmış olarak [docs/README.md](docs/README.md) s
 
 ## In English
 
-**HATTI BUL: İzmir** is a free, open-source browser puzzle game on İzmir's real transit network: metro, İZBAN commuter rail, tram, ferry and bus. Each task gives you a start, a destination, a transfer limit and sometimes a closed pier; you build a route junction by junction and are scored on time and transfers, with mastery awarded to any Pareto-optimal route. There is a 30-level campaign, a daily puzzle shared by everyone (Europe/Istanbul), unlimited free play and disruption tasks. No account, no ads, no analytics; progress stays in your browser. The game UI is Turkish. **[Play in your browser](https://atacanymc.com.tr/hatti-bul-izmir/).**
+**HATTI BUL: İzmir** ("find the line") is a free, open-source puzzle game played on İzmir's real transit network: metro, İZBAN commuter rail, tram, ferry and bus. **[Play it in your browser](https://atacanymc.com.tr/hatti-bul-izmir/)**; the interface is in Turkish.
+
+Each task gives you a start and a destination. Some limit your transfers, others close a stop on your way. You choose the route one junction at a time. There is no single right answer: a faster route and one with fewer transfers can both earn mastery.
+
+- **Four ways to play:** a daily puzzle shared by everyone, a 30-level campaign, unlimited free play, and tasks with a fictional closed stop.
+- **Real data:** 307 stops and 14 routes from İzmir's open data, joined only by 16 reviewed transfers. Travel times are estimates, not live information.
+- **Private by design:** no account, ads or analytics. Progress stays in your browser.
+- **Accessible:** full keyboard play, screen reader announcements, reduced motion, and automated WCAG 2.1 AA checks.
+
+**For developers.** The rules live in a dependency-free TypeScript core (`src/`), separate from the React and MapLibre app (`apps/web/`). The same seed always gives the same puzzle, and published puzzles are pinned by fingerprint tests. You need Node.js 22.12 or newer:
+
+```bash
+npm ci && npm --prefix apps/web ci
+make check
+make web-dev
+```
+
+Start with the [architecture](docs/TECHNICAL_ARCHITECTURE.md), the [scoring rules](docs/CHALLENGES_AND_SCORING.md) and the [contributing guide](CONTRIBUTING.md) (in Turkish).
 
 ## Resmî kurumlarla ilişki ve lisans
 

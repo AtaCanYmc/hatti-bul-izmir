@@ -2,6 +2,8 @@
 
 The identity of HATTI BUL: İzmir: what it stands on, how the logo works, and how it appears on Steam. Colour, type and tokens are specified in [VISUAL_DESIGN_SYSTEM.md](VISUAL_DESIGN_SYSTEM.md); screens in [UI_DESIGN_GUIDELINES.md](UI_DESIGN_GUIDELINES.md). Status: D-012 in [DECISIONS.md](DECISIONS.md).
 
+This page covers the brand: name, logo and store art, in the Körfez direction. The game's own interface now uses Peron (D-022).
+
 ## 1. The name
 
 "Hattı bul" means "find the line". It is an instruction, which is the right tone for a puzzle.

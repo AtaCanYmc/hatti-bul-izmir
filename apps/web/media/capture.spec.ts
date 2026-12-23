@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { challenges, openApp, planMoves, stopName } from "../e2e/helpers.js";
 
 /**
@@ -15,6 +15,16 @@ const ROOT = resolve(here, "../../..");
 const DOCS = join(ROOT, "docs/media");
 const PUBLIC = join(here, "../public");
 mkdirSync(DOCS, { recursive: true });
+
+/** The share text ends with the page's own address, so the local build is served at the public one. */
+const PUBLIC_URL = "https://atacanymc.com.tr/hatti-bul-izmir/";
+async function openAtPublicAddress(page: Page, context: BrowserContext, baseURL: string) {
+  await context.route(`${PUBLIC_URL}**`, async (route) => {
+    const response = await context.request.get(route.request().url().replace(PUBLIC_URL, baseURL));
+    await route.fulfill({ response });
+  });
+  await openApp(page, { path: PUBLIC_URL });
+}
 
 async function playDaily(page: Page, pauseMs: number) {
   const route = planMoves(challenges.daily());
@@ -39,9 +49,9 @@ const settle = (page: Page) => page.waitForTimeout(900);
 const jpg = (page: Page, name: string) =>
   page.screenshot({ path: join(DOCS, `${name}.jpg`), type: "jpeg", quality: 82 });
 
-test("screenshots", async ({ page }) => {
+test("screenshots", async ({ page, context, baseURL }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openApp(page);
+  await openAtPublicAddress(page, context, baseURL!);
   await settle(page);
   await jpg(page, "home-desktop");
 
@@ -88,14 +98,14 @@ test("mobile screenshots", async ({ browser }) => {
   await context.close();
 });
 
-test("gameplay gif", async ({ browser }) => {
+test("gameplay gif", async ({ browser, baseURL }) => {
   test.setTimeout(120_000);
   const videoDir = join(here, "../test-results/media-video");
   rmSync(videoDir, { recursive: true, force: true });
   const size = { width: 1280, height: 720 };
   const context = await browser.newContext({ viewport: size, recordVideo: { dir: videoDir, size } });
   const page = await context.newPage();
-  await openApp(page);
+  await openAtPublicAddress(page, context, baseURL!);
   await page.waitForTimeout(1200);
   await playDaily(page, 700);
   await context.close();

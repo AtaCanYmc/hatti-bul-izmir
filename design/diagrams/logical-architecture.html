@@ -58,7 +58,7 @@
     <div class="diagram-container">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="logical-architecture-title logical-architecture-desc">
   <title id="logical-architecture-title">Logical architecture of HATTI BUL: İzmir</title>
-  <desc id="logical-architecture-desc">Official open transport sources pass through Open Data CS adapters, validation and graph construction into a versioned dataset, which feeds the graph routing and challenge scoring engines before the React and MapLibre client.</desc>
+  <desc id="logical-architecture-desc">Official open transport sources pass through one adapter per mode, validation and graph construction into a versioned dataset, which feeds the graph routing and challenge scoring engines before the React and MapLibre client.</desc>
   <defs>
     <marker id="logical-architecture-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5d4a62"/></marker>
     <marker id="logical-architecture-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#123b40"/></marker>
@@ -92,8 +92,8 @@
 <rect x="80" y="184" width="240" height="64" rx="6" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="1"/>
 <rect x="88" y="190" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>
 <text x="100" y="199" fill="#6b5570" font-size="7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">ADP</text>
-<text x="200" y="222" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Open Data CS adapters</text>
-<text x="200" y="240" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">source SDK · 5 modes</text>
+<text x="200" y="222" fill="#220c29" font-size="12" font-weight="600" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">Source adapters</text>
+<text x="200" y="240" fill="#5d4a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">src/adapters · 5 modes</text>
 <rect x="80" y="272" width="240" height="64" rx="6" fill="#f2f6e9"/>
 <rect x="80" y="272" width="240" height="64" rx="6" fill="#f2f6e9" fill-opacity="1" stroke="#220c29" stroke-opacity="1" stroke-width="1"/>
 <rect x="88" y="278" width="24" height="12" rx="2" fill="none" stroke="#220c29" stroke-opacity="0.4" stroke-width="0.8"/>

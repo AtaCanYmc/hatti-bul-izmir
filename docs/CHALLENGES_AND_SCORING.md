@@ -1,137 +1,91 @@
 # Challenges and Scoring
 
-## 1. Challenge structure
+How a task is made, checked and scored. The code is in [`src/challenges/`](../src/challenges) and [`src/campaign/`](../src/campaign).
 
-A challenge is a deterministic, versioned problem definition.
+## 1. A challenge
 
-```ts
-export interface Challenge {
-  id: string;
-  mode: "daily" | "free_journey" | "scenario";
-  cityId: "izmir";
-  datasetVersion: string;
-  rulesetVersion: string;
-  generatorVersion: string;
-  seed: string;
-  startStopId: string;
-  destinationStopId: string;
-  constraints: ChallengeConstraint[];
-  target?: ChallengeTarget;
-  createdAt: string;
-}
-```
+A `Challenge` is a complete, versioned problem: start, destination, constraints, seed, the dataset, ruleset and generator versions, and a baseline (cost, stops and transfers of the reference route). The same seed and versions always give the same challenge. The clock is never an input; a daily task's seed contains its Istanbul date.
 
-Challenge IDs should be derived or stored consistently. `createdAt` is metadata; deterministic gameplay must depend on the seed and versioned inputs, not the current clock.
+| Constraint | Rule | Where it appears |
+|---|---|---|
+| `maxTransfers` | No more transfers than this | Punch holes on the ticket |
+| `forbiddenStopIds` | Closed stops | Named on the ticket, struck through in the list |
+| `requiredStopIds` | Stops the route must pass | Named on the ticket, tracked while planning, ringed on the map until passed |
+| `allowedModes` | Only these modes | Supported by the engine; no current task uses it as a rule |
 
-## 2. Constraint types
+Breaking any constraint makes the route invalid.
 
-Initial candidates:
+## 2. Generating a puzzle
 
-- `max_transfers`
-- `max_game_cost`
-- `required_modes`
-- `forbidden_modes`
-- `required_stops`
-- `forbidden_stops`
-- `max_route_edges`
+`generatePuzzle` picks a template from the seed and tries candidates until one passes.
 
-Only add a constraint once it has UI representation, engine validation and tests.
+| Template | Idea |
+|---|---|
+| `direct_commute` | A trip with a sensible direct answer |
+| `multimodal_tradeoff` | Several modes, with time against transfers |
+| `waypoint_detour` | A stop to pass on the way |
+| `simulated_disruption` | A closed stop to get around |
 
-## 3. Challenge generation
+A candidate is rejected, and the reason counted, when:
 
-1. Select active dataset and mode set.
-2. Compute eligible connected components.
-3. Select a start and destination from the same eligible component.
-4. Exclude pairs that are too close/easy or too hard according to calibrated thresholds.
-5. Run the baseline solver to verify at least one valid solution.
-6. Evaluate difficulty signals and assign a tier.
-7. Create the challenge with fixed seed and version metadata.
-8. Persist or publish the challenge definition for the daily period.
+- it has no solution, with or without its constraints;
+- it is too short or too long;
+- its template needs several modes or an alternative route and it has none;
+- its difficulty is not the one requested;
+- the best route offers fewer than two real choices (`MIN_CHOICE_POINTS`, D-020).
 
-Never choose two random stops independently and assume a path exists.
+A real choice is a move with at least two open options, counted the way the game offers them. If every attempt fails, the generator falls back to a simpler template and records it. `make benchmark` reports solvability, rejections, choices and speed over 1,000 seeds.
 
-## 4. Avoiding bad challenges
+**Difficulty** is a heuristic over transfers, modes, decision points, waypoints and closures. It has not been calibrated with players.
 
-Reject a candidate when:
+## 3. The modes
 
-- no valid path exists;
-- every solution violates a proposed hard constraint;
-- the best route is a trivial single edge when the challenge expects a puzzle;
-- the task requires an inactive or unverified edge;
-- mode diversity is requested but impossible;
-- the result is too similar to recent challenges, if repetition tracking is enabled.
+| Mode | Source of the task |
+|---|---|
+| Seferberlik | 30 pinned puzzles in five chapters of six. They stay the same when the generator or data changes (D-019, D-020) |
+| Günün Görevi | Seed `daily-YYYY-MM-DD` in `Europe/Istanbul`. No difficulty choice |
+| Serbest Yolculuk | A numbered seed and optional difficulty; no trip repeats within eight tasks |
+| Kesinti Görevleri | As above, always with a closed stop; Karışık or Zor only (D-020) |
+| Tanıtım turu | One pinned puzzle. Not counted in the journal (D-018) |
 
-Challenge validation should be a testable build-time process, not only a runtime assumption.
+A published daily is not changed quietly. When a data change would alter one, the old puzzle is pinned (`src/campaign/pinnedPuzzles.ts`). Tests hold fingerprints of the campaign and pinned dailies.
 
-## 5. Daily challenge fairness
+## 4. Score
 
-- Use `Europe/Istanbul` as the initial daily reset timezone.
-- Pin the dataset version, ruleset version and generator version.
-- Store the challenge seed.
-- Do not silently change the daily challenge after publication.
-- If an upstream data error invalidates a published challenge, mark it invalid and explain the issue rather than secretly replacing its answer.
+Scoring version `2.0.0` (D-021). An invalid route scores 0. A valid one adds these rows, and the result screen shows all of them:
 
-Online leaderboard is not part of MVP, but this versioning design preserves a path to fair competition later.
+| Row | Points |
+|---|---|
+| Completed | +100 |
+| Time | +30 at or below the baseline cost, +15 up to 125% of it, otherwise 0 |
+| Transfers | +20 at or below the baseline, +10 with one more, otherwise 0 |
+| Planning | +20 with no undo, +10 with one, otherwise 0. Resetting a started route counts as an undo |
+| Repeated stop | −15 |
 
-## 6. Free Journey
+The highest score is 170.
 
-Free Journey can use a random seed per session. It should still select reachable pairs and show whether costs are exact, estimated or game-balanced. A player should be able to choose a preferred transport-mode subset if the selected subgraph remains connected.
+## 5. Mastery
 
-## 7. Scoring philosophy
+Mastery judges the route, not how it was found, so undo never affects it. The route score is the total without the planning row.
 
-First evaluate hard constraints. A route that violates a hard condition cannot receive a successful completion score.
+| Tier | Earned when |
+|---|---|
+| 3/3 Ustalık | No hint was used, and either no known route beats this one on both time and transfers, or the route score is at least 145 |
+| 2/3 Verimli | The route score is at least 130, or the route is on that same best front, or it matches a best route's transfers within 125% of its time |
+| 1/3 Tamamlandı | Any other valid route |
 
-Then calculate a transparent score based on a small number of components:
+The set of best routes is the Pareto front from the constrained solver, so a slower route with fewer transfers can earn full mastery.
 
-- base completion points;
-- route-efficiency bonus;
-- transfer-efficiency bonus;
-- required-mode bonus;
-- time/game-cost budget bonus;
-- optional exploration bonus.
+## 6. Hints
 
-Avoid hidden weights. The results UI should explain each component.
+Three steps, each more specific: how many transfers and modes, then a transfer point, then a junction the player can pick now. Any hint caps mastery at 2/3.
 
-## 8. Example scoring model (tuning placeholder)
+## 7. Wording
 
-The values below are provisional game-design parameters, not final balance:
+Costs come partly from timetables and partly from estimates. Say "en iyi rota" for the best route in this dataset, mark times with "~", and never call a route the fastest in reality (D-007).
 
-```text
-score = completionBase
-      + efficiencyBonus
-      + transferBonus
-      + objectiveBonus
-      + explorationBonus
-      - softPenalty
-```
+## 8. Reproducibility
 
-Suggested first test values:
-
-| Component | Provisional value |
-|---|---:|
-| Valid completion | 100 |
-| Meets all optional objectives | up to +40 |
-| Better-than-baseline efficiency | up to +30 |
-| Fewer transfers than target | up to +20 |
-| Meaningful exploration/required mode | up to +10 |
-| Soft inefficiency penalty | up to -30 |
-
-These numbers must be calibrated with test players and should not be treated as committed balance.
-
-## 9. Baseline and optimality language
-
-The engine may compute a baseline route under a specified objective. Distinguish:
-
-- `knownValidRoute`: a valid solution exists.
-- `bestKnownRoute`: best route found by a specified algorithm/objective.
-- `optimalRoute`: use only when the algorithm and objective guarantee optimality for the relevant search space.
-
-Do not say “fastest” unless the objective represents defensible travel time and the model includes the required operational constraints.
-
-## 10. Tie-breaking and score reproducibility
-
-- Scores are pure functions of route, challenge, dataset version, scoring version and the play context (undo count, D-021). `SCORING_VERSION` versions the score rules apart from `RULESET_VERSION`, which seeds puzzle generation.
-- Mastery uses the route score without the planning bonus (`routeScore`), so it depends on the route only.
-- Rounding occurs once at a documented stage.
-- Equivalent routes have deterministic ordering.
-- The result record stores metrics and component breakdown, not only a total score.
+- A score depends only on the route, the challenge, the dataset, the scoring version and the undo count.
+- Equal routes are ordered by fixed rules, never by chance.
+- `SCORING_VERSION` is separate from `RULESET_VERSION` because the ruleset version is part of puzzle generation: a scoring change must not change puzzles.

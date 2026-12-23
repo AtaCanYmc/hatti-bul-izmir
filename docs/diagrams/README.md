@@ -1,24 +1,16 @@
 # Documentation diagrams
 
-Standalone SVG figures embedded in the docs. They use the KÖRFEZ tokens from [`design/tokens.css`](../../design/tokens.css) and are generated from the HTML sources in [`design/diagrams/`](../../design/diagrams).
+SVG figures used in the docs, generated from [`design/diagrams/build.mjs`](../../design/diagrams/build.mjs). They use the brand palette (Körfez) from [`design/tokens.css`](../../design/tokens.css).
 
-| Figure | Embedded in | HTML source |
-|---|---|---|
-| [`pipeline.svg`](pipeline.svg) | [`README.md`](../../README.md) | [`design/diagrams/pipeline.html`](../../design/diagrams/pipeline.html) |
-| [`logical-architecture.svg`](logical-architecture.svg) | [`docs/TECHNICAL_ARCHITECTURE.md`](../TECHNICAL_ARCHITECTURE.md) | [`design/diagrams/logical-architecture.html`](../../design/diagrams/logical-architecture.html) |
-| [`ui-layout.svg`](ui-layout.svg) | [`docs/UI_DESIGN_GUIDELINES.md`](../UI_DESIGN_GUIDELINES.md) | [`design/diagrams/ui-layout.html`](../../design/diagrams/ui-layout.html) |
+| Figure | Used in |
+|---|---|
+| [`pipeline.svg`](pipeline.svg) | [README](../../README.md) |
+| [`logical-architecture.svg`](logical-architecture.svg) | [Technical Architecture](../TECHNICAL_ARCHITECTURE.md) |
 
-Regenerate both the HTML sources and the standalone SVGs with:
+Edit the script, then rebuild the figures:
 
 ```bash
 node design/build.mjs
 ```
 
-The SVGs use inline presentation attributes and system font stacks, so they render without a network request or script. Each figure carries `role="img"` and prefixed `<title>` / `<desc>` IDs.
-
-If the diagram-design skill is installed, check an HTML source before committing:
-
-```bash
-python3 <skill-dir>/scripts/self_check.py design/diagrams/pipeline.html
-python3 <skill-dir>/scripts/verify_geometry.py design/diagrams/pipeline.html
-```
+The SVGs need no network or script, and each has a title and description for screen readers.

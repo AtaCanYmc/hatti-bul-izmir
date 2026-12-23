@@ -220,7 +220,7 @@ Line weights stay constant on screen, not on the map. Bus lines are hidden by de
 | Invalid choice | The stop does not move; the reason appears in the panel |
 | Task solved | The whole route redraws once from start to destination |
 
-Nothing moves without a player action, and next stops do not pulse. With `prefers-reduced-motion`, changes are instant. Sound is undecided (see [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)).
+Nothing moves without a player action, and next stops do not pulse. With `prefers-reduced-motion`, changes are instant. Sound is the "Vapur" loop and short effects, with one mute button (D-024).
 
 ## 9. Rebuilding the assets
 
