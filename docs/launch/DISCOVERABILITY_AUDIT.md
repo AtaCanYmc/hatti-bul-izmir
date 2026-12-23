@@ -9,7 +9,7 @@ First checked 2026-12-21; settings checked again 2026-12-23 with `gh repo view` 
 | HTTPS enforced (Pages) | Off | Settings → Pages → Enforce HTTPS |
 | Topics | `indie-game`, `izmir`, `maplibre`, `open-data`, `puzzle-game`, `transit`, `typescript` | Optional: add `public-transport`, `browser-game`, `gtfs`, `react`, `turkish` |
 | Social preview | Not set | Settings → General → Social preview: upload `docs/media/social-preview-1280x640.png` |
-| Releases | None published. `v0.9.0-beta.1` is an outdated draft | Push tag `v0.9.0-beta.2`, review and publish its draft, then delete the `beta.1` draft |
+| Releases | [`v0.9.0-beta.2`](https://github.com/AtaCanYmc/hatti-bul-izmir/releases/tag/v0.9.0-beta.2) published 2026-12-24 as a pre-release | Done; later versions follow the [release checklist](../RELEASE_CHECKLIST.md) |
 | Labels | Default set + `accessibility`, `beta-feedback`, `data-integrity`, `dependencies` | Done |
 | Discussions | Off | Optional: enable for beta Q&A; otherwise feedback goes through issue forms |
 | Wiki | Published from `docs/wiki/`, synced 2026-12-24 | Copy `Home.md` over again when the version changes |
