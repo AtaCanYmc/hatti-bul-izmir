@@ -19,8 +19,6 @@ Home → Briefing → Planning → Results, then replay, the next task or home.
 
 Four dialogs open over these: Seferberlik (campaign), Yolculuk Günlüğü (journal), the pause menu, and Hakkında ve Veri (sources and limits).
 
-**Known gap:** some tasks require passing a stop on the way. The briefing and planning screens do not name it, except in story mode; the player learns of it only when the route is refused.
-
 ## 3. Interaction rules
 
 - A move is chosen on the map, in the list or with a number key. All three are equal.

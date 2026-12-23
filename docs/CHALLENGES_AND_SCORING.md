@@ -10,7 +10,7 @@ A `Challenge` is a complete, versioned problem: start, destination, constraints,
 |---|---|---|
 | `maxTransfers` | No more transfers than this | Punch holes on the ticket |
 | `forbiddenStopIds` | Closed stops | Named on the ticket, struck through in the list |
-| `requiredStopIds` | Stops the route must pass | Named only on the result screen when missed, and in the story brief. The other briefings do not show it yet |
+| `requiredStopIds` | Stops the route must pass | Named on the ticket, tracked while planning, ringed on the map until passed |
 | `allowedModes` | Only these modes | Supported by the engine; no current task uses it as a rule |
 
 Breaking any constraint makes the route invalid.
