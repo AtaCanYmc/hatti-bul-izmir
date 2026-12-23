@@ -131,6 +131,33 @@
       "grey": 155,
       "none": 104
     },
+    "eyes": {
+      "almond": 188,
+      "hooded": 199,
+      "narrow": 206,
+      "round": 216,
+      "wide": 191
+    },
+    "eyeColor": {
+      "blue": 210,
+      "brown": 196,
+      "dark-brown": 187,
+      "green": 219,
+      "hazel": 188
+    },
+    "brows": {
+      "arched": 188,
+      "soft": 185,
+      "straight": 192,
+      "thick": 215,
+      "thin": 220
+    },
+    "mouth": {
+      "full": 255,
+      "small": 268,
+      "thin": 245,
+      "wide": 232
+    },
     "outfit": {
       "cardigan": 129,
       "denim-jacket": 131,
@@ -140,6 +167,14 @@
       "shirt": 125,
       "sweater": 124,
       "t-shirt": 140
+    },
+    "outfitColor": {
+      "navy": 181,
+      "olive": 171,
+      "petrol": 184,
+      "plum": 151,
+      "rust": 151,
+      "sand": 162
     },
     "accessory": {
       "beanie": 90,

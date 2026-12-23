@@ -38,7 +38,12 @@ export function sampleCharacters(
   seed("skinTone", appearance.skinTones.map((e) => e.id));
   seed("hair", appearance.hairStyles.map((e) => e.id));
   seed("hairColor", [...appearance.hairColors.map((e) => e.id), "none"]);
+  seed("eyes", appearance.eyes.map((e) => e.id));
+  seed("eyeColor", appearance.eyeColors.map((e) => e.id));
+  seed("brows", appearance.brows.map((e) => e.id));
+  seed("mouth", appearance.mouths.map((e) => e.id));
   seed("outfit", appearance.outfits.map((e) => e.id));
+  seed("outfitColor", appearance.outfitColors.map((e) => e.id));
   seed("accessory", [...appearance.accessories.map((e) => e.id), "none"]);
   seed("accessoryCount", ["0", "1", "2"]);
   const bump = (field: string, id: string) => {
@@ -74,7 +79,12 @@ export function sampleCharacters(
     bump("skinTone", a.skinToneId);
     bump("hair", a.hairId);
     bump("hairColor", a.hairColorId ?? "none");
+    bump("eyes", a.eyesId);
+    bump("eyeColor", a.eyeColorId);
+    bump("brows", a.browsId);
+    bump("mouth", a.mouthId);
     bump("outfit", a.outfitId);
+    bump("outfitColor", a.outfitColorId);
     if (a.accessoryIds.length === 0) bump("accessory", "none");
     a.accessoryIds.forEach((x) => bump("accessory", x));
     bump("accessoryCount", String(a.accessoryIds.length));

@@ -119,6 +119,22 @@ describe("character generator", () => {
     expect(report.invalid).toBe(0);
     expect(report.firstIssues).toEqual([]);
     expect(report.uniquePersonIds).toBe(1000);
+    // Every pool of both catalogs is in the report, with every one of its ids.
+    const fieldOf: Record<string, string> = {
+      givenNames: "name", ageBands: "ageBand", occupations: "occupation", contexts: "context",
+      dispositions: "disposition", interests: "interest", routePreferences: "routePreference",
+      faces: "face", skinTones: "skinTone", hairStyles: "hair", hairColors: "hairColor", eyes: "eyes",
+      eyeColors: "eyeColor", brows: "brows", mouths: "mouth", outfits: "outfit", outfitColors: "outfitColor",
+      accessories: "accessory",
+    };
+    for (const cat of [PERSONA_CATALOG, APPEARANCE_CATALOG] as const) {
+      for (const [pool, entries] of Object.entries(cat)) {
+        if (pool === "version") continue;
+        const field = fieldOf[pool];
+        expect(field, `catalog pool ${pool} has no report field`).toBeDefined();
+        for (const e of entries as readonly { id: string }[]) expect(report.distribution[field!]?.[e.id], `${pool}.${e.id}`).toBeDefined();
+      }
+    }
     for (const [field, counts] of Object.entries(report.distribution)) {
       for (const [id, n] of Object.entries(counts)) expect(n, `${field}.${id} never drawn`).toBeGreaterThan(0);
     }
