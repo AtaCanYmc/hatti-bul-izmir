@@ -5,12 +5,10 @@ import { buildTransportGraph } from "../src/graph/index.js";
 import { buildIzmirMultiModalBundle } from "../src/pipeline/index.js";
 import { findShortestPath, validatePlayerRoute, type RouteConstraintSet } from "../src/routing/index.js";
 import { sampleStories } from "../src/stories/sample.js";
-import { AREA_NAMES, modeList, placePhrase, stopPhrase, transferPhrase, withSuffix } from "../src/stories/turkish.js";
+import { AREA_NAMES, placePhrase, stopPhrase, transferPhrase, withSuffix } from "../src/stories/turkish.js";
 import {
-  freshPremise,
   MAX_BRIEF_LENGTH,
   planStory,
-  premiseKey,
   STORY_CATALOG,
   storyOutcome,
   validateStory,
@@ -57,7 +55,7 @@ describe("story catalog", () => {
     expect(STORY_CATALOG.situations.length).toBeGreaterThanOrEqual(12);
     expect(STORY_CATALOG.situations.length).toBeLessThanOrEqual(20);
     expect(STORY_CATALOG.timeBands).toHaveLength(4);
-    expect(STORY_CATALOG.objectiveFamilies).toHaveLength(6);
+    expect(STORY_CATALOG.objectiveFamilies).toHaveLength(5);
   });
 
   it.each<[string, (c: StoryCatalog) => void, string]>([
@@ -107,12 +105,12 @@ describe("story premises", () => {
     expect(checked).toBeGreaterThan(10_000);
   });
 
-  it("is reproducible and pinned for catalog 1.0.0", () => {
+  it("is reproducible and pinned for catalog 1.1.0", () => {
     const { report, stories } = sampleStories(200, "story-03-golden", stops);
     expect(sampleStories(200, "story-03-golden", stops).stories).toEqual(stories);
-    expect(report.versions).toEqual({ storyGenerator: "1.0.0", storyCatalog: "1.0.0" });
+    expect(report.versions).toEqual({ storyGenerator: "1.0.0", storyCatalog: "1.1.0" });
     // A changed plan would change a saved story: bump the generator or catalog version, then re-pin.
-    expect(sha(stories.map((s) => s.plan))).toBe("899d09b1247a9aca");
+    expect(sha(stories.map((s) => s.plan))).toBe("1abb17eac0666916");
   });
 
   it("does not depend on catalog order", () => {
@@ -139,19 +137,6 @@ describe("story premises", () => {
       expect(all).not.toMatch(/[{}]|undefined|null|\s{2}\S/);
       expect(s.copy.brief.match(/[^.\d]\.(?:\s\p{Lu}|$)/gu)!.length).toBeLessThanOrEqual(2);
     }
-  });
-
-  it("avoids a recent premise, from the seed alone, within a bounded number of tries", () => {
-    let recent: string[] = [];
-    for (let i = 0; i < 300; i++) {
-      const p = freshPremise(`fresh-${i}`, recent);
-      const key = premiseKey(p.plan);
-      expect(recent).not.toContain(key);
-      expect(planStory(p.plan.seed, generateCharacter(p.plan.seed).persona)).toEqual(p.plan);
-      recent = [key, ...recent].slice(0, 5);
-    }
-    const every = STORY_CATALOG.situations.flatMap((s) => STORY_CATALOG.objectiveFamilies.map((f) => `${s.id}|${f.id}`));
-    expect(freshPremise("fresh-0", every).plan.seed).toBe("fresh-0");
   });
 });
 
@@ -208,7 +193,6 @@ describe("Turkish copy", () => {
     expect(placePhrase(stop("Güzelyalı (Deniz)", "tram"), "dat")).toBe("Güzelyalı'ya");
     expect(stopPhrase(stop("Güzelyalı (Deniz)", "tram"))).toBe("Güzelyalı (Deniz) tramvay durağı");
     expect(stopPhrase(stop("Göztepe", "ferry"))).toBe("Göztepe vapur iskelesi");
-    expect(modeList(["ferry", "rail", "metro"])).toBe("metro, İZBAN ve vapur");
     expect([0, 1, 2].map(transferPhrase)).toEqual(["aktarmasız", "tek aktarmayla", "iki aktarmayla"]);
     expect(() => withSuffix("Egekent 2", "dat")).toThrow(/suffix/);
   });
@@ -245,7 +229,6 @@ describe("stories and the rules they explain", () => {
   const constraintsFor = (o: StoryObjective): RouteConstraintSet => {
     const base = { startStopId: from.id, targetStopId: route.to.id };
     switch (o.family) {
-      case "allowed-modes": return { ...base, allowedModes: o.modes };
       case "closed-stop": return { ...base, forbiddenStopIds: [o.stop.id] };
       case "transfer-limit": return { ...base, maxTransfers: o.maxTransfers };
       case "visit-stop": return { ...base, requiredStopIds: [o.stop.id] };
@@ -258,13 +241,11 @@ describe("stories and the rules they explain", () => {
     ["closed-stop", { family: "closed-stop", stop: offRoute }, { family: "closed-stop", stop: onRoute }],
     ["visit-stop", { family: "visit-stop", stop: onRoute }, { family: "visit-stop", stop: offRoute }],
     ["transfer-limit", { family: "transfer-limit", maxTransfers: count }, { family: "transfer-limit", maxTransfers: count - 1 }],
-    ["allowed-modes", null, { family: "allowed-modes", modes: ["metro", "tram", "rail"] }],
     ["faster", { family: "faster" }, null],
     ["fewer-transfers", { family: "fewer-transfers" }, null],
   ])("%s: the outcome follows the real validator", (family, kept, broken) => {
     const row = STORY_CATALOG.objectiveFamilies.find((f) => f.id === family)!;
-    const railOnly = (p: StoryPlan) => family !== "allowed-modes" || p.reasonId === "rail-only";
-    const { persona, plan } = premiseWith(family, railOnly);
+    const { persona, plan } = premiseWith(family);
     const play = (objective: StoryObjective) => {
       const constraints = constraintsFor(objective);
       if (row.constraint) expect(constraints[row.constraint]).toBeDefined();
@@ -296,13 +277,11 @@ describe("stories and the rules they explain", () => {
     expect(issues({ family: "visit-stop", stop: stop("Bornova", "metro") })).toBe("");
     expect(issues({ family: "faster" })).toContain('is "faster"');
     expect(issues({ family: "visit-stop", stop: start })).toContain("start or the destination");
-    expect(issues({ family: "visit-stop", stop: stop("Göztepe", "ferry") })).toContain("reads like the destination");
+    expect(issues({ family: "visit-stop", stop: stop("Göztepe", "ferry") })).toContain("reads like the start or the destination");
     expect(() => writeStory(plan, persona, { start, destination, objective: { family: "faster" } })).toThrow(/explains "visit-stop"/);
 
     const limit = premiseWith("transfer-limit");
     expect(issues({ family: "transfer-limit", maxTransfers: 0 }, limit.plan, limit.persona)).toContain("1 to 9");
-    const modes = premiseWith("allowed-modes", (p) => p.reasonId === "no-bus");
-    expect(issues({ family: "allowed-modes", modes: ["bus"] }, modes.plan, modes.persona)).toContain("other modes");
     expect(issues({ family: "visit-stop", stop: stop("Bornova", "metro") }, { ...plan, storyCatalogVersion: "0.9.0" })).toContain("0.9.0");
   });
 });

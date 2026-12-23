@@ -47,22 +47,13 @@ const STOP_NOUN: Record<TransitMode, { nom: string } & Record<TurkishCase, strin
   tram: { nom: "tramvay durağı", dat: "tramvay durağına", loc: "tramvay durağında", abl: "tramvay durağından" },
 };
 
-const MODE_NAME: Record<TransitMode, string> = {
-  bus: "otobüs",
-  ferry: "vapur",
-  metro: "metro",
-  rail: "İZBAN",
-  tram: "tramvay",
-};
-const MODE_ORDER: readonly TransitMode[] = ["metro", "tram", "rail", "ferry", "bus"];
-
 /** The exact stop: "Konak metro istasyonu". Used wherever the rule depends on which stop it is. */
 export function stopPhrase(stop: StoryStop, kase: TurkishCase | "nom" = "nom"): string {
   return `${stop.name} ${STOP_NOUN[stop.mode][kase]}`;
 }
 
 /** Tram platforms carry their side in the name: "Güzelyalı (Deniz)". Sentences drop it, rules keep it. */
-function spokenName(name: string): string {
+export function spokenName(name: string): string {
   return name.replace(/\s*\((?:Deniz|Kara)\)$/, "");
 }
 
@@ -71,12 +62,6 @@ export function placePhrase(stop: StoryStop, kase: TurkishCase): string {
   const name = spokenName(stop.name);
   const possessive = AREA_NAMES.get(name);
   return possessive === undefined ? stopPhrase({ ...stop, name }, kase) : withSuffix(name, kase, possessive);
-}
-
-/** "metro, tramvay ve İZBAN", in the game's usual mode order. */
-export function modeList(modes: readonly TransitMode[]): string {
-  const names = MODE_ORDER.filter((m) => modes.includes(m)).map((m) => MODE_NAME[m]);
-  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} ve ${names.at(-1)!}`;
 }
 
 const NUMBERS = ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on"];

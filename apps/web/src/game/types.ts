@@ -1,6 +1,6 @@
 import type { ChallengeMode, DifficultyTier, MasteryTier, ScoreResult } from "../domain.js";
 
-export type GeneratedMode = Exclude<ChallengeMode, "daily">;
+export type GeneratedMode = Exclude<ChallengeMode, "daily" | "story">;
 
 /** What the player is solving. Puzzles are derived from this, never stored. */
 export type Task =

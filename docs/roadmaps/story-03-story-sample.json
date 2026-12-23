@@ -3,13 +3,13 @@
   "count": 1000,
   "versions": {
     "storyGenerator": "1.0.0",
-    "storyCatalog": "1.0.0"
+    "storyCatalog": "1.1.0"
   },
   "uniqueBriefs": 1000,
-  "uniquePremises": 112,
+  "uniquePremises": 91,
   "fallbacks": 2,
   "longestBrief": 200,
-  "repeatedPremiseInARow": 11,
+  "repeatedPremiseInARow": 16,
   "distribution": {
     "archetype": {
       "appointment": 120,
@@ -24,35 +24,30 @@
       "workday": 118
     },
     "family": {
-      "allowed-modes": 213,
-      "closed-stop": 218,
-      "faster": 46,
-      "fewer-transfers": 64,
-      "transfer-limit": 251,
-      "visit-stop": 208
+      "closed-stop": 278,
+      "faster": 45,
+      "fewer-transfers": 75,
+      "transfer-limit": 319,
+      "visit-stop": 283
     },
     "reason": {
-      "big-box": 20,
-      "closed-explorer": 54,
-      "closed-plain": 95,
-      "closed-usual": 69,
-      "dessert-order": 18,
-      "drop-parcel": 48,
-      "easy-day": 122,
-      "forgotten-umbrella": 43,
-      "heavy-suitcase": 10,
+      "big-box": 27,
+      "closed-explorer": 66,
+      "closed-plain": 125,
+      "closed-usual": 87,
+      "dessert-order": 23,
+      "drop-parcel": 66,
+      "easy-day": 152,
+      "forgotten-umbrella": 64,
+      "heavy-suitcase": 19,
       "in-a-hurry": 23,
-      "lent-book": 55,
-      "no-bus": 126,
-      "no-ferry": 39,
-      "potted-plant": 26,
-      "rail-only": 44,
-      "reads-on-rails": 4,
-      "settles-in": 31,
-      "short-ride": 23,
-      "simple-route": 73,
-      "spare-key": 44,
-      "tired": 33
+      "lent-book": 67,
+      "potted-plant": 23,
+      "settles-in": 36,
+      "short-ride": 22,
+      "simple-route": 98,
+      "spare-key": 63,
+      "tired": 39
     },
     "situation": {
       "appointment": 120,

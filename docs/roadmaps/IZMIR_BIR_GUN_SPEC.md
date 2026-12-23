@@ -37,11 +37,12 @@ Only rules the solver and validator already support. A story may not promise any
 | "Önce X'e uğrayacak" | Visit a stop on the way | `requiredStopIds` | Hard |
 | "X bugün kapalı" | Do not use a closed stop | `forbiddenStopIds` | Hard |
 | "En fazla N aktarma" | Transfer limit | `maxTransfers` | Hard |
-| "Sadece metro ve vapur" | Allowed modes | `allowedModes` | Hard |
 | "Yorgun, az aktarma ister" | Fewer transfers is better | existing mastery (Pareto) | Soft |
 | "Acelesi var" | Faster is better | existing mastery (Pareto) | Soft |
 
 Hard rules show as a rule on the brief and on the ticket, and the result says when one was broken. Soft preferences are labelled "Tercih: … (zorunlu değil)" and never turn a valid route into a failure. Mastery and scoring are unchanged (S-D03).
+
+Allowed modes ("Sadece metro ve vapur") was planned and dropped: on this network the rule never changes the best route (D-029).
 
 Not allowed in a story until a separate decision adds the rule: deadlines in clock time, "must use the ferry" (no required-mode rule exists), fares, walking distance, step-free access, crowding.
 

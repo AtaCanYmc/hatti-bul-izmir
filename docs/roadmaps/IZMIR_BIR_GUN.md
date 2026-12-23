@@ -2,7 +2,7 @@
 
 **Project:** HATTI BUL: İzmir  
 **Working Turkish mode name:** İzmir'in Bir Günü (subject to playtesting)  
-**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026); STORY-02 portraits built, awaiting the maintainer's review (D-027); STORY-03 stories built, awaiting Turkish proofreading (D-028). No story UI yet.  
+**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026); STORY-02 portraits built, awaiting the maintainer's review (D-027); STORY-03 stories built, awaiting Turkish proofreading (D-028); STORY-04 journeys built, phone timing still to be measured (D-029). No story UI yet.  
 **Suggested repository location:** `docs/roadmaps/IZMIR_BIR_GUN.md`  
 **Delivery strategy:** Incremental, gated milestones; one independently reviewable PR per slice where practical.  
 **Owner:** Maintainer.  
@@ -290,7 +290,7 @@ Hard constraints must be visible before play and validated by the same mechanism
 - [x] Short brief: target one or two sentences about motivation; separately show unambiguous objective. Outcome target one sentence tied to actual result. (`writeStory`, `writeOutcome`)
 - [x] Distinguish fiction from route data. Avoid claiming a physically late arrival unless supported by the scenario's clearly simulated time budget. (linter; closures are labelled "oyun kurgusu")
 - [ ] Add content linter/validator for complete required slots, unsupported objective mappings, excessive text length and missing translations; review at least 50 generated briefs with human Turkish proofreading. (The linter is done; the [100-story sheet](story-03-proofreading.md) waits for the maintainer's proofreading)
-- [x] Narrative diversity: reduce recent duplicate trip + premise combinations. Track template and objective family frequency, not just random name permutations. (`freshPremise`; frequencies in [story-03-story-sample.json](story-03-story-sample.json). Repeated trips are STORY-04's part)
+- [x] Narrative diversity: reduce recent duplicate trip + premise combinations. Track template and objective family frequency, not just random name permutations. (`nextJourney`; frequencies in [story-03-story-sample.json](story-03-story-sample.json). Repeated trips are covered too, D-029)
 - [x] Include safe fallback copy for each supported objective. Never disclose a solver's answer in a story or result preview. (`fallbackReason`)
 
 **Exit:** 100 sampled stories readable in Turkish, consistent persona/time/context relationships, no unsupported claims or rule-copy contradictions in review. No LLM runtime.
@@ -299,20 +299,22 @@ Hard constraints must be visible before play and validated by the same mechanism
 
 **Goal:** produce valid, meaningful and deterministic journeys using the existing graph, solver and scoring.
 
-- [ ] Inventory actual solver and routing constraints; choose only those with matching validator support. Any new rule is a separate decision, version and test plan.
-- [ ] Build a constraint builder that maps StoryObjective to the canonical constraint set and/or explicit soft preference.
-- [ ] Select candidate stop pairs and waypoints using graph reachability and verified context labels. Support both graph-first selection and story-first matching with bounded retries.
-- [ ] Use the existing constrained solver and UI-compatible route reconstruction; count actual player choice points. Avoid assuming two open paths both lead to meaningful feasible outcomes.
-- [ ] Keep default minimum 2 choice points for generated story journeys, with any scripted tutorial exception explicitly labeled and excluded from normal pool.
-- [ ] Where practical, measure decision diversity: stop-distinct alternatives, viable non-dominated strategies, dead-end choices, repeated start-destination pairs and transfer complexity.
-- [ ] Hard constraints and soft preferences: no quiet fallback that returns a different objective than advertised. Solver-confirm hard time/required-mode objectives before they can enter the catalog.
-- [ ] Tune difficulty with existing heuristic, honest labels and human tests. A fictional deadline alone must not imply an unsupported real-time clock.
-- [ ] Benchmark 1,000 fixed and 1,000 unseen seeds per supported objective family (or a documented sample budget initially); produce JSON + Markdown summaries.
-- [ ] Report solvability rate, rejection reasons, fallback rate, choice count distribution, feasible alternative strategy count, objective-match rate, unique semantic signatures, latency and corpus coverage.
-- [ ] Ensure bounded failure for isolated/changed graph data and duplicate saturation. Fail visibly or offer a new compatible task, without changing selected objective behind the scenes.
-- [ ] Record exact versions and preserve existing generated/pinned tasks and fingerprints.
+- [x] Inventory actual solver and routing constraints; choose only those with matching validator support. (Allowed modes dropped: it never changes a route here, D-029) Any new rule is a separate decision, version and test plan.
+- [x] Build a constraint builder that maps StoryObjective to the canonical constraint set and/or explicit soft preference.
+- [x] Select candidate stop pairs and waypoints using graph reachability and verified context labels. Support both graph-first selection and story-first matching with bounded retries. (Built story-first: the premise is fixed, then the stops and the rule's stop or limit come from the graph)
+- [x] Use the existing constrained solver and UI-compatible route reconstruction; count actual player choice points. Avoid assuming two open paths both lead to meaningful feasible outcomes.
+- [x] Keep default minimum 2 choice points for generated story journeys, with any scripted tutorial exception explicitly labeled and excluded from normal pool.
+- [x] Where practical, measure decision diversity: stop-distinct alternatives, viable non-dominated strategies, dead-end choices, repeated start-destination pairs and transfer complexity.
+- [x] Hard constraints and soft preferences: no quiet fallback that returns a different objective than advertised. Solver-confirm hard time/required-mode objectives before they can enter the catalog.
+- [ ] Tune difficulty with existing heuristic, honest labels and human tests. A fictional deadline alone must not imply an unsupported real-time clock. (Existing heuristic and labels kept; human tests are still to come)
+- [x] Benchmark 1,000 fixed and 1,000 unseen seeds per supported objective family (or a documented sample budget initially); produce JSON + Markdown summaries. ([summary](story-04-benchmark.md), [data](story-04-benchmark.json))
+- [x] Report solvability rate, rejection reasons, fallback rate, choice count distribution, feasible alternative strategy count, objective-match rate, unique semantic signatures, latency and corpus coverage.
+- [x] Ensure bounded failure for isolated/changed graph data and duplicate saturation. Fail visibly or offer a new compatible task, without changing selected objective behind the scenes.
+- [x] Record exact versions and preserve existing generated/pinned tasks and fingerprints.
 
 **Exit:** acceptance corpus has 100% valid solvable generated journeys, 100% hard-objective agreement, 0 accepted zero-choice journeys, and no silent mismatch. Target 95%+ distinct semantic signatures in a 1,000-seed corpus if feasible; document network limits rather than gaming the metric. Provisional desktop generation p95 <50 ms excluding map/first load; measure on mobile and revise budget before acceptance. Existing benchmark stays within agreed tolerance.
+
+**Status:** met on desktop. Open: the phone measurement, and the distinctness target holds for the mix of families but not inside the soft and transfer-limit families (D-029).
 
 ### STORY-05 — MVP UI and one complete playable loop (M–L)
 

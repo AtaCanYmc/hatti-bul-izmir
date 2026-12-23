@@ -11,7 +11,7 @@ import type { TransitMode } from "../transit-schema/index.js";
 /** How a premise is drawn from the catalog. Bump when the sampling procedure changes. */
 export const STORY_GENERATOR_VERSION = "1.0.0" as const;
 /** Bump when an entry or its wording changes. */
-export const STORY_CATALOG_VERSION = "1.0.0" as const;
+export const STORY_CATALOG_VERSION = "1.1.0" as const;
 
 export type TimeBandId = "morning" | "midday" | "afternoon" | "evening";
 export type OriginContext = "home" | "work" | "out";
@@ -19,7 +19,6 @@ export type DestinationContext = "appointment" | "errand" | "family" | "friend" 
 export type SocialContext = "alone" | "classmates" | "family" | "friend";
 
 export type ObjectiveFamilyId =
-  | "allowed-modes"
   | "closed-stop"
   | "faster"
   | "fewer-transfers"
@@ -33,9 +32,12 @@ export interface StoryStop {
   mode: TransitMode;
 }
 
-/** What the player must (or would like to) do, with its parameters. The source of truth, never the text. */
+/**
+ * What the player must (or would like to) do, with its parameters. The source of truth, never the
+ * text. There is no "only these modes" rule: on this network a banned mode is either the only way
+ * between two stops or never on the best route, so the rule could not matter (D-029).
+ */
 export type StoryObjective =
-  | { family: "allowed-modes"; modes: readonly TransitMode[] }
   | { family: "closed-stop"; stop: StoryStop }
   | { family: "faster" }
   | { family: "fewer-transfers" }
@@ -95,8 +97,6 @@ export interface Situation {
 export interface Reason {
   id: string;
   family: ObjectiveFamilyId;
-  /** For `allowed-modes`: the modes the sentence allows. Empty for every other family. */
-  modes: readonly TransitMode[];
   /** Situations it fits by archetype; empty means any. */
   archetypeIds: readonly string[];
   excludesSituationIds: readonly string[];

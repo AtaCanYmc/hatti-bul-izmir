@@ -24,18 +24,19 @@ Briefs are at most 200 characters.
 - Varınca: Doğa iki aktarmayla Konak'a vardı.
 - Kural bozulunca: Doğa üç aktarmayla gitti; sınır iki aktarmaydı.
 
-**4. Ekin, öğle** (`stroll` + `tired`)
+**4. Ekin, öğle** (`stroll` + `simple-route`)
 
-- Ekin hafta sonunu değerlendiriyor; bu öğlen gezmek için Şelale Parkı otobüs durağına gidiyor. Bugün biraz yorgun; ne kadar az aktarma, o kadar iyi.
-- Kural: Tercih: az aktarma (zorunlu değil)
-- Varınca: Ekin, Şelale Parkı otobüs durağına vardı; gezinti başlıyor.
+- Ekin hafta sonunu değerlendiriyor; bu öğlen gezmek için İzmirspor metro istasyonuna gidiyor. Karışık yolları sevmiyor; en fazla üç aktarma yapacak.
+- Kural: En fazla üç aktarma
+- Varınca: Ekin, İzmirspor metro istasyonuna vardı; gezinti başlıyor.
+- Kural bozulunca: Ekin dört aktarmayla gitti; sınır üç aktarmaydı.
 
-**5. Barış, akşamüstü** (`old-friend` + `closed-plain`)
+**5. Barış, akşamüstü** (`old-friend` + `potted-plant`)
 
-- Barış bu akşamüstü uzun süredir görmediği bir arkadaşıyla Açelya otobüs durağında buluşacak. Ancak Güzelyalı (Deniz) tramvay durağı bugün kapalı; başka bir yol bulması gerek.
-- Kural: Kapalı (oyun kurgusu): Güzelyalı (Deniz) tramvay durağı
+- Barış bu akşamüstü uzun süredir görmediği bir arkadaşıyla Açelya otobüs durağında buluşacak. Hediye olarak saksıda bir çiçek taşıyor; en fazla üç aktarma yapabilir.
+- Kural: En fazla üç aktarma
 - Varınca: Barış arkadaşına kavuştu; anlatacak çok şey birikmiş.
-- Kural bozulunca: Güzelyalı (Deniz) tramvay durağı kapalıydı; rota geçerli değil.
+- Kural bozulunca: Barış dört aktarmayla gitti; sınır üç aktarmaydı.
 
 **6. Evren, akşamüstü** (`appointment` + `simple-route`)
 
@@ -44,19 +45,19 @@ Briefs are at most 200 characters.
 - Varınca: Evren, Eşrefpaşa otobüs durağına iki aktarmayla vardı.
 - Kural bozulunca: Evren üç aktarmayla gitti; sınır iki aktarmaydı.
 
-**7. Can, öğle** (`appointment` + `easy-day`)
+**7. Can, öğle** (`appointment` + `spare-key`)
 
-- Can bu öğlen bir randevu için Şehitlik otobüs durağına gidiyor. Bugün kolay bir yol istiyor; en fazla bir aktarma yapacak.
-- Kural: En fazla bir aktarma
-- Varınca: Can tek aktarmayla Şehitlik otobüs durağına vardı.
-- Kural bozulunca: Can iki aktarmayla gitti; sınır bir aktarmaydı.
+- Can bu öğlen bir randevu için Şehitlik otobüs durağına gidiyor. Önce Söğüt otobüs durağına uğrayıp yedek anahtarını alacak.
+- Kural: Uğra: Söğüt otobüs durağı
+- Varınca: Can yedek anahtarını aldı ve Şehitlik otobüs durağına vardı.
+- Kural bozulunca: Can, Söğüt otobüs durağına uğramadı; yedek anahtarını alamadı.
 
-**8. Şafak, akşamüstü** (`home-after-work` + `closed-plain`)
+**8. Şafak, akşamüstü** (`home-after-work` + `easy-day`)
 
-- Şafak bu akşamüstü işten çıktı; eve dönmek için Egekent 2 İZBAN istasyonuna gidiyor. Ancak Fahrettin Altay tramvay durağı bugün kapalı; başka bir yol bulması gerek.
-- Kural: Kapalı (oyun kurgusu): Fahrettin Altay tramvay durağı
-- Varınca: Şafak kapalı durağa uğramadan Egekent 2 İZBAN istasyonuna vardı.
-- Kural bozulunca: Fahrettin Altay tramvay durağı kapalıydı; rota geçerli değil.
+- Şafak bu akşamüstü işten çıktı; eve dönmek için Egekent 2 İZBAN istasyonuna gidiyor. Bugün kolay bir yol istiyor; en fazla üç aktarma yapacak.
+- Kural: En fazla üç aktarma
+- Varınca: Şafak üç aktarmayla Egekent 2 İZBAN istasyonuna vardı.
+- Kural bozulunca: Şafak dört aktarmayla gitti; sınır üç aktarmaydı.
 
 **9. Doğa, sabah** (`seaside` + `lent-book`)
 
@@ -72,19 +73,18 @@ Briefs are at most 200 characters.
 - Varınca: Yağmur kitabını geri aldı ve Kaymakamlık İstasyon otobüs durağına vardı.
 - Kural bozulunca: Yağmur, Mavişehir'e uğramadı; kitabını geri alamadı.
 
-**11. Doğa, öğle** (`work-shift` + `easy-day`)
+**11. Doğa, öğle** (`work-shift` + `drop-parcel`)
 
-- Doğa bu öğlen işe gitmek için Hasan Hüseyinler otobüs durağına doğru yola çıkıyor. Bugün kolay bir yol istiyor; en fazla üç aktarma yapacak.
-- Kural: En fazla üç aktarma
+- Doğa bu öğlen işe gitmek için Hasan Hüseyinler otobüs durağına doğru yola çıkıyor. Yolda Selçuk İZBAN istasyonuna uğrayıp bir paket bırakacak.
+- Kural: Uğra: Selçuk İZBAN istasyonu
 - Varınca: Doğa, Hasan Hüseyinler otobüs durağına vardı; mesaisi başlıyor.
-- Kural bozulunca: Doğa dört aktarmayla gitti; sınır üç aktarmaydı.
+- Kural bozulunca: Doğa, Selçuk İZBAN istasyonuna uğramadı; paket hâlâ elinde.
 
-**12. Ilgaz, akşam** (`surprise` + `closed-plain`)
+**12. Ilgaz, akşam** (`surprise` + `in-a-hurry`)
 
-- Ilgaz bu akşam bir arkadaşına sürpriz yapacak; Şirinyer PTT otobüs durağına gidiyor. Ancak Güzelyalı (Kara) tramvay durağı bugün kapalı; başka bir yol bulması gerek.
-- Kural: Kapalı (oyun kurgusu): Güzelyalı (Kara) tramvay durağı
+- Ilgaz bu akşam bir arkadaşına sürpriz yapacak; Kaymakamlık İstasyon otobüs durağına gidiyor. Acelesi var; kısa süren bir yol arıyor.
+- Kural: Tercih: kısa süre (zorunlu değil)
 - Varınca: Ilgaz arkadaşını şaşırttı; sürpriz tuttu.
-- Kural bozulunca: Güzelyalı (Kara) tramvay durağı kapalıydı; rota geçerli değil.
 
 **13. Bilge, öğle** (`appointment` + `forgotten-umbrella`)
 
@@ -107,19 +107,19 @@ Briefs are at most 200 characters.
 - Varınca: Yağmur, Ata Sanayi tramvay durağına vardı; artık eve çok az kaldı.
 - Kural bozulunca: Yağmur, Konak İskele tramvay durağına uğramadı; paket hâlâ elinde.
 
-**16. Deniz, akşamüstü** (`home-after-work` + `no-bus`)
+**16. Deniz, akşamüstü** (`home-after-work` + `closed-explorer`)
 
-- Deniz bu akşamüstü işten çıktı; eve dönmek için Ataşehir tramvay durağına gidiyor. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Deniz, Ataşehir tramvay durağına vardı; iş günü geride kaldı.
-- Kural bozulunca: Deniz izin verilmeyen bir araca bindi; rota geçerli değil.
+- Deniz bu akşamüstü işten çıktı; eve dönmek için Bayraklı'ya gidiyor. Bugün Balçova İstasyon otobüs durağı kapalı; yeni bir yol denemek için iyi bir gün.
+- Kural: Kapalı (oyun kurgusu): Balçova İstasyon otobüs durağı
+- Varınca: Deniz, Bayraklı'ya vardı; iş günü geride kaldı.
+- Kural bozulunca: Balçova İstasyon otobüs durağı kapalıydı; rota geçerli değil.
 
-**17. Gökçe, akşamüstü** (`friend-tea` + `easy-day`)
+**17. Gökçe, akşamüstü** (`friend-tea` + `dessert-order`)
 
-- Gökçe bu akşamüstü Karabağlar'da bir arkadaşıyla buluşup çay içecek. Bugün kolay bir yol istiyor; en fazla bir aktarma yapacak.
-- Kural: En fazla bir aktarma
-- Varınca: Gökçe tek aktarmayla Karabağlar'a vardı.
-- Kural bozulunca: Gökçe iki aktarmayla gitti; sınır bir aktarmaydı.
+- Gökçe bu akşamüstü Karabağlar'da bir arkadaşıyla buluşup çay içecek. Önce İkinci Nizamiye otobüs durağına uğrayıp sipariş ettiği tatlıyı alacak.
+- Kural: Uğra: İkinci Nizamiye otobüs durağı
+- Varınca: Gökçe tatlıyı aldı ve Karabağlar'a vardı.
+- Kural bozulunca: Gökçe, İkinci Nizamiye otobüs durağına uğramadı; tatlıyı alamadı.
 
 **18. Barış, öğle** (`family-move` + `dessert-order`)
 
@@ -149,18 +149,19 @@ Briefs are at most 200 characters.
 - Varınca: Bilge paketi bıraktı ve Adnan Saygun Sanat Merkezi otobüs durağına vardı.
 - Kural bozulunca: Bilge, Ege Serbest Bölge otobüs durağına uğramadı; paket hâlâ elinde.
 
-**22. Şafak, akşamüstü** (`shopping` + `tired`)
+**22. Şafak, akşamüstü** (`shopping` + `simple-route`)
 
-- Şafak bu akşamüstü alışveriş için Kaymakamlık İstasyon otobüs durağına gidiyor; listesi uzun. Bugün biraz yorgun; ne kadar az aktarma, o kadar iyi.
-- Kural: Tercih: az aktarma (zorunlu değil)
-- Varınca: Şafak, Kaymakamlık İstasyon otobüs durağına tek aktarmayla vardı.
+- Şafak bu akşamüstü alışveriş için Narlıdere İtfaiye metro istasyonuna gidiyor; listesi uzun. Karışık yolları sevmiyor; en fazla iki aktarma yapacak.
+- Kural: En fazla iki aktarma
+- Varınca: Şafak, Narlıdere İtfaiye metro istasyonuna iki aktarmayla vardı.
+- Kural bozulunca: Şafak üç aktarmayla gitti; sınır iki aktarmaydı.
 
-**23. Aydın, akşam** (`old-friend` + `no-bus`)
+**23. Aydın, akşam** (`old-friend` + `closed-explorer`)
 
-- Aydın bu akşam uzun süredir görmediği bir arkadaşıyla Karşıyaka'da buluşacak. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Aydın otobüse binmeden Karşıyaka'ya vardı.
-- Kural bozulunca: Aydın izin verilmeyen bir araca bindi; rota geçerli değil.
+- Aydın bu akşam uzun süredir görmediği bir arkadaşıyla Atakent'te buluşacak. Bugün Fahrettin Altay Meydan 9 otobüs durağı kapalı; yeni bir yol denemek için iyi bir gün.
+- Kural: Kapalı (oyun kurgusu): Fahrettin Altay Meydan 9 otobüs durağı
+- Varınca: Aydın yeni bir yol denedi ve Atakent'e vardı.
+- Kural bozulunca: Fahrettin Altay Meydan 9 otobüs durağı kapalıydı; rota geçerli değil.
 
 **24. Şafak, öğle** (`old-friend` + `dessert-order`)
 
@@ -169,26 +170,26 @@ Briefs are at most 200 characters.
 - Varınca: Şafak tatlıyı aldı ve Nazım Hikmet Ran tramvay durağına vardı.
 - Kural bozulunca: Şafak, Dokuz Eylül Hastanesi İstasyon otobüs durağına uğramadı; tatlıyı alamadı.
 
-**25. Can, akşamüstü** (`appointment` + `closed-plain`)
+**25. Can, akşamüstü** (`appointment` + `easy-day`)
 
-- Can bu akşamüstü bir randevu için Hatundere İZBAN istasyonuna gidiyor. Ancak Leylak otobüs durağı bugün kapalı; başka bir yol bulması gerek.
-- Kural: Kapalı (oyun kurgusu): Leylak otobüs durağı
+- Can bu akşamüstü bir randevu için Hatundere İZBAN istasyonuna gidiyor. Bugün kolay bir yol istiyor; en fazla bir aktarma yapacak.
+- Kural: En fazla bir aktarma
 - Varınca: Can, Hatundere İZBAN istasyonuna vardı; şimdi sıra randevusunda.
-- Kural bozulunca: Leylak otobüs durağı kapalıydı; rota geçerli değil.
+- Kural bozulunca: Can iki aktarmayla gitti; sınır bir aktarmaydı.
 
-**26. Sevgi, akşamüstü** (`old-friend` + `rail-only`)
+**26. Sevgi, akşamüstü** (`old-friend` + `closed-plain`)
 
-- Sevgi bu akşamüstü uzun süredir görmediği bir arkadaşıyla Karşıyaka İskele tramvay durağında buluşacak. Bugün yalnız raylı sistemle gitmek istiyor.
-- Kural: Yalnız metro, tramvay ve İZBAN
-- Varınca: Sevgi yalnız raylı sistemle Karşıyaka İskele tramvay durağına vardı.
-- Kural bozulunca: Sevgi izin verilmeyen bir araca bindi; rota geçerli değil.
+- Sevgi bu akşamüstü uzun süredir görmediği bir arkadaşıyla Narlıdere Belediye otobüs durağında buluşacak. Ancak Esbaş İZBAN istasyonu bugün kapalı; başka bir yol bulması gerek.
+- Kural: Kapalı (oyun kurgusu): Esbaş İZBAN istasyonu
+- Varınca: Sevgi kapalı durağa uğramadan Narlıdere Belediye otobüs durağına vardı.
+- Kural bozulunca: Esbaş İZBAN istasyonu kapalıydı; rota geçerli değil.
 
-**27. Tuna, akşamüstü** (`birthday` + `no-bus`)
+**27. Tuna, akşamüstü** (`birthday` + `closed-explorer`)
 
-- Tuna bu akşamüstü ailesiyle bir doğum günü kutlayacak; Turan İZBAN istasyonuna gidiyor. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
+- Tuna bu akşamüstü ailesiyle bir doğum günü kutlayacak; Şirinyer Pazar Yeri otobüs durağına gidiyor. Bugün Bornova metro istasyonu kapalı; yeni bir yol denemek için iyi bir gün.
+- Kural: Kapalı (oyun kurgusu): Bornova metro istasyonu
 - Varınca: Tuna kutlamaya katıldı; pasta kesilebilir.
-- Kural bozulunca: Tuna izin verilmeyen bir araca bindi; rota geçerli değil.
+- Kural bozulunca: Bornova metro istasyonu kapalıydı; rota geçerli değil.
 
 **28. Sevgi, sabah** (`shopping` + `drop-parcel`)
 
@@ -211,12 +212,12 @@ Briefs are at most 200 characters.
 - Varınca: Yaz üç aktarmayla Balçova İstasyon otobüs durağına vardı.
 - Kural bozulunca: Yaz dört aktarmayla gitti; sınır üç aktarmaydı.
 
-**31. Doğa, öğle** (`class` + `no-bus`)
+**31. Doğa, öğle** (`class` + `closed-usual`)
 
-- Doğa bu öğlen ders için Bornova'ya gidiyor. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Doğa, Bornova'ya vardı; ders notları çantasında.
-- Kural bozulunca: Doğa izin verilmeyen bir araca bindi; rota geçerli değil.
+- Doğa bu öğlen ders için Kaymakkuyu otobüs durağına gidiyor. Genelde Gazi Bulvarı tramvay durağından geçer ama orası bugün kapalı.
+- Kural: Kapalı (oyun kurgusu): Gazi Bulvarı tramvay durağı
+- Varınca: Doğa, Kaymakkuyu otobüs durağına vardı; ders notları çantasında.
+- Kural bozulunca: Gazi Bulvarı tramvay durağı kapalıydı; rota geçerli değil.
 
 **32. Can, akşamüstü** (`stroll` + `forgotten-umbrella`)
 
@@ -232,12 +233,12 @@ Briefs are at most 200 characters.
 - Varınca: Sevgi iki aktarmayla Göztepe'ye vardı.
 - Kural bozulunca: Sevgi üç aktarmayla gitti; sınır iki aktarmaydı.
 
-**34. Aydın, akşamüstü** (`home-after-outing` + `no-bus`)
+**34. Aydın, akşamüstü** (`home-after-outing` + `closed-plain`)
 
-- Aydın bütün gün dışarıdaydı; bu akşamüstü Şemikler İZBAN istasyonuna, oradan da evine geçecek. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Aydın, Şemikler İZBAN istasyonuna vardı; artık eve çok az kaldı.
-- Kural bozulunca: Aydın izin verilmeyen bir araca bindi; rota geçerli değil.
+- Aydın bütün gün dışarıdaydı; bu akşamüstü Elka otobüs durağına, oradan da evine geçecek. Ancak Redresör otobüs durağı bugün kapalı; başka bir yol bulması gerek.
+- Kural: Kapalı (oyun kurgusu): Redresör otobüs durağı
+- Varınca: Aydın, Elka otobüs durağına vardı; artık eve çok az kaldı.
+- Kural bozulunca: Redresör otobüs durağı kapalıydı; rota geçerli değil.
 
 **35. Can, öğle** (`work-meeting` + `forgotten-umbrella`)
 
@@ -246,11 +247,12 @@ Briefs are at most 200 characters.
 - Varınca: Can şemsiyesine kavuştu ve Özcan Sitesi otobüs durağına vardı.
 - Kural bozulunca: Can, Orcaner otobüs durağına uğramadı; şemsiyesi orada kaldı.
 
-**36. Aydın, sabah** (`shopping` + `in-a-hurry`)
+**36. Aydın, sabah** (`shopping` + `easy-day`)
 
-- Aydın bu sabah alışveriş için Turan İZBAN istasyonuna gidiyor; listesi uzun. Acelesi var; kısa süren bir yol arıyor.
-- Kural: Tercih: kısa süre (zorunlu değil)
-- Varınca: Aydın, Turan İZBAN istasyonuna yaklaşık 24 dakikada vardı.
+- Aydın bu sabah alışveriş için Şirinyer'e gidiyor; listesi uzun. Bugün kolay bir yol istiyor; en fazla bir aktarma yapacak.
+- Kural: En fazla bir aktarma
+- Varınca: Aydın tek aktarmayla Şirinyer'e vardı.
+- Kural bozulunca: Aydın iki aktarmayla gitti; sınır bir aktarmaydı.
 
 **37. Yağmur, akşam** (`family-dinner` + `spare-key`)
 
@@ -259,12 +261,12 @@ Briefs are at most 200 characters.
 - Varınca: Yağmur yedek anahtarını aldı ve Gazikent Muhtarlık otobüs durağına vardı.
 - Kural bozulunca: Yağmur, Emrez otobüs durağına uğramadı; yedek anahtarını alamadı.
 
-**38. Tuna, akşam** (`home-after-outing` + `no-bus`)
+**38. Tuna, akşam** (`home-after-outing` + `closed-usual`)
 
-- Tuna bütün gün dışarıdaydı; bu akşam A.A.S.S.M. tramvay durağına, oradan da evine geçecek. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Tuna otobüse binmeden A.A.S.S.M. tramvay durağına vardı.
-- Kural bozulunca: Tuna izin verilmeyen bir araca bindi; rota geçerli değil.
+- Tuna bütün gün dışarıdaydı; bu akşam Kantar otobüs durağına, oradan da evine geçecek. Genelde Eşrefpaşa otobüs durağından geçer ama orası bugün kapalı.
+- Kural: Kapalı (oyun kurgusu): Eşrefpaşa otobüs durağı
+- Varınca: Tuna alıştığı yol kapalıyken de Kantar otobüs durağına vardı.
+- Kural bozulunca: Eşrefpaşa otobüs durağı kapalıydı; rota geçerli değil.
 
 **39. Deniz, akşamüstü** (`home-after-outing` + `closed-usual`)
 
@@ -273,19 +275,19 @@ Briefs are at most 200 characters.
 - Varınca: Deniz alıştığı yol kapalıyken de Siteler otobüs durağına vardı.
 - Kural bozulunca: Gaziemir PTT otobüs durağı kapalıydı; rota geçerli değil.
 
-**40. Aydın, akşam** (`friend-tea` + `no-bus`)
+**40. Aydın, akşam** (`friend-tea` + `closed-usual`)
 
-- Aydın bu akşam Karşıyaka İskele tramvay durağında bir arkadaşıyla buluşup çay içecek. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Aydın otobüse binmeden Karşıyaka İskele tramvay durağına vardı.
-- Kural bozulunca: Aydın izin verilmeyen bir araca bindi; rota geçerli değil.
+- Aydın bu akşam Kavaflar otobüs durağında bir arkadaşıyla buluşup çay içecek. Genelde Çağdaş İstasyon otobüs durağından geçer ama orası bugün kapalı.
+- Kural: Kapalı (oyun kurgusu): Çağdaş İstasyon otobüs durağı
+- Varınca: Aydın alıştığı yol kapalıyken de Kavaflar otobüs durağına vardı.
+- Kural bozulunca: Çağdaş İstasyon otobüs durağı kapalıydı; rota geçerli değil.
 
-**41. Yaz, öğle** (`shopping` + `no-bus`)
+**41. Yaz, öğle** (`shopping` + `closed-usual`)
 
-- Yaz bu öğlen alışveriş için Selçuk İZBAN istasyonuna gidiyor; listesi uzun. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Yaz, Selçuk İZBAN istasyonuna vardı; alışveriş listesi elinde.
-- Kural bozulunca: Yaz izin verilmeyen bir araca bindi; rota geçerli değil.
+- Yaz bu öğlen alışveriş için Aktepe otobüs durağına gidiyor; listesi uzun. Genelde İşçievleri otobüs durağından geçer ama orası bugün kapalı.
+- Kural: Kapalı (oyun kurgusu): İşçievleri otobüs durağı
+- Varınca: Yaz, Aktepe otobüs durağına vardı; alışveriş listesi elinde.
+- Kural bozulunca: İşçievleri otobüs durağı kapalıydı; rota geçerli değil.
 
 **42. Bilge, akşamüstü** (`repair-pickup` + `spare-key`)
 
@@ -308,12 +310,12 @@ Briefs are at most 200 characters.
 - Varınca: Şafak, Güzelyalı'ya vardı; artık eve çok az kaldı.
 - Kural bozulunca: Şafak, Biçerova İZBAN istasyonuna uğramadı; paket hâlâ elinde.
 
-**45. Doğa, sabah** (`work-meeting` + `closed-plain`)
+**45. Doğa, sabah** (`work-meeting` + `easy-day`)
 
-- Doğa bu sabah bir iş görüşmesi için Dirayet Süren İlkokulu otobüs durağına gidiyor. Ancak Manolya otobüs durağı bugün kapalı; başka bir yol bulması gerek.
-- Kural: Kapalı (oyun kurgusu): Manolya otobüs durağı
-- Varınca: Doğa kapalı durağa uğramadan Dirayet Süren İlkokulu otobüs durağına vardı.
-- Kural bozulunca: Manolya otobüs durağı kapalıydı; rota geçerli değil.
+- Doğa bu sabah bir iş görüşmesi için Dirayet Süren İlkokulu otobüs durağına gidiyor. Bugün kolay bir yol istiyor; en fazla iki aktarma yapacak.
+- Kural: En fazla iki aktarma
+- Varınca: Doğa iki aktarmayla Dirayet Süren İlkokulu otobüs durağına vardı.
+- Kural bozulunca: Doğa üç aktarmayla gitti; sınır iki aktarmaydı.
 
 **46. Nur, öğle** (`stroll` + `drop-parcel`)
 
@@ -322,33 +324,30 @@ Briefs are at most 200 characters.
 - Varınca: Nur paketi bıraktı ve Yağhaneler otobüs durağına vardı.
 - Kural bozulunca: Nur, Eşrefpaşa otobüs durağına uğramadı; paket hâlâ elinde.
 
-**47. Evren, akşam** (`birthday` + `no-bus`)
+**47. Evren, akşam** (`birthday` + `closed-plain`)
 
-- Evren bu akşam ailesiyle bir doğum günü kutlayacak; Halkapınar'a gidiyor. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
+- Evren bu akşam ailesiyle bir doğum günü kutlayacak; İstiklal otobüs durağına gidiyor. Ancak Işıklı Parkı otobüs durağı bugün kapalı; başka bir yol bulması gerek.
+- Kural: Kapalı (oyun kurgusu): Işıklı Parkı otobüs durağı
 - Varınca: Evren kutlamaya katıldı; pasta kesilebilir.
-- Kural bozulunca: Evren izin verilmeyen bir araca bindi; rota geçerli değil.
+- Kural bozulunca: Işıklı Parkı otobüs durağı kapalıydı; rota geçerli değil.
 
-**48. Can, sabah** (`class` + `closed-usual`)
+**48. Can, sabah** (`class` + `short-ride`)
 
-- Can bu sabah ders için Üniversite tramvay durağına gidiyor. Genelde Siteler otobüs durağından geçer ama orası bugün kapalı.
-- Kural: Kapalı (oyun kurgusu): Siteler otobüs durağı
-- Varınca: Can, Üniversite tramvay durağına vardı; ders notları çantasında.
-- Kural bozulunca: Siteler otobüs durağı kapalıydı; rota geçerli değil.
+- Can bu sabah ders için Yağhaneler otobüs durağına gidiyor. Yolda uzun kalmak istemiyor; süresi kısa bir yol arıyor.
+- Kural: Tercih: kısa süre (zorunlu değil)
+- Varınca: Can, Yağhaneler otobüs durağına vardı; ders notları çantasında.
 
-**49. Sevgi, sabah** (`stroll` + `closed-plain`)
+**49. Sevgi, sabah** (`stroll` + `settles-in`)
 
-- Sevgi hafta sonunu değerlendiriyor; bu sabah gezmek için Balcı otobüs durağına gidiyor. Ancak Şelale Parkı otobüs durağı bugün kapalı; başka bir yol bulması gerek.
-- Kural: Kapalı (oyun kurgusu): Şelale Parkı otobüs durağı
-- Varınca: Sevgi, Balcı otobüs durağına vardı; gezinti başlıyor.
-- Kural bozulunca: Şelale Parkı otobüs durağı kapalıydı; rota geçerli değil.
+- Sevgi hafta sonunu değerlendiriyor; bu sabah gezmek için Dokuz Eylül otobüs durağına gidiyor. Bir kez yerine oturunca kalkmak istemiyor; az aktarmalı bir yol arıyor.
+- Kural: Tercih: az aktarma (zorunlu değil)
+- Varınca: Sevgi, Dokuz Eylül otobüs durağına vardı; gezinti başlıyor.
 
-**50. Tuna, akşamüstü** (`repair-pickup` + `closed-usual`)
+**50. Tuna, akşamüstü** (`repair-pickup` + `short-ride`)
 
-- Tuna tamire verdiği saati almak için bu akşamüstü Üçkuyular İskele Son Durak otobüs durağına gidiyor. Genelde Köprü (Kara) tramvay durağından geçer ama orası bugün kapalı.
-- Kural: Kapalı (oyun kurgusu): Köprü (Kara) tramvay durağı
+- Tuna tamire verdiği saati almak için bu akşamüstü Konak Anadolu Lisesi otobüs durağına gidiyor. Yolda uzun kalmak istemiyor; süresi kısa bir yol arıyor.
+- Kural: Tercih: kısa süre (zorunlu değil)
 - Varınca: Tuna saatini teslim aldı; tıkır tıkır çalışıyor.
-- Kural bozulunca: Köprü (Kara) tramvay durağı kapalıydı; rota geçerli değil.
 
 **51. Deniz, akşamüstü** (`home-after-outing` + `forgotten-umbrella`)
 
@@ -357,19 +356,19 @@ Briefs are at most 200 characters.
 - Varınca: Deniz şemsiyesine kavuştu ve Erol Özdil otobüs durağına vardı.
 - Kural bozulunca: Deniz, Hasan Hüseyinler otobüs durağına uğramadı; şemsiyesi orada kaldı.
 
-**52. Doğa, akşamüstü** (`class` + `easy-day`)
+**52. Doğa, akşamüstü** (`class` + `drop-parcel`)
 
-- Doğa bu akşamüstü ders için Hatundere İZBAN istasyonuna gidiyor. Bugün kolay bir yol istiyor; en fazla bir aktarma yapacak.
-- Kural: En fazla bir aktarma
-- Varınca: Doğa tek aktarmayla Hatundere İZBAN istasyonuna vardı.
-- Kural bozulunca: Doğa iki aktarmayla gitti; sınır bir aktarmaydı.
+- Doğa bu akşamüstü ders için Hatundere İZBAN istasyonuna gidiyor. Yolda Yağhaneler otobüs durağına uğrayıp bir paket bırakacak.
+- Kural: Uğra: Yağhaneler otobüs durağı
+- Varınca: Doğa paketi bıraktı ve Hatundere İZBAN istasyonuna vardı.
+- Kural bozulunca: Doğa, Yağhaneler otobüs durağına uğramadı; paket hâlâ elinde.
 
-**53. Evren, akşam** (`seaside` + `no-bus`)
+**53. Evren, akşam** (`seaside` + `closed-plain`)
 
-- Evren bu akşam deniz havası almak için Karantina vapur iskelesine gidiyor. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Evren otobüse binmeden Karantina vapur iskelesine vardı.
-- Kural bozulunca: Evren izin verilmeyen bir araca bindi; rota geçerli değil.
+- Evren bu akşam deniz havası almak için Alsancak'a gidiyor. Ancak Karabağlar otobüs durağı bugün kapalı; başka bir yol bulması gerek.
+- Kural: Kapalı (oyun kurgusu): Karabağlar otobüs durağı
+- Varınca: Evren kapalı durağa uğramadan Alsancak'a vardı.
+- Kural bozulunca: Karabağlar otobüs durağı kapalıydı; rota geçerli değil.
 
 **54. Umut, öğle** (`work-meeting` + `easy-day`)
 
@@ -378,32 +377,32 @@ Briefs are at most 200 characters.
 - Varınca: Umut, Siteler otobüs durağına vardı; şimdi sıra görüşmede.
 - Kural bozulunca: Umut iki aktarmayla gitti; sınır bir aktarmaydı.
 
-**55. Doğa, akşamüstü** (`seaside` + `closed-explorer`)
+**55. Doğa, akşamüstü** (`seaside` + `easy-day`)
 
-- Doğa bu akşamüstü deniz havası almak için Göztepe'ye gidiyor. Bugün Molla Kuyusu otobüs durağı kapalı; yeni bir yol denemek için iyi bir gün.
-- Kural: Kapalı (oyun kurgusu): Molla Kuyusu otobüs durağı
-- Varınca: Doğa yeni bir yol denedi ve Göztepe'ye vardı.
-- Kural bozulunca: Molla Kuyusu otobüs durağı kapalıydı; rota geçerli değil.
+- Doğa bu akşamüstü deniz havası almak için Göztepe'ye gidiyor. Bugün kolay bir yol istiyor; en fazla iki aktarma yapacak.
+- Kural: En fazla iki aktarma
+- Varınca: Doğa iki aktarmayla Göztepe'ye vardı.
+- Kural bozulunca: Doğa üç aktarmayla gitti; sınır iki aktarmaydı.
 
-**56. Tuna, sabah** (`appointment` + `no-bus`)
+**56. Tuna, sabah** (`appointment` + `closed-usual`)
 
-- Tuna bu sabah bir randevu için Yunuslar tramvay durağına gidiyor. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Tuna, Yunuslar tramvay durağına vardı; şimdi sıra randevusunda.
-- Kural bozulunca: Tuna izin verilmeyen bir araca bindi; rota geçerli değil.
+- Tuna bu sabah bir randevu için Nato otobüs durağına gidiyor. Genelde Selviler otobüs durağından geçer ama orası bugün kapalı.
+- Kural: Kapalı (oyun kurgusu): Selviler otobüs durağı
+- Varınca: Tuna, Nato otobüs durağına vardı; şimdi sıra randevusunda.
+- Kural bozulunca: Selviler otobüs durağı kapalıydı; rota geçerli değil.
 
-**57. Şafak, akşam** (`home-after-work` + `settles-in`)
+**57. Şafak, akşam** (`home-after-work` + `easy-day`)
 
-- Şafak bu akşam işten çıktı; eve dönmek için Emek otobüs durağına gidiyor. Bir kez yerine oturunca kalkmak istemiyor; az aktarmalı bir yol arıyor.
-- Kural: Tercih: az aktarma (zorunlu değil)
-- Varınca: Şafak tek aktarmayla Emek otobüs durağına vardı.
+- Şafak bu akşam işten çıktı; eve dönmek için Kaymakkuyu otobüs durağına gidiyor. Bugün kolay bir yol istiyor; en fazla bir aktarma yapacak.
+- Kural: En fazla bir aktarma
+- Varınca: Şafak tek aktarmayla Kaymakkuyu otobüs durağına vardı.
+- Kural bozulunca: Şafak iki aktarmayla gitti; sınır bir aktarmaydı.
 
-**58. Aydın, öğle** (`seaside` + `closed-usual`)
+**58. Aydın, öğle** (`seaside` + `short-ride`)
 
-- Aydın bu öğlen deniz havası almak için Üçkuyular'a gidiyor. Genelde Konak Anadolu Lisesi otobüs durağından geçer ama orası bugün kapalı.
-- Kural: Kapalı (oyun kurgusu): Konak Anadolu Lisesi otobüs durağı
-- Varınca: Aydın, Üçkuyular'a vardı; karşısı deniz.
-- Kural bozulunca: Konak Anadolu Lisesi otobüs durağı kapalıydı; rota geçerli değil.
+- Aydın bu öğlen deniz havası almak için Urla'ya gidiyor. Yolda uzun kalmak istemiyor; süresi kısa bir yol arıyor.
+- Kural: Tercih: kısa süre (zorunlu değil)
+- Varınca: Aydın, Urla'ya vardı; karşısı deniz.
 
 **59. Yaz, akşamüstü** (`birthday` + `drop-parcel`)
 
@@ -419,18 +418,18 @@ Briefs are at most 200 characters.
 - Varınca: Yağmur, Semt Garajı İZBAN istasyonuna vardı; şimdi sıra görüşmede.
 - Kural bozulunca: Yağmur dört aktarmayla gitti; sınır üç aktarmaydı.
 
-**61. Bilge, akşam** (`family-dinner` + `short-ride`)
+**61. Bilge, akşam** (`family-dinner` + `simple-route`)
 
-- Bilge bu akşam ailesiyle yemek yiyecek; Kantar otobüs durağına gidiyor. Yolda uzun kalmak istemiyor; süresi kısa bir yol arıyor.
+- Bilge bu akşam ailesiyle yemek yiyecek; Karabağlar Cumhuriyet Anadolu Lisesi otobüs durağına gidiyor. Karışık yolları sevmiyor; en fazla iki aktarma yapacak.
+- Kural: En fazla iki aktarma
+- Varınca: Bilge, Karabağlar Cumhuriyet Anadolu Lisesi otobüs durağına iki aktarmayla vardı.
+- Kural bozulunca: Bilge üç aktarmayla gitti; sınır iki aktarmaydı.
+
+**62. Nur, sabah** (`photo-walk` + `short-ride`)
+
+- Nur bu sabah fotoğraf çekmek için Hilal İZBAN istasyonuna gidiyor. Yolda uzun kalmak istemiyor; süresi kısa bir yol arıyor.
 - Kural: Tercih: kısa süre (zorunlu değil)
-- Varınca: Bilge yaklaşık 24 dakikalık yolun sonunda Kantar otobüs durağına vardı.
-
-**62. Nur, sabah** (`photo-walk` + `closed-usual`)
-
-- Nur bu sabah fotoğraf çekmek için İşçievleri otobüs durağına gidiyor. Genelde Gül otobüs durağından geçer ama orası bugün kapalı.
-- Kural: Kapalı (oyun kurgusu): Gül otobüs durağı
-- Varınca: Nur alıştığı yol kapalıyken de İşçievleri otobüs durağına vardı.
-- Kural bozulunca: Gül otobüs durağı kapalıydı; rota geçerli değil.
+- Varınca: Nur yaklaşık 24 dakikalık yolun sonunda Hilal İZBAN istasyonuna vardı.
 
 **63. Şafak, akşam** (`home-after-outing` + `closed-plain`)
 
@@ -446,12 +445,12 @@ Briefs are at most 200 characters.
 - Varınca: Yağmur, Özcan Sitesi otobüs durağına vardı; alışveriş listesi elinde.
 - Kural bozulunca: Yağmur iki aktarmayla gitti; sınır bir aktarmaydı.
 
-**65. Bilge, akşamüstü** (`stroll` + `no-bus`)
+**65. Bilge, akşamüstü** (`stroll` + `closed-explorer`)
 
-- Bilge hafta sonunu değerlendiriyor; bu akşamüstü gezmek için Flamingo tramvay durağına gidiyor. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Bilge otobüse binmeden Flamingo tramvay durağına vardı.
-- Kural bozulunca: Bilge izin verilmeyen bir araca bindi; rota geçerli değil.
+- Bilge hafta sonunu değerlendiriyor; bu akşamüstü gezmek için Gazikent Muhtarlık otobüs durağına gidiyor. Bugün Halkapınar tramvay durağı kapalı; yeni bir yol denemek için iyi bir gün.
+- Kural: Kapalı (oyun kurgusu): Halkapınar tramvay durağı
+- Varınca: Bilge yeni bir yol denedi ve Gazikent Muhtarlık otobüs durağına vardı.
+- Kural bozulunca: Halkapınar tramvay durağı kapalıydı; rota geçerli değil.
 
 **66. Umut, akşam** (`old-friend` + `short-ride`)
 
@@ -466,12 +465,11 @@ Briefs are at most 200 characters.
 - Varınca: Nur yedek anahtarını aldı ve Konak Anadolu Lisesi otobüs durağına vardı.
 - Kural bozulunca: Nur, Hasan Hüseyinler otobüs durağına uğramadı; yedek anahtarını alamadı.
 
-**68. Ege, öğle** (`appointment` + `closed-plain`)
+**68. Ege, öğle** (`appointment` + `in-a-hurry`)
 
-- Ege bu öğlen bir randevu için Dokuz Eylül Üniversitesi Hastanesi metro istasyonuna gidiyor. Ancak Sinem otobüs durağı bugün kapalı; başka bir yol bulması gerek.
-- Kural: Kapalı (oyun kurgusu): Sinem otobüs durağı
-- Varınca: Ege kapalı durağa uğramadan Dokuz Eylül Üniversitesi Hastanesi metro istasyonuna vardı.
-- Kural bozulunca: Sinem otobüs durağı kapalıydı; rota geçerli değil.
+- Ege bu öğlen bir randevu için Işıklı Parkı otobüs durağına gidiyor. Acelesi var; kısa süren bir yol arıyor.
+- Kural: Tercih: kısa süre (zorunlu değil)
+- Varınca: Ege, Işıklı Parkı otobüs durağına yaklaşık 24 dakikada vardı.
 
 **69. Evren, akşamüstü** (`birthday` + `simple-route`)
 
@@ -500,12 +498,12 @@ Briefs are at most 200 characters.
 - Kural: Tercih: kısa süre (zorunlu değil)
 - Varınca: Doğa, İstiklal otobüs durağına yaklaşık 24 dakikada vardı.
 
-**73. Özgür, akşam** (`home-after-work` + `closed-explorer`)
+**73. Özgür, akşam** (`home-after-work` + `big-box`)
 
-- Özgür bu akşam işten çıktı; eve dönmek için Telsizler otobüs durağına gidiyor. Bugün Nazım Hikmet Ran tramvay durağı kapalı; yeni bir yol denemek için iyi bir gün.
-- Kural: Kapalı (oyun kurgusu): Nazım Hikmet Ran tramvay durağı
+- Özgür bu akşam işten çıktı; eve dönmek için Telsizler otobüs durağına gidiyor. Elinde büyük bir koli var; en fazla üç aktarma yapabilir.
+- Kural: En fazla üç aktarma
 - Varınca: Özgür, Telsizler otobüs durağına vardı; iş günü geride kaldı.
-- Kural bozulunca: Nazım Hikmet Ran tramvay durağı kapalıydı; rota geçerli değil.
+- Kural bozulunca: Özgür dört aktarmayla gitti; sınır üç aktarmaydı.
 
 **74. Aydın, akşamüstü** (`appointment` + `in-a-hurry`)
 
@@ -513,12 +511,12 @@ Briefs are at most 200 characters.
 - Kural: Tercih: kısa süre (zorunlu değil)
 - Varınca: Aydın, Şirinyer PTT otobüs durağına vardı; şimdi sıra randevusunda.
 
-**75. Tuna, akşamüstü** (`surprise` + `rail-only`)
+**75. Tuna, akşamüstü** (`surprise` + `closed-plain`)
 
-- Tuna bu akşamüstü bir arkadaşına sürpriz yapacak; Köprü tramvay durağına gidiyor. Bugün yalnız raylı sistemle gitmek istiyor.
-- Kural: Yalnız metro, tramvay ve İZBAN
+- Tuna bu akşamüstü bir arkadaşına sürpriz yapacak; Hocazade Camii tramvay durağına gidiyor. Ancak Şirinyer Pazar Yeri otobüs durağı bugün kapalı; başka bir yol bulması gerek.
+- Kural: Kapalı (oyun kurgusu): Şirinyer Pazar Yeri otobüs durağı
 - Varınca: Tuna arkadaşını şaşırttı; sürpriz tuttu.
-- Kural bozulunca: Tuna izin verilmeyen bir araca bindi; rota geçerli değil.
+- Kural bozulunca: Şirinyer Pazar Yeri otobüs durağı kapalıydı; rota geçerli değil.
 
 **76. Evren, akşam** (`surprise` + `drop-parcel`)
 
@@ -527,25 +525,26 @@ Briefs are at most 200 characters.
 - Varınca: Evren arkadaşını şaşırttı; sürpriz tuttu.
 - Kural bozulunca: Evren, Ege Serbest Bölge otobüs durağına uğramadı; paket hâlâ elinde.
 
-**77. Barış, öğle** (`work-shift` + `tired`)
+**77. Barış, öğle** (`work-shift` + `simple-route`)
 
-- Barış bu öğlen işe gitmek için Yıldız otobüs durağına doğru yola çıkıyor. Bugün biraz yorgun; ne kadar az aktarma, o kadar iyi.
-- Kural: Tercih: az aktarma (zorunlu değil)
-- Varınca: Barış, Yıldız otobüs durağına vardı; mesaisi başlıyor.
-
-**78. Umut, akşamüstü** (`home-after-work` + `heavy-suitcase`)
-
-- Umut bu akşamüstü işten çıktı; eve dönmek için Ege Üniversitesi metro istasyonuna gidiyor. Valizi ağır; en fazla bir aktarma yapabilir.
+- Barış bu öğlen işe gitmek için Bölge metro istasyonuna doğru yola çıkıyor. Karışık yolları sevmiyor; en fazla bir aktarma yapacak.
 - Kural: En fazla bir aktarma
+- Varınca: Barış, Bölge metro istasyonuna vardı; mesaisi başlıyor.
+- Kural bozulunca: Barış iki aktarmayla gitti; sınır bir aktarmaydı.
+
+**78. Umut, akşamüstü** (`home-after-work` + `lent-book`)
+
+- Umut bu akşamüstü işten çıktı; eve dönmek için Ege Üniversitesi metro istasyonuna gidiyor. Önce Eşrefpaşa otobüs durağına uğrayıp ödünç verdiği kitabı geri alacak.
+- Kural: Uğra: Eşrefpaşa otobüs durağı
 - Varınca: Umut, Ege Üniversitesi metro istasyonuna vardı; iş günü geride kaldı.
-- Kural bozulunca: Umut iki aktarmayla gitti; sınır bir aktarmaydı.
+- Kural bozulunca: Umut, Eşrefpaşa otobüs durağına uğramadı; kitabını geri alamadı.
 
-**79. Deniz, akşam** (`old-friend` + `potted-plant`)
+**79. Deniz, akşam** (`old-friend` + `forgotten-umbrella`)
 
-- Deniz bu akşam uzun süredir görmediği bir arkadaşıyla Kantar otobüs durağında buluşacak. Hediye olarak saksıda bir çiçek taşıyor; en fazla bir aktarma yapabilir.
-- Kural: En fazla bir aktarma
+- Deniz bu akşam uzun süredir görmediği bir arkadaşıyla Kantar otobüs durağında buluşacak. Yolda Kız Yurdu otobüs durağına uğrayıp geçen gün unuttuğu şemsiyeyi alacak.
+- Kural: Uğra: Kız Yurdu otobüs durağı
 - Varınca: Deniz arkadaşına kavuştu; anlatacak çok şey birikmiş.
-- Kural bozulunca: Deniz iki aktarmayla gitti; sınır bir aktarmaydı.
+- Kural bozulunca: Deniz, Kız Yurdu otobüs durağına uğramadı; şemsiyesi orada kaldı.
 
 **80. Yaz, akşamüstü** (`work-meeting` + `drop-parcel`)
 
@@ -554,26 +553,26 @@ Briefs are at most 200 characters.
 - Varınca: Yaz paketi bıraktı ve Özcan Sitesi otobüs durağına vardı.
 - Kural bozulunca: Yaz, Narlıdere İtfaiye otobüs durağına uğramadı; paket hâlâ elinde.
 
-**81. Derya, akşamüstü** (`shopping` + `closed-usual`)
+**81. Derya, akşamüstü** (`shopping` + `simple-route`)
 
-- Derya bu akşamüstü alışveriş için Sarnıç İZBAN istasyonuna gidiyor; listesi uzun. Genelde Atakent tramvay durağından geçer ama orası bugün kapalı.
-- Kural: Kapalı (oyun kurgusu): Atakent tramvay durağı
+- Derya bu akşamüstü alışveriş için Sarnıç İZBAN istasyonuna gidiyor; listesi uzun. Karışık yolları sevmiyor; en fazla üç aktarma yapacak.
+- Kural: En fazla üç aktarma
 - Varınca: Derya, Sarnıç İZBAN istasyonuna vardı; alışveriş listesi elinde.
-- Kural bozulunca: Atakent tramvay durağı kapalıydı; rota geçerli değil.
+- Kural bozulunca: Derya dört aktarmayla gitti; sınır üç aktarmaydı.
 
-**82. Ege, akşamüstü** (`work-meeting` + `closed-explorer`)
+**82. Ege, akşamüstü** (`work-meeting` + `easy-day`)
 
-- Ege bu akşamüstü bir iş görüşmesi için Kaymakkuyu otobüs durağına gidiyor. Bugün Egekent İZBAN istasyonu kapalı; yeni bir yol denemek için iyi bir gün.
-- Kural: Kapalı (oyun kurgusu): Egekent İZBAN istasyonu
-- Varınca: Ege yeni bir yol denedi ve Kaymakkuyu otobüs durağına vardı.
-- Kural bozulunca: Egekent İZBAN istasyonu kapalıydı; rota geçerli değil.
+- Ege bu akşamüstü bir iş görüşmesi için Kaymakkuyu otobüs durağına gidiyor. Bugün kolay bir yol istiyor; en fazla üç aktarma yapacak.
+- Kural: En fazla üç aktarma
+- Varınca: Ege üç aktarmayla Kaymakkuyu otobüs durağına vardı.
+- Kural bozulunca: Ege dört aktarmayla gitti; sınır üç aktarmaydı.
 
-**83. Derya, akşam** (`seaside` + `no-bus`)
+**83. Derya, akşam** (`seaside` + `closed-plain`)
 
-- Derya bu akşam deniz havası almak için Konak'a gidiyor. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Derya, Konak'a vardı; karşısı deniz.
-- Kural bozulunca: Derya izin verilmeyen bir araca bindi; rota geçerli değil.
+- Derya bu akşam deniz havası almak için Karantina vapur iskelesine gidiyor. Ancak Gaziemir Trafo otobüs durağı bugün kapalı; başka bir yol bulması gerek.
+- Kural: Kapalı (oyun kurgusu): Gaziemir Trafo otobüs durağı
+- Varınca: Derya, Karantina vapur iskelesine vardı; karşısı deniz.
+- Kural bozulunca: Gaziemir Trafo otobüs durağı kapalıydı; rota geçerli değil.
 
 **84. Ege, akşam** (`old-friend` + `forgotten-umbrella`)
 
@@ -602,12 +601,12 @@ Briefs are at most 200 characters.
 - Kural: Tercih: kısa süre (zorunlu değil)
 - Varınca: Sevgi yaklaşık 24 dakikalık yolun sonunda Ulukent İZBAN istasyonuna vardı.
 
-**88. Derya, öğle** (`old-friend` + `rail-only`)
+**88. Derya, öğle** (`old-friend` + `closed-usual`)
 
-- Derya bu öğlen uzun süredir görmediği bir arkadaşıyla Kemer İZBAN istasyonunda buluşacak. Bugün yalnız raylı sistemle gitmek istiyor.
-- Kural: Yalnız metro, tramvay ve İZBAN
+- Derya bu öğlen uzun süredir görmediği bir arkadaşıyla Mustafa Kemal Spor Salonu tramvay durağında buluşacak. Genelde Kız Yurdu otobüs durağından geçer ama orası bugün kapalı.
+- Kural: Kapalı (oyun kurgusu): Kız Yurdu otobüs durağı
 - Varınca: Derya arkadaşına kavuştu; anlatacak çok şey birikmiş.
-- Kural bozulunca: Derya izin verilmeyen bir araca bindi; rota geçerli değil.
+- Kural bozulunca: Kız Yurdu otobüs durağı kapalıydı; rota geçerli değil.
 
 **89. Doğa, akşamüstü** (`appointment` + `easy-day`)
 
@@ -623,12 +622,12 @@ Briefs are at most 200 characters.
 - Varınca: Evren arkadaşını şaşırttı; sürpriz tuttu.
 - Kural bozulunca: Gaziemir Semt Garajı otobüs durağı kapalıydı; rota geçerli değil.
 
-**91. Şafak, öğle** (`repair-pickup` + `big-box`)
+**91. Şafak, öğle** (`repair-pickup` + `forgotten-umbrella`)
 
-- Şafak tamire verdiği saati almak için bu öğlen Bloklar otobüs durağına gidiyor. Elinde büyük bir koli var; en fazla bir aktarma yapabilir.
-- Kural: En fazla bir aktarma
+- Şafak tamire verdiği saati almak için bu öğlen Bloklar otobüs durağına gidiyor. Yolda Gazikent Muhtarlık otobüs durağına uğrayıp geçen gün unuttuğu şemsiyeyi alacak.
+- Kural: Uğra: Gazikent Muhtarlık otobüs durağı
 - Varınca: Şafak saatini teslim aldı; tıkır tıkır çalışıyor.
-- Kural bozulunca: Şafak iki aktarmayla gitti; sınır bir aktarmaydı.
+- Kural bozulunca: Şafak, Gazikent Muhtarlık otobüs durağına uğramadı; şemsiyesi orada kaldı.
 
 **92. Evren, öğle** (`old-friend` + `drop-parcel`)
 
@@ -651,19 +650,19 @@ Briefs are at most 200 characters.
 - Varınca: Tuna, Halkapınar'a vardı; kolileri birlikte taşıyacaklar.
 - Kural bozulunca: Tuna, Yağhaneler 2 otobüs durağına uğramadı; paket hâlâ elinde.
 
-**95. Can, akşam** (`home-after-outing` + `closed-plain`)
+**95. Can, akşam** (`home-after-outing` + `heavy-suitcase`)
 
-- Can bütün gün dışarıdaydı; bu akşam Gül otobüs durağına, oradan da evine geçecek. Ancak Nato otobüs durağı bugün kapalı; başka bir yol bulması gerek.
-- Kural: Kapalı (oyun kurgusu): Nato otobüs durağı
-- Varınca: Can kapalı durağa uğramadan Gül otobüs durağına vardı.
-- Kural bozulunca: Nato otobüs durağı kapalıydı; rota geçerli değil.
-
-**96. Özgür, akşamüstü** (`home-after-outing` + `easy-day`)
-
-- Özgür bütün gün dışarıdaydı; bu akşamüstü Kızılcık otobüs durağına, oradan da evine geçecek. Bugün kolay bir yol istiyor; en fazla bir aktarma yapacak.
+- Can bütün gün dışarıdaydı; bu akşam Gül otobüs durağına, oradan da evine geçecek. Valizi ağır; en fazla bir aktarma yapabilir.
 - Kural: En fazla bir aktarma
-- Varınca: Özgür tek aktarmayla Kızılcık otobüs durağına vardı.
-- Kural bozulunca: Özgür iki aktarmayla gitti; sınır bir aktarmaydı.
+- Varınca: Can valiziyle Gül otobüs durağına tek aktarmayla vardı.
+- Kural bozulunca: Can iki aktarmayla gitti; sınır bir aktarmaydı.
+
+**96. Özgür, akşamüstü** (`home-after-outing` + `forgotten-umbrella`)
+
+- Özgür bütün gün dışarıdaydı; bu akşamüstü Kızılcık otobüs durağına, oradan da evine geçecek. Yolda Karabağlar'a uğrayıp geçen gün unuttuğu şemsiyeyi alacak.
+- Kural: Uğra: Karabağlar otobüs durağı
+- Varınca: Özgür şemsiyesine kavuştu ve Kızılcık otobüs durağına vardı.
+- Kural bozulunca: Özgür, Karabağlar'a uğramadı; şemsiyesi orada kaldı.
 
 **97. Ege, öğle** (`old-friend` + `lent-book`)
 
@@ -672,19 +671,19 @@ Briefs are at most 200 characters.
 - Varınca: Ege kitabını geri aldı ve Bostanlı'ya vardı.
 - Kural bozulunca: Ege, Hoca otobüs durağına uğramadı; kitabını geri alamadı.
 
-**98. Ege, öğle** (`shopping` + `no-bus`)
+**98. Ege, öğle** (`shopping` + `closed-explorer`)
 
-- Ege bu öğlen alışveriş için Konak'a gidiyor; listesi uzun. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Ege otobüse binmeden Konak'a vardı.
-- Kural bozulunca: Ege izin verilmeyen bir araca bindi; rota geçerli değil.
+- Ege bu öğlen alışveriş için Hatundere İZBAN istasyonuna gidiyor; listesi uzun. Bugün Molla Kuyusu otobüs durağı kapalı; yeni bir yol denemek için iyi bir gün.
+- Kural: Kapalı (oyun kurgusu): Molla Kuyusu otobüs durağı
+- Varınca: Ege yeni bir yol denedi ve Hatundere İZBAN istasyonuna vardı.
+- Kural bozulunca: Molla Kuyusu otobüs durağı kapalıydı; rota geçerli değil.
 
-**99. Evren, öğle** (`seaside` + `no-bus`)
+**99. Evren, öğle** (`seaside` + `closed-plain`)
 
-- Evren bu öğlen deniz havası almak için Mordoğan'a gidiyor. Bugün otobüse binmek istemiyor; raylı sistem ve vapur olur.
-- Kural: Yalnız metro, tramvay, İZBAN ve vapur
-- Varınca: Evren, Mordoğan'a vardı; karşısı deniz.
-- Kural bozulunca: Evren izin verilmeyen bir araca bindi; rota geçerli değil.
+- Evren bu öğlen deniz havası almak için Pasaport'a gidiyor. Ancak Ege Serbest Bölge otobüs durağı bugün kapalı; başka bir yol bulması gerek.
+- Kural: Kapalı (oyun kurgusu): Ege Serbest Bölge otobüs durağı
+- Varınca: Evren, Pasaport'a vardı; karşısı deniz.
+- Kural bozulunca: Ege Serbest Bölge otobüs durağı kapalıydı; rota geçerli değil.
 
 **100. Şafak, öğle** (`work-shift` + `closed-usual`)
 

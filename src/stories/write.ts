@@ -2,7 +2,7 @@ import { createSeededRng } from "../challenges/prng.js";
 import type { Persona } from "../characters/index.js";
 import type { RouteValidationResult } from "../routing/index.js";
 import { STORY_CATALOG } from "./catalog.js";
-import { modeList, numberWord, placePhrase, stopPhrase, transferPhrase, type TurkishCase } from "./turkish.js";
+import { numberWord, placePhrase, stopPhrase, transferPhrase, type TurkishCase } from "./turkish.js";
 import type { StoryCatalog, StoryCopy, StoryObjective, StoryOutcome, StoryPlan, StoryTrip } from "./types.js";
 import { validateStory } from "./validate.js";
 
@@ -35,8 +35,6 @@ function slotValue(slot: string, persona: Persona, time: string, trip: StoryTrip
       return o.family === "closed-stop" ? stopPhrase(o.stop, c ?? "nom") : null;
     case "limit":
       return !c && o.family === "transfer-limit" ? numberWord(o.maxTransfers) : null;
-    case "modes":
-      return !c && o.family === "allowed-modes" ? modeList(o.modes) : null;
     case "transfers":
       return !c && facts ? transferPhrase(facts.transferCount) : null;
     case "minutes":

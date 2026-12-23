@@ -25,7 +25,7 @@ export interface StorySampleReport {
   uniquePremises: number;
   fallbacks: number;
   longestBrief: number;
-  /** Consecutive stories with the same situation and rule, before `freshPremise` filters them. */
+  /** Consecutive stories with the same situation and rule, before `nextJourney` filters them. */
   repeatedPremiseInARow: number;
   /** How often each entry was used. Every catalog id is listed, unused ones as 0. */
   distribution: Record<"archetype" | "family" | "reason" | "situation" | "timeBand", Record<string, number>>;
@@ -38,18 +38,11 @@ export interface StorySampleReport {
 function sampleTrip(plan: StoryPlan, persona: Persona, stops: readonly StoryStop[]): StoryTrip {
   const rng = createSeededRng(`${plan.seed}|story|sample-trip`);
   const any = (pool: readonly StoryStop[]) => pool[Math.floor(rng() * pool.length)]!;
-  const reason = STORY_CATALOG.reasons.find((r) => r.id === plan.reasonId)!;
   const situation = STORY_CATALOG.situations.find((s) => s.id === plan.situationId)!;
-  const destinations = stops.filter(
-    (s) =>
-      (situation.destinationModes.length === 0 || situation.destinationModes.includes(s.mode)) &&
-      (reason.modes.length === 0 || reason.modes.includes(s.mode)),
-  );
+  const destinations = stops.filter((s) => situation.destinationModes.length === 0 || situation.destinationModes.includes(s.mode));
   for (let i = 0; i < 100; i++) {
     const objective = ((): StoryObjective => {
       switch (plan.family) {
-        case "allowed-modes":
-          return { family: plan.family, modes: reason.modes };
         case "closed-stop":
         case "visit-stop":
           return { family: plan.family, stop: any(stops) };
