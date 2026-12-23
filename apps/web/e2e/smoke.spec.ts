@@ -43,4 +43,22 @@ test.describe("deployment smoke", () => {
     expect(failed).toEqual([]);
     expect(errors).toEqual([]);
   });
+
+  // İzmir'in Bir Günü is a preview until its release decision (D-033): the live
+  // home page must not offer it, and its address must work.
+  test("the story preview opens only from its own address", async ({ page }) => {
+    const errors = trackErrors(page);
+    await openApp(page);
+    await expect(page.getByRole("button", { name: /İzmir'in Bir Günü/ })).toHaveCount(0);
+
+    // Firefox logs an error for a font still loading when the page is left.
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await openApp(page, { path: "./?hikaye" });
+    await page.getByRole("button", { name: /İzmir'in Bir Günü/ }).click();
+    await expect(page.locator(".story-pass svg").first()).toBeVisible();
+    await page.getByRole("button", { name: "Başla", exact: true }).click();
+    await page.locator(".next-row").first().click();
+    await expect(page.getByRole("heading", { name: "Rotan (1 adım)" })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

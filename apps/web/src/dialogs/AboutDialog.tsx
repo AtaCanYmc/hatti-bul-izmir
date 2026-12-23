@@ -10,7 +10,7 @@ function retrievedOn(fetchedAt: string): string | null {
   return Number.isNaN(t) ? null : retrievedDate.format(t);
 }
 
-export function AboutDialog({ world, onClose }: { world: World; onClose: () => void }) {
+export function AboutDialog({ world, storyMode, onClose }: { world: World; storyMode: boolean; onClose: () => void }) {
   return (
     <Dialog label="Hakkında ve Veri" onClose={onClose}>
       <h2>Hakkında ve Veri</h2>
@@ -49,6 +49,12 @@ export function AboutDialog({ world, onClose }: { world: World; onClose: () => v
         </a>
         {retrievedOn(IZMIR_LAND_OSM_TIMESTAMP) && <> · Alındı: {retrievedOn(IZMIR_LAND_OSM_TIMESTAMP)}</>}
       </p>
+      {storyMode && (
+        <p className="muted-note">
+          İzmir&apos;in Bir Günü&apos;ndeki kişiler, portreler ve hikâyeler kurgudur; gerçek kişileri anlatmaz.
+          Duraklar ve hatlar yukarıdaki verilerden gelir.
+        </p>
+      )}
       <p className="muted-note">
         İZBAN sürelerinin çoğu, kaynaktaki resmî istasyon mesafelerinden tahmin edilir. Alsancak, Halkapınar&apos;dan
         ayrılan kısa kol olarak gösterilir. Vapur süreleri yöne göre tarifeden alınır, bu yüzden gidiş ve dönüş farklı

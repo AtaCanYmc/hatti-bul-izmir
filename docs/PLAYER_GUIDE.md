@@ -16,11 +16,12 @@ HATTI BUL: İzmir'de amaç, başlangıç durağından hedef durağa İzmir'in ge
 | İşaret | Anlamı |
 | :--- | :--- |
 | Sarı kalın çizgi | Senin rotan |
-| Sarı dolgulu durak, numara rozeti | Şimdi seçebileceğin kavşaklar |
-| Sarı çerçeveli etiket | Hedef durak |
-| Çift halkalı durak | Doğrulanmış aktarma noktası |
-| Kesikli ince çizgi (sonuç ekranı) | En iyi bilinen rota |
-| Kesikli açık mavi | Vapur hattı |
+| Sarı durak | Başladığın ve şu an bulunduğun durak |
+| Mavi durak, numaralı mavi etiket | Şimdi seçebileceğin kavşaklar |
+| Kiremit rengi durak ve etiket | Hedef durak |
+| Ortak levhayla birleşen duraklar | Doğrulanmış aktarma noktası |
+| Kesikli koyu çizgi (sonuç ekranı) | En iyi bilinen rota |
+| Kesikli petrol mavisi | Vapur hattı |
 
 Sağ üstteki filtrelerle türleri gizleyip açabilirsin; rotandaki ve sıradaki seçeneklerdeki hatlar hiçbir zaman gizlenmez. Otobüs ağı varsayılan olarak kapalıdır; başlangıç veya hedef otobüs durağıysa görev açılırken kendiliğinden görünür.
 

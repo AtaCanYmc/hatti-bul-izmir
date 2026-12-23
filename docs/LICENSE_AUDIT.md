@@ -30,7 +30,7 @@ The portal license page (checked 2026-12-21) states that all portal material is 
 
 | Asset | License / origin |
 | --- | --- |
-| Atkinson Hyperlegible Next | SIL Open Font License 1.1, served by Google Fonts |
+| Atkinson Hyperlegible Next, Overpass | SIL Open Font License 1.1, served by Google Fonts |
 | Map land and coastline | `apps/web/src/data/izmirLand.json`, built from OpenStreetMap `natural=coastline` by `scripts/build-coastline.py` (simplified to ~20 m). © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/); credited on the map and in "Hakkında ve Veri" (D-023). No third-party tiles or glyph server |
 | District labels | Project-authored points in `apps/web/src/data/izmirCoastline.ts` |
 | Logo, favicon, app icon, capsule art | Project-authored (`design/`), MIT with the repository |

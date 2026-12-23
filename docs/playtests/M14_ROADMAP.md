@@ -2,7 +2,7 @@
 
 Source: [AI Playtest Report 2026-12-22](AI_PLAYTEST_REPORT.md). Finding IDs (F01…) refer to that report and to [AI_PLAYTEST_RESULTS.json](AI_PLAYTEST_RESULTS.json).
 
-**Status:** Phases 1–5 are implemented and merged; Phase 6 is implemented and in review (D-020). F27 is implemented as scoring 2.0.0 and in review (D-021). The live checklist is in [ROADMAP.md](../ROADMAP.md).
+**Status:** Phases 1–6 are implemented and merged (Phase 6: D-020). F27 is merged as scoring 2.0.0 (D-021). The live checklist is in [ROADMAP.md](../ROADMAP.md).
 
 **Original status: proposal.** Nothing here is accepted until it is recorded in [DECISIONS.md](../DECISIONS.md). The feature freeze still holds: every item fixes, explains or rebalances what already exists, and none adds a mode, account or backend. Items marked **needs decision** change puzzles, scoring or data that are pinned or versioned.
 
