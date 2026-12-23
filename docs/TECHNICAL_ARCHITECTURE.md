@@ -137,6 +137,8 @@ Use separate version identifiers:
 
 A game result should record all four identifiers plus the challenge seed. This allows old challenge results to be interpreted after data changes.
 
+Story characters (`src/characters/`, D-026) carry three more, apart from the game's: `characterGeneratorVersion` (how characters are drawn), `personaCatalogVersion` and `appearanceCatalogVersion` (what they are drawn from). Changing one never changes a puzzle, and changing a puzzle never changes a character.
+
 ## 9. Determinism
 
 - Use a seeded pseudo-random number generator for challenge selection.

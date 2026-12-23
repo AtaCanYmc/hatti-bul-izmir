@@ -1,4 +1,4 @@
-.PHONY: help install install-web typecheck lint test test-watch build dataset-build benchmark web-dev web-build web-typecheck e2e check clean
+.PHONY: help install install-web typecheck lint test test-watch build dataset-build benchmark character-sample web-dev web-build web-typecheck e2e check clean
 
 help:
 	@echo "HATTI BUL: Izmir — Make targets"
@@ -10,6 +10,7 @@ help:
 	@echo "  make test-watch    Run Vitest in watch mode"
 	@echo "  make build         Build root TypeScript output"
 	@echo "  make dataset-build Regenerate versioned Izmir 5-mode dataset bundle"
+	@echo "  make character-sample Report validity and variety of 1,000 story characters"
 	@echo "  make web-dev       Start apps/web Vite dev server"
 	@echo "  make web-typecheck Run apps/web TypeScript typecheck"
 	@echo "  make web-build     Build apps/web production bundle"
@@ -43,6 +44,9 @@ dataset-build: build
 
 benchmark: build
 	node dist/challenges/benchmarkCli.js 1000
+
+character-sample: build
+	node dist/characters/sampleCli.js 1000
 
 web-dev:
 	cd apps/web && npm run dev

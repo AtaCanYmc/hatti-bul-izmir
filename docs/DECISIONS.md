@@ -250,6 +250,21 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Keep the freeze and park the proposal; for the art, a large-portrait traveller page (sketch A) or editorial hand-drawn portraits; design only, with implementation waiting for a later yes; fold stories into Free Journey (rejected: it would change Free Journey's seeds and pacing).
 - **Consequences:** STORY-01 (pure character model) can start. Every later phase must keep the golden fingerprints and versions in `docs/roadmaps/IZMIR_BIR_GUN_BASELINE.md` unchanged, and record any new rule or version as its own decision.
 
+## D-026 — Story characters: a pure, seeded model in `src/characters/`
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Context:** STORY-01 of İzmir'in Bir Günü (D-025) needs a fictional traveller per seed, reproducible across reloads and releases, with nothing about the person inferred from how they look.
+- **Decision:**
+  - A new domain module, `src/characters/`, browser-free under the existing lint boundary. It reuses `createSeededRng` and `hashSeed` from `src/challenges/prng.ts`.
+  - Two catalogs, each with its own version: persona (given names, adult age bands, occupations, travel contexts, interests, dispositions, route preferences) and appearance (portrait part ids and swatches for STORY-02). The generator has a third version. Pools are sorted by id before sampling, so catalog order is not part of the contract.
+  - Three named random streams per seed: name, persona and appearance. Adding an entry to one catalog changes nothing drawn from the others, and a statistical test keeps persona and appearance independent (Cramér's V below 0.15 on every pair checked).
+  - Compatibility rules are plausibility only: an occupation's age bands, a travel context's occupation kinds, one accessory per group, mutual layering exclusions such as a headscarf and earrings. No rule links a persona field to an appearance part. Given names are ones in common use for any gender.
+  - Route preferences are `soft` (fewer transfers, faster: they map to the existing mastery tradeoff) or `narrative` (they only colour the story and never become a rule).
+  - `make character-sample` reports validity, variety and coverage for 1,000 seeds; the report is saved as `docs/roadmaps/story-01-character-sample.json`.
+- **Alternatives:** One stream for the whole character (a new hair style would reshuffle every person); inferring a portrait from the persona (rejected: it is the stereotyping the proposal rules out); a third-party avatar library (a runtime dependency, and not original art).
+- **Consequences:** The golden output for version 1.0.0 is pinned in `tests/story-characters.test.ts`. Changing a catalog or the sampling means bumping its version, not re-pinning. No UI, story copy or puzzle code uses the module yet.
+
 ## How to add a decision
 
 Use this format:
