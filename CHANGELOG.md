@@ -8,6 +8,7 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Added
 
+- Story catalog for İzmir'in Bir Günü (STORY-03, D-028): `src/stories/` draws a premise from a seed and writes a two-sentence Turkish brief, an unambiguous rule and a one-sentence outcome that follows the route validator. A content linter runs in the tests; `make story-sample` refreshes the report and proofreading sheet. Not used by the game yet.
 - Story portraits for İzmir'in Bir Günü (STORY-02, D-027): an original layered SVG renderer for the travel-pass photo, four outcome expressions, a neutral fallback, and a dev-only gallery at `apps/web/gallery.html`. Not used by the game yet.
 - Story characters for İzmir'in Bir Günü (STORY-01, D-026): `src/characters/` draws a fictional traveller from a seed, with persona and appearance from separate versioned catalogs and random streams. `make character-sample` reports a 1,000-seed sample. Not used by the game yet.
 - Soundtrack "Vapur" (D-024): an original 120 s loop at 85 BPM (vibraphone, Rhodes, guitar, brushes), composed and synthesized in `design/audio/compose.py`. It starts on the first click or key, loops without a gap, sits under the effects, fades on mute and pauses while the tab is hidden. The sound toggle covers it; a muted player downloads nothing.

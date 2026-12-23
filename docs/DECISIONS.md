@@ -280,6 +280,23 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Hand-drawn SVG files per part (more expressive, but needs an illustrator and an asset pipeline); an avatar library (a dependency, and not original art); PNG sprites (heavier, and fixed to one size).
 - **Consequences:** Facial hair is not drawn: catalog 1.0.0 has no facial-hair part, and adding one changes every generated character, so it needs a catalog version bump of its own. The renderer costs 11.9 KB minified (4.4 KB gzipped) and the character module 16.8 KB (5.6 KB gzipped) once STORY-04 imports them; today nothing in the game does, and the production bundle is unchanged. Output is pinned by a fingerprint over 200 characters and four expressions.
 
+## D-028 — Story catalog: structured premises and checked Turkish templates
+
+- **Status:** Accepted, pending the maintainer's Turkish proofreading (STORY-03 exit)
+- **Date:** 2026-12-23
+- **Context:** STORY-03 needs short İzmir stories that explain a puzzle rule in natural Turkish, are reproducible from a seed, and never claim something the game does not check (D-025, spec "Copy rules").
+- **Decision:**
+  - A new pure module, `src/stories/`. A story is a premise (`StoryPlan`: situation, time of day, rule family, reason) plus a trip (`StoryTrip`: start, destination, objective with its parameters). The text is written from those fields; no rule is ever read back from text.
+  - Six rule families, each tied to what the engine has: visit a stop, closed stop, transfer limit and allowed modes are hard and name their constraint and validator error code; fewer transfers and faster are soft, named as "zorunlu değil", and told only about a person whose own preference it is.
+  - Catalog 1.0.0: 10 archetypes, 20 situations, 4 times of day, 21 reasons. A brief is one situation sentence and one reason sentence. Compatibility covers context, occupation kind, interest, preference and destination mode (sea air needs a ferry pier; a pier never meets a rule that bans the ferry).
+  - Turkish cases are added in code by vowel harmony, only to a reviewed list of 29 district names. Every other stop is written as a stop ("Stadyum metro istasyonunda"), because many are named after schools, hospitals and people, and "Semra Aksu'ya uğrayacak" would read as visiting a person. Rules always name the exact stop with its mode.
+  - The outcome sentence follows the validator's result: arrived, the story's own rule broken, or invalid for another reason. Transfers and minutes in it come from the played route; a route with a walk that has no timing data never states minutes.
+  - A content linter (`validateStoryCatalog`) checks references, slots, length, one sentence per template, rule mapping, and forbidden claims: lateness, clock times, fares, access, crowding, route hints, institutions. It runs in the tests.
+  - `writeStory` throws when a trip does not match its story, so a different rule is never shown quietly. Overlong text uses plain fallback copy that still states the rule.
+  - `freshPremise` steps past recently seen situation and rule pairs in at most eight tries; the chosen seed alone reproduces the story.
+- **Alternatives:** Free text from a language model (rejected: unchecked claims, not reproducible, a runtime service); a suffix on every stop name (misreads people and institutions); showing soft preferences for anyone (contradicts the person).
+- **Consequences:** The premises for 200 seeds are pinned; changing the catalog's choices means bumping its version. Soft preferences make up about 11% of stories, because half the personas have none. Bus stops can share a name and mode in both directions, so STORY-04 must not build a rule on one the player cannot tell apart. No game code uses the module yet.
+
 ## How to add a decision
 
 Use this format:
