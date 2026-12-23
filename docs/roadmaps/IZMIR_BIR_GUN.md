@@ -2,7 +2,7 @@
 
 **Project:** HATTI BUL: İzmir  
 **Working Turkish mode name:** İzmir'in Bir Günü (subject to playtesting)  
-**Status:** Direction accepted (D-025); STORY-00 done except the art direction choice. No implementation yet.  
+**Status:** Direction and art direction accepted (D-025); STORY-00 done. No implementation yet.  
 **Suggested repository location:** `docs/roadmaps/IZMIR_BIR_GUN.md`  
 **Delivery strategy:** Incremental, gated milestones; one independently reviewable PR per slice where practical.  
 **Owner:** Maintainer.  
@@ -238,7 +238,7 @@ Hard constraints must be visible before play and validated by the same mechanism
 - [x] Write a compact product specification: target audience, player journey, Turkish naming, objective vocabulary, success/failure copy. ([IZMIR_BIR_GUN_SPEC.md](IZMIR_BIR_GUN_SPEC.md))
 - [x] Baseline existing `make check`, `make e2e`, `make benchmark` and current build size. Record current versions and golden fingerprints before changes. ([IZMIR_BIR_GUN_BASELINE.md](IZMIR_BIR_GUN_BASELINE.md))
 - [x] Sketch at least two distinct story brief and result compositions (desktop/mobile); make clear which elements are illustrative versus interactive. (`design/story-concepts/`)
-- [ ] Choose a visual direction with the maintainer: editorial hand-drawn, restrained portrait illustration, or graphic printed transit cards. Avoid generic AI avatars, stock icon collage, dashboards, decorative badges.
+- [x] Choose a visual direction with the maintainer: editorial hand-drawn, restrained portrait illustration, or graphic printed transit cards. Avoid generic AI avatars, stock icon collage, dashboards, decorative badges. (Graphic printed transit card: the travel pass, sketch B, D-025)
 - [x] Decide whether the neutral "travelers" cast appears only in this mode or can later inform other modes; default to only this mode. (Only this mode, D-025)
 
 **Exit:** maintainer signs off on mode concept, art direction, and scope; baseline recorded. No feature code required. Roadmap remains proposal until accepted.
@@ -491,7 +491,7 @@ Estimated effort: one medium-to-large product initiative, not a one-shot refacto
 
 Record only accepted decisions in the project's decision log using the next free IDs; S-Dxx values here are proposal references, not official D-xxx numbers.
 
-**Update 2026-12-23:** S-D01 to S-D10 are accepted with the recommended defaults in D-025. The art direction half of S-D02 is still open.
+**Update 2026-12-23:** S-D01 to S-D10 are accepted with the recommended defaults in D-025. For S-D02's art direction the maintainer chose the travel pass (sketch B).
 
 ## 10. Documentation integration instruction
 
