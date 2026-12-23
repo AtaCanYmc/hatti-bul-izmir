@@ -286,6 +286,8 @@ button.level-tile:hover:not(:disabled) {
   line-height: 1.5;
 }
 
-.source-list a {
+.source-list a,
+.map-source a,
+.muted-note a {
   color: var(--sign);
 }

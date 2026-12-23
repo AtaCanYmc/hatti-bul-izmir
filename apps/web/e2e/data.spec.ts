@@ -16,6 +16,11 @@ test.describe("data credibility (M14 phase 5)", () => {
     await expect(dialog.locator(".map-source")).toContainText("Alındı: 23 Aralık 2026");
     await expect(dialog.getByText(/İZBAN sürelerinin çoğu/)).toBeVisible();
     await expect(dialog.getByText(/2026\.12\.22-izmir-m14/)).toBeVisible();
+    // The notices of the bundled libraries ship with the game.
+    const notices = dialog.getByRole("link", { name: "Açık kaynak lisansları" });
+    const file = await page.request.get(await notices.evaluate((a: HTMLAnchorElement) => a.href));
+    expect(file.headers()["content-type"]).toContain("text/plain");
+    expect(await file.text()).toContain("MapLibre contributors");
     expect(errors).toEqual([]);
   });
 });
