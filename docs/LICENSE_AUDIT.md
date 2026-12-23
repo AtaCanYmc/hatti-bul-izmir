@@ -1,6 +1,6 @@
 # License, Attribution and Privacy Audit
 
-Audit for the `0.9.0-beta.1` public beta (2026-12-21). Engineering record, not legal advice; see `PRIVACY_LEGAL_AND_ATTRIBUTION.md`.
+Audit for the public beta: first done for `0.9.0-beta.1` (2026-12-21), kept current through `0.9.0-beta.2` (2026-12-24; runtime dependencies unchanged). Engineering record, not legal advice; see `PRIVACY_LEGAL_AND_ATTRIBUTION.md`.
 
 ## Code
 

@@ -4,7 +4,7 @@ All posts need maintainer approval before publishing. Do not add player counts, 
 
 ## GitHub release / Discussions
 
-**TR — HATTI BUL: İzmir 0.9.0-beta.1 açık beta**
+**TR — HATTI BUL: İzmir 0.9.0-beta.2 açık beta**
 
 İzmir'in gerçek metro, İZBAN, tramvay, vapur ve otobüs ağında rota bulmacası tarayıcıda oynanabilir durumda. 30 aşamalı Seferberlik, herkes için aynı Günün Görevi, Serbest Yolculuk ve simüle Kesinti Görevleri var. Hesap, reklam ve analitik yok; ilerleme yalnızca tarayıcınızda.
 
@@ -12,7 +12,7 @@ Beta geri bildirim formu: https://github.com/AtaCanYmc/hatti-bul-izmir/issues/ne
 
 Bağımsız bir açık kaynak projedir; İzmir Büyükşehir Belediyesi veya işletmecilerin resmî uygulaması değildir.
 
-**EN — HATTI BUL: İzmir 0.9.0-beta.1 public beta**
+**EN — HATTI BUL: İzmir 0.9.0-beta.2 public beta**
 
 A route-finding puzzle on İzmir's real metro, commuter rail, tram, ferry and bus network, playable in the browser. 30-level campaign, a shared daily task, free journey and simulated disruption modes. No account, ads or analytics; progress stays in your browser. Feedback form linked above. Independent open-source project, not affiliated with İzmir Metropolitan Municipality or the operators.
 

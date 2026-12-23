@@ -27,7 +27,7 @@ body:
     id: version
     attributes:
       label: Sürüm ve veri paketi / Version and dataset
-      placeholder: "Sürüm 0.9.0-beta.1 · Veri paketi 2026.12.21-izmir-m5"
+      placeholder: "Sürüm 0.9.0-beta.2 · Veri paketi 2026.12.22-izmir-m14"
     validations:
       required: true
   - type: input
