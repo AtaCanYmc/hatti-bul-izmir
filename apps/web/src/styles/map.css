@@ -40,6 +40,14 @@
   cursor: pointer;
 }
 
+/* A stop the story asks to visit: the destination's terracotta, as a ring rather than a fill. */
+.map-stop-label.is-visit {
+  background: var(--paper);
+  color: var(--terra);
+  border-color: var(--terra);
+  box-shadow: none;
+}
+
 .map-key-num {
   display: inline-grid;
   place-items: center;

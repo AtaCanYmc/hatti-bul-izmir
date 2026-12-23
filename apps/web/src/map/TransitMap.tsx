@@ -32,6 +32,8 @@ interface TransitMapProps {
   screen: ScreenMode;
   startStopId: string;
   destinationStopId: string;
+  /** A stop the task asks to visit, until the route has been there (story journeys). */
+  visitStopId: string | null;
   currentStopId: string;
   selectedEdgeIds: readonly string[];
   baselineEdgeIds: readonly string[];
@@ -100,6 +102,7 @@ export function TransitMap({
   screen,
   startStopId,
   destinationStopId,
+  visitStopId,
   currentStopId,
   selectedEdgeIds,
   baselineEdgeIds,
@@ -169,6 +172,7 @@ export function TransitMap({
         screen,
         startStopId,
         destinationStopId,
+        visitStopId,
         currentStopId,
         visited,
         nextStopIds,
@@ -176,7 +180,7 @@ export function TransitMap({
         visibleModes: modes,
       }),
     );
-  }, [map, graph, screen, startStopId, destinationStopId, currentStopId, visited, nextStopIds, interchanges, modes]);
+  }, [map, graph, screen, startStopId, destinationStopId, visitStopId, currentStopId, visited, nextStopIds, interchanges, modes]);
 
   useEffect(() => {
     if (!map) return;
@@ -239,10 +243,10 @@ export function TransitMap({
   useEffect(() => {
     const layer = labels.current;
     if (!map || !layer) return;
-    layer.sync(labelSpecs(graph, { screen, startStopId, destinationStopId, currentStopId, nextRides, hoveredStopId }));
+    layer.sync(labelSpecs(graph, { screen, startStopId, destinationStopId, visitStopId, currentStopId, nextRides, hoveredStopId }));
     layoutLabels(map, layer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
-  }, [map, graph, screen, startStopId, destinationStopId, currentStopId, nextKey, hoveredStopId]);
+  }, [map, graph, screen, startStopId, destinationStopId, visitStopId, currentStopId, nextKey, hoveredStopId]);
 
   // Camera framing on screen transitions, container resizes and legend resizes.
   useEffect(() => {
@@ -261,7 +265,7 @@ export function TransitMap({
         map.fitBounds(HOME_BOUNDS, { padding, maxZoom: HOME_MAX_ZOOM, duration });
         return;
       }
-      const bounds = taskBounds(graph, startStopId, destinationStopId, nextRides);
+      const bounds = taskBounds(graph, startStopId, destinationStopId, nextRides, visitStopId);
       if (bounds) map.fitBounds(bounds, { padding, maxZoom: TASK_MAX_ZOOM, duration });
     };
     frame(true);
@@ -283,7 +287,7 @@ export function TransitMap({
       observer.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
-  }, [map, graph, screen, startStopId, destinationStopId, nextKey]);
+  }, [map, graph, screen, startStopId, destinationStopId, visitStopId, nextKey]);
 
   return (
     <div ref={containerRef} className="map-canvas" role="application" aria-label="İzmir Körfezi toplu taşıma haritası">

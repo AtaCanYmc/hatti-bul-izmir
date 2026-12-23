@@ -1,6 +1,7 @@
 import { ModeTag } from "../components/ModeTag.js";
 import { ACHIEVEMENTS, type PlayerProgressState, type TransitMode } from "../domain.js";
 import type { GameActions } from "../hooks/useGameActions.js";
+import { MODE_LABELS } from "../ui/copy.js";
 
 interface Props {
   inert: boolean;
@@ -8,6 +9,8 @@ interface Props {
   levelCount: number;
   todayKey: string;
   introDone: boolean;
+  /** Shows İzmir'in Bir Günü. */
+  storyMode: boolean;
   muted: boolean;
   onToggleMute: () => void;
   actions: GameActions;
@@ -16,7 +19,7 @@ interface Props {
 const LINES: readonly TransitMode[] = ["metro", "rail", "tram", "ferry", "bus"];
 
 /** Home: the game's name sign over the city map, and the ways to play as a departures board. */
-export function HomeScreen({ inert, progress, levelCount, todayKey, introDone, muted, onToggleMute, actions }: Props) {
+export function HomeScreen({ inert, progress, levelCount, todayKey, introDone, storyMode, muted, onToggleMute, actions }: Props) {
   const today = progress.dailyHistory[todayKey];
   const completedLevels = Object.values(progress.campaignLevels).filter((l) => l.completed).length;
   const dayOfMonth = Number(todayKey.slice(8, 10));
@@ -85,6 +88,20 @@ export function HomeScreen({ inert, progress, levelCount, todayKey, introDone, m
             <span className="menu-hint">Kapalı durakların çevresinden dolaş (kurgu)</span>
           </span>
         </button>
+        {storyMode && (
+          <button type="button" className="menu-card" onClick={actions.startStory}>
+            <span className="menu-pict" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="7.5" r="4.5" />
+                <path d="M3 22c0-6 4-8.5 9-8.5s9 2.5 9 8.5z" />
+              </svg>
+            </span>
+            <span className="menu-card-top">
+              <span className="menu-title">{MODE_LABELS.story}</span>
+              <span className="menu-hint">Her seferinde başka biri, başka bir yolculuk</span>
+            </span>
+          </button>
+        )}
       </nav>
 
       <div className="menu-footer">

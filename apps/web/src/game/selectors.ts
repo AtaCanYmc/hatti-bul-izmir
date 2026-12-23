@@ -81,12 +81,15 @@ export function selectModeLabel(task: Task): string {
       return MODE_LABELS.daily;
     case "generated":
       return MODE_LABELS[task.mode];
+    case "story":
+      return MODE_LABELS.story;
   }
 }
 
 export function selectTaskLabel(world: World, task: Task): string {
   switch (task.kind) {
     case "intro":
+    case "story":
       return "";
     case "campaign":
       return world.levelById.get(task.levelId)?.title ?? "";

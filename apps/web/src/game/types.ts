@@ -7,7 +7,9 @@ export type Task =
   | { kind: "intro" }
   | { kind: "campaign"; levelId: string }
   | { kind: "daily"; dateKey: string }
-  | { kind: "generated"; mode: GeneratedMode; seedIndex: number; difficulty: DifficultyTier | undefined };
+  | { kind: "generated"; mode: GeneratedMode; seedIndex: number; difficulty: DifficultyTier | undefined }
+  /** A story journey. The seed rebuilds it; `versions` tells whether this build still builds the same one. */
+  | { kind: "story"; seed: string; versions: string };
 
 export type HintLevel = 0 | 1 | 2 | 3;
 
@@ -74,6 +76,8 @@ export type GameAction =
   | { type: "hint"; text: string }
   | { type: "complete"; outcome: Outcome; announcement: string }
   | { type: "nextTask" }
+  /** Plays the finished story again: same person, trip and rule. */
+  | { type: "retry" }
   | { type: "goHome" }
   | { type: "openOverlay"; overlay: Exclude<Overlay, "none"> }
   | { type: "closeOverlay" }

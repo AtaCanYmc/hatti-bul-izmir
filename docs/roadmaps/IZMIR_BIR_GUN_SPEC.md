@@ -1,6 +1,6 @@
 # İzmir'in Bir Günü — product specification (STORY-00)
 
-**Status:** accepted direction and art direction (D-025). Nothing here is implemented. The full plan is [IZMIR_BIR_GUN.md](IZMIR_BIR_GUN.md); this page fixes what STORY-01 to STORY-05 build towards.
+**Status:** accepted direction and art direction (D-025). The screens are built and hidden behind `?hikaye` until the maintainer approves them (D-030). The full plan is [IZMIR_BIR_GUN.md](IZMIR_BIR_GUN.md); this page fixes what STORY-01 to STORY-05 build towards.
 
 ## What the mode is
 
@@ -71,8 +71,8 @@ S-D01 to S-D10 are accepted with the proposal's recommended defaults. For S-D02'
 
 Chosen by the maintainer (D-025) from the two sketches in `design/story-concepts/`: **B, Yolcu kartı.**
 
-- **Brief:** a printed pass in a corner of the map, so the trip area stays visible. The sign-blue band names it and the time of day. A small portrait photo sits beside the name and story. The trip is drawn as stops on a line: the start, the stop to visit (terracotta ring), the destination (terracotta dot).
-- **Result:** the band turns olive. On a valid route, one "BULUŞTU" stamp lands on the trip, and each stop is annotated with the line taken. A broken hard rule gets no stamp and names the rule instead.
+- **Brief:** a printed pass in the panel beside the map (D-030; the sketch had it over a corner), so the trip area stays visible. The sign-blue band names it and the time of day. A small portrait photo sits beside the name and story. The trip is drawn as stops on a line: the start, the stop to visit (terracotta ring), the destination (terracotta dot).
+- **Result:** the band turns olive. On a valid route, one stamp lands on the trip ("BULUŞTU" when the story is about meeting someone, otherwise "VARDI"; D-030), and each stop is annotated with the line taken. A broken hard rule gets no stamp and names the rule instead.
 - **Phones:** the pass becomes a sheet under the map, which stays visible above it; the stamp sits on the trip, clear of the text.
 - **Portraits:** small and flat, made from original SVG parts for a photo frame about 84–112 px wide. STORY-02 designs for that size, not for a large portrait page.
 - **Restraint:** the stamp is the pass's only game moment. No badges, ribbons or extra stamps.

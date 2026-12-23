@@ -58,8 +58,10 @@ export function applyCompletion(
     // Free Journey and Disruption count toward the journal and achievements (D-018).
     case "generated":
       return recordJourneyCompletion(progress, ctx);
-    // The intro tour is a tutorial: it records nothing.
+    // The intro tour is a tutorial and records nothing. Story journeys record nothing until STORY-06
+    // settles how they count (D-030).
     case "intro":
+    case "story":
       return progress;
   }
 }

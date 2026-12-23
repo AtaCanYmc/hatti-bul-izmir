@@ -1,4 +1,5 @@
 import { buildDailyPuzzle, buildIntroPuzzle, generatePuzzle, type DifficultyTier, type GeneratedPuzzle } from "../domain.js";
+import { resolveStory } from "./story.js";
 import type { GeneratedMode, Task } from "./types.js";
 import type { World } from "./world.js";
 
@@ -36,6 +37,8 @@ export function taskKey(task: Task): string {
       return `daily:${task.dateKey}`;
     case "generated":
       return `generated:${task.mode}:${task.seedIndex}:${task.difficulty ?? "auto"}`;
+    case "story":
+      return `story:${task.seed}`;
   }
 }
 
@@ -124,5 +127,7 @@ export function resolvePuzzle(world: World, task: Task): GeneratedPuzzle | null 
       return buildDailyPuzzle(world.graph, task.dateKey);
     case "generated":
       return resolveGenerated(world, task);
+    case "story":
+      return resolveStory(world, task.seed)?.puzzle ?? null;
   }
 }

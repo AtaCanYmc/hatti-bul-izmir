@@ -3,6 +3,7 @@ import { ModeTag } from "../components/ModeTag.js";
 import { TicketPunches } from "../components/TicketPunches.js";
 import type { TransitMode } from "../domain.js";
 import type { RouteView } from "../game/selectors.js";
+import type { StoryProgress } from "../game/story.js";
 import type { Attempt } from "../game/types.js";
 import { lineLabel, stopName, type World } from "../game/world.js";
 import type { GameActions } from "../hooks/useGameActions.js";
@@ -16,6 +17,8 @@ interface Props {
   startName: string;
   destName: string;
   closedLabels: readonly string[];
+  /** The story behind the trip and where its rule stands; null in the other modes. */
+  story: { name: string; progress: StoryProgress } | null;
   tutorialDismissed: boolean;
   hoveredStopId: string | null;
   onHoverStop: (stopId: string | null) => void;
@@ -29,6 +32,7 @@ export function PlanningScreen({
   startName,
   destName,
   closedLabels,
+  story,
   tutorialDismissed,
   hoveredStopId,
   onHoverStop,
@@ -92,7 +96,12 @@ export function PlanningScreen({
           </span>
           <TicketPunches used={route.transfers} max={maxTransfers} />
         </div>
-        {closedLabels.length > 0 && <p className="ticket-note">Kapalı: {closedLabels.join(", ")}</p>}
+        {story && (
+          <p className={`story-progress is-${story.progress.tone}`}>
+            <strong>{story.name}</strong> · {story.progress.text}
+          </p>
+        )}
+        {!story && closedLabels.length > 0 && <p className="ticket-note">Kapalı: {closedLabels.join(", ")}</p>}
         {route.transfersBroken && <p className="rule-error">Aktarma sınırı aşıldı. Son adımı geri al.</p>}
       </div>
 
