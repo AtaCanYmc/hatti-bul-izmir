@@ -15,10 +15,12 @@ import {
   isStoryModeOn,
   passRides,
   pendingVisitStopId,
+  readStoryLink,
   rememberJourney,
   resolveStory,
   storyIdentity,
   storyProgress,
+  storyTaskFor,
 } from "../apps/web/src/game/story.js";
 import type { GameState, Outcome } from "../apps/web/src/game/types.js";
 import { createWorld } from "../apps/web/src/game/world.js";
@@ -48,6 +50,18 @@ describe("story tasks in the web game", () => {
     expect(isStoryModeOn("?a=1&hikaye=1")).toBe(true);
   });
 
+  it("reads a playtest address, and only within the preview", () => {
+    expect(readStoryLink("?hikaye&yolculuk=story-07-2&sade")).toEqual({ seed: "story-07-2", plain: true });
+    expect(readStoryLink("?hikaye&yolculuk=story-07-2")).toEqual({ seed: "story-07-2", plain: false });
+    expect(readStoryLink("?hikaye")).toEqual({ seed: null, plain: false });
+    expect(readStoryLink("?yolculuk=story-07-2&sade")).toEqual({ seed: null, plain: false });
+    for (const bad of ["", "a b", "<img>", "x".repeat(65)]) {
+      expect(readStoryLink(`?hikaye&yolculuk=${encodeURIComponent(bad)}`).seed).toBeNull();
+    }
+    const { task } = stories[0]!;
+    expect(storyTaskFor(world, task.seed)).toEqual(task);
+  });
+
   it("builds a journey once: every lookup is the same object, puzzle included", () => {
     const { task, journey } = stories[0]!;
     expect(resolveStory(world, task.seed)).toBe(journey);
@@ -61,7 +75,7 @@ describe("story tasks in the web game", () => {
   it("remembers a bounded number of recent journeys and avoids them", () => {
     let recent: string[] = [];
     for (const { journey } of stories) recent = rememberJourney(recent, journey);
-    expect(recent).toHaveLength(12);
+    expect(recent).toHaveLength(24);
     const last = stories.at(-1)!;
     const next = drawStory(world, last.task.seed, recent)!;
     expect(next.task.seed).not.toBe(last.task.seed);

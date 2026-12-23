@@ -10,7 +10,7 @@ import { PauseDialog } from "./dialogs/PauseDialog.js";
 import { getIstanbulDailyDateKey, solveChallenge, type ConstrainedSolution, type GraphEdge } from "./domain.js";
 import { resolvePuzzle, taskKey } from "./game/puzzle.js";
 import { createInitialState, gameReducer } from "./game/reducer.js";
-import { isStoryModeOn, pendingVisitStopId, resolveStory, storyProgress } from "./game/story.js";
+import { isStoryModeOn, pendingVisitStopId, readStoryLink, resolveStory, storyProgress, storyTaskFor } from "./game/story.js";
 import {
   selectAttempt,
   selectCanUseKeys,
@@ -28,6 +28,7 @@ import {
   useBackOpensPause,
   useCompletionEffects,
   useDailyDateRefresh,
+  useForgetStoryLink,
   useGameKeyboard,
   useNoticeTimer,
   useReplayTimer,
@@ -45,6 +46,7 @@ import { modeLabel } from "./ui/copy.js";
 
 const WORLD = createWorld(IZMIR_SNAPSHOT);
 const STORY_MODE = isStoryModeOn(window.location.search);
+const STORY_LINK = readStoryLink(window.location.search);
 const NO_MOVES: Attempt["moves"] = [];
 const NO_FRONT: readonly ConstrainedSolution[] = [];
 const NO_EDGES: readonly string[] = [];
@@ -56,6 +58,11 @@ export function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => {
     const today = getIstanbulDailyDateKey();
     const { screen, storyLost } = loadPlaySession(world, today);
+    const linked = STORY_LINK.seed ? storyTaskFor(world, STORY_LINK.seed) : null;
+    // A linked journey opens on its brief, unless this is a reload in the middle of it.
+    if (linked && !(screen?.task.kind === "story" && screen.task.seed === linked.seed)) {
+      return createInitialState(today, { name: "briefing", task: linked });
+    }
     return createInitialState(today, screen, storyLost);
   });
   const { progress, introDone, commitProgress, markIntroDone } = useProgress();
@@ -94,6 +101,7 @@ export function App() {
   });
   useBackOpensPause(screen.name === "planning", actions.pause);
   usePlaySession(screen);
+  useForgetStoryLink(task?.kind !== "story" || task.seed !== STORY_LINK.seed);
   useNoticeTimer(state.notice, dispatch);
 
   // One key per view: screen, task and route length. Hover and focus belong to the view they happened in.
@@ -205,7 +213,9 @@ export function App() {
             menuLabel={screen.name === "planning" ? "Duraklat" : "Ana menüye dön"}
             onMenu={screen.name === "planning" ? actions.togglePause : actions.goHome}
           />
-          {screen.name === "briefing" && journey && <StoryBriefingScreen key={journey.plan.seed} journey={journey} actions={actions} />}
+          {screen.name === "briefing" && journey && (
+            <StoryBriefingScreen key={journey.plan.seed} journey={journey} plain={STORY_LINK.plain} actions={actions} />
+          )}
           {screen.name === "briefing" && !journey && (
             <BriefingScreen
               task={screen.task}
@@ -225,7 +235,7 @@ export function App() {
               startName={startName}
               destName={destName}
               closedLabels={closedLabels}
-              story={journey && { name: journey.character.persona.displayName, progress: storyProgress(journey, route) }}
+              story={journey && { name: STORY_LINK.plain ? null : journey.character.persona.displayName, progress: storyProgress(journey, route) }}
               tutorialDismissed={state.tutorialDismissed}
               hoveredStopId={hoveredStopId}
               onHoverStop={setHoveredStopId}
@@ -239,6 +249,7 @@ export function App() {
               screen={screen}
               challenge={challenge}
               journey={journey}
+              plain={STORY_LINK.plain}
               nextLevel={selectNextLevel(world, screen.task)}
               actions={actions}
             />

@@ -3,7 +3,7 @@
     "task": {
       "kind": "story",
       "seed": "web-2",
-      "identity": "appearanceCatalogVersion=1.0.0;challengeGeneratorVersion=3.0.0;characterGeneratorVersion=1.0.0;datasetVersion=2026.12.22-izmir-m14;journeyGeneratorVersion=1.0.0;personaCatalogVersion=1.0.0;rulesetVersion=1.0.0;scoringVersion=2.0.0;seed=web-2;storyCatalogVersion=1.1.0;storyGeneratorVersion=1.0.0;content=10zpkc4"
+      "identity": "appearanceCatalogVersion=1.0.0;challengeGeneratorVersion=3.0.0;characterGeneratorVersion=1.0.0;datasetVersion=2026.12.22-izmir-m14;journeyGeneratorVersion=1.1.0;personaCatalogVersion=1.0.0;rulesetVersion=1.0.0;scoringVersion=2.0.0;seed=web-2;storyCatalogVersion=1.1.0;storyGeneratorVersion=1.0.0;content=10zpkc4"
     },
     "moves": [
       [

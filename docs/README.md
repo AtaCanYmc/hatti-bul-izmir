@@ -19,7 +19,7 @@ HATTI BUL: İzmir'in tüm belgeleri, okuyucuya göre gruplanmış. Oyuncu belgel
 | [Game Design](GAME_DESIGN.md) | Core loop, modes, progression |
 | [Challenges and Scoring](CHALLENGES_AND_SCORING.md) | Seeded generation, constraints, score breakdown, mastery |
 | [Roadmap](ROADMAP.md) | Milestones and status |
-| [İzmir'in Bir Günü](roadmaps/IZMIR_BIR_GUN.md) · [spec](roadmaps/IZMIR_BIR_GUN_SPEC.md) · [baseline](roadmaps/IZMIR_BIR_GUN_BASELINE.md) | Story-journey mode, STORY-00 to STORY-08; direction accepted (D-025); built up to the game screens, which are hidden behind `?hikaye` until approved (D-030); progress and saves settled (D-031) ([journey benchmark](roadmaps/story-04-benchmark.md)) |
+| [İzmir'in Bir Günü](roadmaps/IZMIR_BIR_GUN.md) · [spec](roadmaps/IZMIR_BIR_GUN_SPEC.md) · [baseline](roadmaps/IZMIR_BIR_GUN_BASELINE.md) | Story-journey mode, STORY-00 to STORY-08; direction accepted (D-025); built up to the game screens, which are hidden behind `?hikaye` until approved (D-030); progress and saves settled (D-031); human playtest prepared, not run (D-032) ([journey benchmark](roadmaps/story-04-benchmark.md)) |
 | [Open Questions](OPEN_QUESTIONS.md) | Undecided product and data questions |
 
 ## Mühendislik
@@ -50,6 +50,7 @@ HATTI BUL: İzmir'in tüm belgeleri, okuyucuya göre gruplanmış. Oyuncu belgel
 | :--- | :--- |
 | [Release Checklist](RELEASE_CHECKLIST.md) | Evidence-based pre-release checks |
 | [Beta Testing Protocol](BETA_TESTING_PROTOCOL.md) | 15–30 player beta sessions |
+| [Story Playtest Protocol](playtests/STORY_PLAYTEST_PROTOCOL.md) · [results sheet](playtests/STORY_PLAYTEST_RESULTS.md) · [corpus](playtests/story-corpus.md) | Story against plain comparison for İzmir'in Bir Günü (D-032); not run yet |
 | [AI Playtest Report](playtests/AI_PLAYTEST_REPORT.md) · [M14 Roadmap](playtests/M14_ROADMAP.md) | 10-persona AI playtest of the live build (2026-12-22) and the proposed fix plan |
 | [Launch Copy](launch/LAUNCH_COPY.md) | Turkish and English announcement drafts |
 | [Discoverability Audit](launch/DISCOVERABILITY_AUDIT.md) | Topics, links, metadata |

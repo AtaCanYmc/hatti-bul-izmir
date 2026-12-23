@@ -1,6 +1,6 @@
 import type { DifficultyTier } from "../domain.js";
 import { difficultyChoices, resolvePuzzle } from "./puzzle.js";
-import { isCurrentStory } from "./story.js";
+import { isCurrentStory, STORY_SEED } from "./story.js";
 import type { Attempt, GeneratedMode, HintLevel, Screen, Task } from "./types.js";
 import type { World } from "./world.js";
 
@@ -13,7 +13,6 @@ export interface PlaySession {
 }
 
 const DIFFICULTIES = new Set(["easy", "medium", "hard"]);
-const STORY_SEED = /^[\w~-]{1,64}$/;
 const GENERATED_MODES = new Set(["free_journey", "scenario"]);
 
 function parseTask(raw: unknown): Task | null {

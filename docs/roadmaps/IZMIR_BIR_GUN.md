@@ -2,7 +2,7 @@
 
 **Project:** HATTI BUL: İzmir  
 **Working Turkish mode name:** İzmir'in Bir Günü (subject to playtesting)  
-**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026); STORY-02 portraits built, awaiting the maintainer's review (D-027); STORY-03 stories built, awaiting Turkish proofreading (D-028); STORY-04 journeys built, phone timing still to be measured (D-029). No story UI yet.  
+**Status:** Direction and art direction accepted (D-025); STORY-00 and STORY-01 done (D-026); STORY-02 portraits built, awaiting the maintainer's review (D-027); STORY-03 stories built, awaiting Turkish proofreading (D-028); STORY-04 journeys built, phone timing still to be measured (D-029); STORY-05 screens built, awaiting approval (D-030); STORY-06 progress and saves built (D-031); STORY-07 prepared, no human session held yet (D-032).  
 **Suggested repository location:** `docs/roadmaps/IZMIR_BIR_GUN.md`  
 **Delivery strategy:** Incremental, gated milestones; one independently reviewable PR per slice where practical.  
 **Owner:** Maintainer.  
@@ -359,8 +359,8 @@ Hard constraints must be visible before play and validated by the same mechanism
 
 **Goal:** verify that the mode is more engaging than an equivalent route without story.
 
-- [ ] Build balanced test corpus across objective families, settings, persona age bands, difficulty and transport modes; avoid overrepresentation of one commute trope.
-- [ ] Compare semantic uniqueness, objective variety and genuine route tradeoffs, not raw avatar combinations.
+- [x] Build balanced test corpus across objective families, settings, persona age bands, difficulty and transport modes; avoid overrepresentation of one commute trope.
+- [x] Compare semantic uniqueness, objective variety and genuine route tradeoffs, not raw avatar combinations.
 - [ ] Run blind or counterbalanced A/B playtest: story-rich brief vs equivalent non-story task; use the same underlying puzzle and rules where possible.
 - [ ] Recruit 12–20 initial human testers as an exploratory target, including İzmir residents and people unfamiliar with the network, mobile and desktop. Follow beta protocol; collect voluntary qualitative notes without unnecessary personal data.
 - [ ] Measure comprehension of objective, time to first meaningful choice, completion, invalid route rate, help requests, story/portrait appeal, perceived repetition and voluntary next-story selection.
@@ -368,6 +368,8 @@ Hard constraints must be visible before play and validated by the same mechanism
 - [ ] Optional independent AI playtest using multiple personas and visible UI only, same task script and rubric; label it as simulated feedback, never human enjoyment evidence.
 - [ ] Target no critical usability or integrity issues, no high-severity contradiction in displayed objectives, and positive directional improvement in engagement without increased confusion. Do not claim statistical significance from a small convenience sample.
 - [ ] Iterate on story length, art, objective distribution, difficulty and pacing from evidence. Remove unhelpful templates instead of just expanding the catalog.
+
+**Status:** prepared, not validated (D-032). The two measured items are done: [corpus](../playtests/story-corpus.md), [journey benchmark](story-04-benchmark.md). Everything else needs people: the [protocol](../playtests/STORY_PLAYTEST_PROTOCOL.md) is ready and the [results sheet](../playtests/STORY_PLAYTEST_RESULTS.md) is empty.
 
 **Exit:** human feedback documented, blockers resolved, selection of next story shows positive directional evidence or explicitly recorded reasons to revise/hold. No automatic progression to expansion features.
 

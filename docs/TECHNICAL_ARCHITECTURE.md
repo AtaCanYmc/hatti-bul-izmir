@@ -153,6 +153,8 @@ When to bump what:
 | Dataset, puzzle generator, ruleset, scoring | Their own version, as before. Unfinished stories end; daily and campaign follow D-019 and D-020 | Story and character versions |
 | Shape of saved progress | `STORAGE_SCHEMA_VERSION`, with a migration | Everything else |
 
+After any of the first five changes, or a new dataset, also run `make story-corpus`: the playtest links describe one build, and a test fails when they are out of date (D-032).
+
 Portrait drawing (SVG paths for an existing part) needs no bump: it changes how a part looks, not which part a person has.
 
 ## 9. Determinism

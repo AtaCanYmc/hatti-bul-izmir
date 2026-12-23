@@ -6,16 +6,26 @@ import { formatMinutes } from "../ui/copy.js";
 
 interface Props {
   journey: StoryJourney;
+  /** The same trip and rule without the person (playtest control, D-032). */
+  plain: boolean;
   actions: GameActions;
 }
 
 /** Briefing for İzmir'in Bir Günü: a person, their trip and the one rule. */
-export function StoryBriefingScreen({ journey, actions }: Props) {
+export function StoryBriefingScreen({ journey, plain, actions }: Props) {
   const { trip, copy, puzzle } = journey;
   const { objective } = trip;
   return (
     <div className="panel-body briefing-body">
-      <StoryPass journey={journey} tone="brief" bandNote={copy.timeLabel} expression="thoughtful" heading text={copy.brief}>
+      <StoryPass
+        journey={journey}
+        plain={plain}
+        tone="brief"
+        bandNote={plain ? "" : copy.timeLabel}
+        expression="thoughtful"
+        heading
+        text={plain ? "Hedefe ulaşan bir rota bul." : copy.brief}
+      >
         <ol className="pass-line">
           <PassStop stop={trip.start} kind="start" note="başlangıç" />
           {objective.family === "visit-stop" && <PassStop stop={objective.stop} kind="visit" note="uğramak zorunlu" />}
@@ -38,7 +48,7 @@ export function StoryBriefingScreen({ journey, actions }: Props) {
           Başla
         </button>
         <button type="button" className="btn-outline" onClick={actions.startStory}>
-          Başka hikâye
+          {plain ? "Başka görev" : "Başka hikâye"}
         </button>
       </div>
     </div>

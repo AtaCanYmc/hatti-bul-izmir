@@ -12,7 +12,7 @@ import {
   type GeneratedPuzzle,
   type PuzzleTemplateId,
 } from "../challenges/index.js";
-import { generateCharacter, type Character, type CharacterIdentity } from "../characters/index.js";
+import { generateCharacter, type Character, type CharacterIdentity, type Persona } from "../characters/index.js";
 import type { GraphEdge, TransportGraph } from "../graph/index.js";
 import { findShortestPath, validatePlayerRoute, type RouteConstraintSet } from "../routing/index.js";
 import { STORY_CATALOG } from "./catalog.js";
@@ -23,7 +23,7 @@ import { validateStory } from "./validate.js";
 import { writeStory } from "./write.js";
 
 /** How stops are chosen for a premise. Bump when the same seed would give another trip. */
-export const JOURNEY_GENERATOR_VERSION = "1.0.0" as const;
+export const JOURNEY_GENERATOR_VERSION = "1.1.0" as const;
 
 /** Length of the fastest trip before the story's rule applies, in network steps. */
 const MIN_EDGES = 3;
@@ -293,25 +293,39 @@ export function buildJourney(graph: TransportGraph, seed: string): JourneyOutcom
   return { journey: null, attempts: MAX_ATTEMPTS, rejections };
 }
 
-/** What a player would notice repeating: the premise, and the trip in either direction. */
+/** What a player would notice repeating about the person and the text. Known before any trip is solved. */
+function themeKeys(persona: Persona, plan: StoryPlan): string[] {
+  return [premiseKey(plan), `name|${persona.nameId}`, `reason|${plan.reasonId}`];
+}
+
+/** Everything a player would notice repeating: the theme, and the trip in either direction. */
 export function journeyKeys(journey: StoryJourney): string[] {
   const ends = [journey.trip.start.id, journey.trip.destination.id].sort();
-  return [premiseKey(journey.plan), ends.join(">")];
+  return [...themeKeys(journey.character.persona, journey.plan), ends.join(">")];
 }
+
+/** Keys `journeyKeys` gives per journey, for callers that keep the last few journeys. */
+export const KEYS_PER_JOURNEY = 4;
 
 /**
  * A new journey that repeats nothing in `recentKeys`. Tries `seed`, then `seed~1`, `seed~2` …; each
  * is a different person, story and trip, so a seed with no trip is skipped, never bent to fit. The
  * returned journey's own seed rebuilds it with `buildJourney`. If every try repeats something, the
- * first one that worked is kept; null only when none did.
+ * first one that works is used; null only when none does.
  */
-export function nextJourney(graph: TransportGraph, seed: string, recentKeys: readonly string[], maxTries = 8): StoryJourney | null {
-  let first: StoryJourney | null = null;
-  for (let i = 0; i < maxTries; i++) {
-    const { journey } = buildJourney(graph, i === 0 ? seed : `${seed}~${i}`);
-    if (!journey) continue;
-    if (!journeyKeys(journey).some((k) => recentKeys.includes(k))) return journey;
-    first ??= journey;
+export function nextJourney(graph: TransportGraph, seed: string, recentKeys: readonly string[], maxTries = 24): StoryJourney | null {
+  const seeds = Array.from({ length: maxTries }, (_, i) => (i === 0 ? seed : `${seed}~${i}`));
+  const repeats = (keys: readonly string[]) => keys.some((k) => recentKeys.includes(k));
+  for (const s of seeds) {
+    const { persona } = generateCharacter(s);
+    // Turned down before solving: most repeats cost no search.
+    if (repeats(themeKeys(persona, planStory(s, persona)))) continue;
+    const { journey } = buildJourney(graph, s);
+    if (journey && !repeats(journeyKeys(journey))) return journey;
   }
-  return first;
+  for (const s of seeds) {
+    const { journey } = buildJourney(graph, s);
+    if (journey) return journey;
+  }
+  return null;
 }

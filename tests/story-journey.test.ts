@@ -8,6 +8,7 @@ import { findShortestPath, listMoveOptions, validatePlayerRoute } from "../src/r
 import {
   buildJourney,
   journeyKeys,
+  KEYS_PER_JOURNEY,
   nextJourney,
   objectiveConstraints,
   planStory,
@@ -95,14 +96,14 @@ describe("story journeys", () => {
     }
   });
 
-  it("is reproducible, versioned and pinned for journey generator 1.0.0", () => {
+  it("is reproducible, versioned and pinned for journey generator 1.1.0", () => {
     const j = journeys[0]!;
     expect(buildJourney(graph, j.plan.seed).journey).toEqual(j);
     expect(j.identity).toMatchObject({
       seed: j.plan.seed,
       storyGeneratorVersion: "1.0.0",
       storyCatalogVersion: "1.1.0",
-      journeyGeneratorVersion: "1.0.0",
+      journeyGeneratorVersion: "1.1.0",
       datasetVersion: snapshot.datasetVersion,
       challengeGeneratorVersion: "3.0.0",
       rulesetVersion: "1.0.0",
@@ -110,7 +111,7 @@ describe("story journeys", () => {
     });
     expect(Object.values(j.identity).every((v) => typeof v === "string" && v.length > 0)).toBe(true);
     // A changed trip would change a saved journey: bump JOURNEY_GENERATOR_VERSION, then re-pin.
-    expect(sha(journeys.map((x) => [x.plan.seed, x.trip]))).toBe("5424523aea3a2896");
+    expect(sha(journeys.map((x) => [x.plan.seed, x.trip]))).toBe("3c3dfa9a5e9b3adf");
   });
 
   it("fails visibly, within its bound, when the network has no such trip", () => {
@@ -132,14 +133,15 @@ describe("story journeys", () => {
     expect(nextJourney(metro, "metro", [])).toBeNull();
   });
 
-  it("does not repeat a recent premise or trip, and gives up gracefully when it must", () => {
+  it("does not repeat a recent name, premise, reason or trip, and gives up gracefully when it must", () => {
     let recent: string[] = [];
     for (let i = 0; i < 150; i++) {
       const j = nextJourney(graph, `fresh-${i}`, recent)!;
       const keys = journeyKeys(j);
+      expect(keys).toHaveLength(KEYS_PER_JOURNEY);
       expect(keys.some((k) => recent.includes(k))).toBe(false);
       expect(buildJourney(graph, j.plan.seed).journey).toEqual(j);
-      recent = [...keys, ...recent].slice(0, 10);
+      recent = [...keys, ...recent].slice(0, 6 * KEYS_PER_JOURNEY);
     }
     const every = STORY_CATALOG.situations.flatMap((s) => STORY_CATALOG.objectiveFamilies.map((f) => `${s.id}|${f.id}`));
     expect(nextJourney(graph, "journey-0", every)).toEqual(buildJourney(graph, "journey-0").journey);

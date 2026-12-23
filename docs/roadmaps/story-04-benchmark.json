@@ -2,7 +2,7 @@
   {
     "prefix": "story-04-fixed",
     "perFamily": 1000,
-    "fingerprint": "ca7edb4b0cd3b87c",
+    "fingerprint": "28228e9dcd0a4b5d",
     "mixed": {
       "solved": 1000,
       "uniqueSignatures": 961
@@ -18,20 +18,20 @@
         "ruleMatters": 1000,
         "rejections": {
           "rule_does_not_matter": 760,
-          "unsolvable_with_rule": 5557,
-          "story_mismatch": 103,
+          "unsolvable_with_rule": 5532,
+          "story_mismatch": 134,
           "too_few_choices": 26,
           "detour_too_long": 148,
           "no_route": 147,
           "single_way_through": 19
         },
-        "avgAttempts": 4.199,
+        "avgAttempts": 4.201,
         "choicePoints": {
           "min": 2,
-          "mean": 5.341,
+          "mean": 5.342,
           "distribution": {
-            "2": 68,
-            "3": 94,
+            "2": 67,
+            "3": 95,
             "4": 170,
             "5": 217,
             "6": 171,
@@ -43,10 +43,10 @@
         },
         "viableChoicePoints": {
           "min": 1,
-          "mean": 2.575,
+          "mean": 2.576,
           "distribution": {
-            "1": 180,
-            "2": 319,
+            "1": 179,
+            "2": 320,
             "3": 311,
             "4": 134,
             "5": 49,
@@ -55,13 +55,13 @@
           }
         },
         "deadEndOptionRate": 0.375,
-        "avgStopDistinctRoutes": 1.944,
-        "avgTransfers": 2.221,
-        "avgMinutes": 40.445,
+        "avgStopDistinctRoutes": 1.945,
+        "avgTransfers": 2.222,
+        "avgMinutes": 40.432,
         "difficulty": {
           "easy": 0,
-          "medium": 87,
-          "hard": 913
+          "medium": 86,
+          "hard": 914
         },
         "uniqueSignatures": 989,
         "uniqueSignatureRate": 0.989,
@@ -78,21 +78,22 @@
         "objectiveMatches": 1000,
         "ruleMatters": null,
         "rejections": {
-          "rule_does_not_matter": 4883,
-          "no_tradeoff": 2087,
-          "no_route": 399
+          "rule_does_not_matter": 4902,
+          "no_tradeoff": 2090,
+          "no_route": 399,
+          "story_mismatch": 9
         },
-        "avgAttempts": 8.369,
+        "avgAttempts": 8.4,
         "choicePoints": {
           "min": 2,
-          "mean": 4.625,
+          "mean": 4.629,
           "distribution": {
-            "2": 58,
-            "3": 140,
-            "4": 294,
+            "2": 59,
+            "3": 139,
+            "4": 292,
             "5": 251,
-            "6": 178,
-            "7": 54,
+            "6": 179,
+            "7": 55,
             "8": 16,
             "9": 6,
             "10": 3
@@ -100,28 +101,28 @@
         },
         "viableChoicePoints": {
           "min": 1,
-          "mean": 3.011,
+          "mean": 3.014,
           "distribution": {
-            "1": 80,
-            "2": 241,
-            "3": 389,
+            "1": 79,
+            "2": 242,
+            "3": 388,
             "4": 191,
-            "5": 76,
+            "5": 77,
             "6": 23
           }
         },
-        "deadEndOptionRate": 0.288,
-        "avgStopDistinctRoutes": 1.791,
-        "avgTransfers": 2.139,
-        "avgMinutes": 28.323,
+        "deadEndOptionRate": 0.289,
+        "avgStopDistinctRoutes": 1.786,
+        "avgTransfers": 2.138,
+        "avgMinutes": 28.314,
         "difficulty": {
-          "easy": 24,
-          "medium": 240,
+          "easy": 25,
+          "medium": 239,
           "hard": 736
         },
-        "uniqueSignatures": 787,
-        "uniqueSignatureRate": 0.787,
-        "uniquePairs": 787,
+        "uniqueSignatures": 786,
+        "uniqueSignatureRate": 0.786,
+        "uniquePairs": 786,
         "startStopsUsed": 132,
         "destinationStopsUsed": 118
       },
@@ -134,22 +135,23 @@
         "objectiveMatches": 1000,
         "ruleMatters": null,
         "rejections": {
-          "rule_does_not_matter": 4811,
-          "no_tradeoff": 2102,
+          "rule_does_not_matter": 4824,
+          "no_tradeoff": 2106,
+          "story_mismatch": 11,
           "no_route": 288,
           "too_few_choices": 1
         },
-        "avgAttempts": 8.202,
+        "avgAttempts": 8.23,
         "choicePoints": {
           "min": 2,
-          "mean": 4.649,
+          "mean": 4.657,
           "distribution": {
             "2": 39,
             "3": 149,
-            "4": 317,
-            "5": 248,
-            "6": 146,
-            "7": 77,
+            "4": 313,
+            "5": 249,
+            "6": 148,
+            "7": 78,
             "8": 18,
             "9": 3,
             "10": 3
@@ -157,28 +159,28 @@
         },
         "viableChoicePoints": {
           "min": 1,
-          "mean": 3.027,
+          "mean": 3.032,
           "distribution": {
-            "1": 73,
+            "1": 72,
             "2": 227,
-            "3": 429,
-            "4": 172,
+            "3": 427,
+            "4": 175,
             "5": 69,
             "6": 30
           }
         },
         "deadEndOptionRate": 0.288,
-        "avgStopDistinctRoutes": 1.729,
-        "avgTransfers": 2.161,
-        "avgMinutes": 27.779,
+        "avgStopDistinctRoutes": 1.718,
+        "avgTransfers": 2.164,
+        "avgMinutes": 27.793,
         "difficulty": {
           "easy": 13,
           "medium": 233,
           "hard": 754
         },
-        "uniqueSignatures": 819,
-        "uniqueSignatureRate": 0.819,
-        "uniquePairs": 819,
+        "uniqueSignatures": 818,
+        "uniqueSignatureRate": 0.818,
+        "uniquePairs": 818,
         "startStopsUsed": 133,
         "destinationStopsUsed": 122
       },
@@ -193,9 +195,10 @@
         "rejections": {
           "no_route": 844,
           "rule_does_not_matter": 15809,
-          "unsolvable_with_rule": 1639,
-          "single_way_through": 958,
+          "unsolvable_with_rule": 1633,
+          "single_way_through": 947,
           "detour_too_long": 29,
+          "story_mismatch": 17,
           "too_few_choices": 1
         },
         "avgAttempts": 20.278,
@@ -248,27 +251,27 @@
         "objectiveMatches": 1000,
         "ruleMatters": 1000,
         "rejections": {
-          "unsolvable_with_rule": 8837,
-          "story_mismatch": 49,
-          "rule_does_not_matter": 1110,
+          "unsolvable_with_rule": 8821,
+          "story_mismatch": 73,
+          "rule_does_not_matter": 1111,
           "detour_too_long": 481,
           "single_way_through": 16,
           "no_route": 193,
           "too_few_choices": 1
         },
-        "avgAttempts": 5.86,
+        "avgAttempts": 5.864,
         "choicePoints": {
           "min": 2,
-          "mean": 6.631,
+          "mean": 6.627,
           "distribution": {
             "2": 3,
             "3": 45,
             "4": 89,
-            "5": 142,
+            "5": 143,
             "6": 227,
             "7": 170,
             "8": 168,
-            "9": 86,
+            "9": 85,
             "10": 42,
             "11": 12,
             "12": 7,
@@ -278,12 +281,12 @@
         },
         "viableChoicePoints": {
           "min": 1,
-          "mean": 2.899,
+          "mean": 2.896,
           "distribution": {
-            "1": 94,
+            "1": 95,
             "2": 318,
             "3": 298,
-            "4": 204,
+            "4": 203,
             "5": 64,
             "6": 15,
             "7": 7
@@ -292,7 +295,7 @@
         "deadEndOptionRate": 0.405,
         "avgStopDistinctRoutes": 1.517,
         "avgTransfers": 2.69,
-        "avgMinutes": 50.302,
+        "avgMinutes": 50.272,
         "difficulty": {
           "easy": 4,
           "medium": 14,
@@ -300,7 +303,7 @@
         },
         "uniqueSignatures": 981,
         "uniqueSignatureRate": 0.981,
-        "uniquePairs": 892,
+        "uniquePairs": 891,
         "startStopsUsed": 137,
         "destinationStopsUsed": 120
       }
@@ -309,7 +312,7 @@
   {
     "prefix": "story-04-unseen",
     "perFamily": 1000,
-    "fingerprint": "4cfa08c665e98dd3",
+    "fingerprint": "13ca1abf890cd26f",
     "mixed": {
       "solved": 999,
       "uniqueSignatures": 954
@@ -324,54 +327,54 @@
         "objectiveMatches": 1000,
         "ruleMatters": 1000,
         "rejections": {
-          "unsolvable_with_rule": 5230,
+          "unsolvable_with_rule": 5214,
           "detour_too_long": 147,
           "no_route": 154,
-          "rule_does_not_matter": 688,
+          "rule_does_not_matter": 691,
           "too_few_choices": 20,
-          "story_mismatch": 94,
+          "story_mismatch": 138,
           "single_way_through": 16
         },
-        "avgAttempts": 4.001,
+        "avgAttempts": 4.014,
         "choicePoints": {
           "min": 2,
-          "mean": 5.303,
+          "mean": 5.3,
           "distribution": {
             "2": 57,
-            "3": 118,
-            "4": 182,
-            "5": 190,
-            "6": 172,
+            "3": 119,
+            "4": 180,
+            "5": 191,
+            "6": 173,
             "7": 158,
             "8": 94,
-            "9": 23,
+            "9": 22,
             "10": 6
           }
         },
         "viableChoicePoints": {
           "min": 1,
-          "mean": 2.567,
+          "mean": 2.566,
           "distribution": {
-            "1": 185,
-            "2": 337,
-            "3": 298,
+            "1": 184,
+            "2": 338,
+            "3": 299,
             "4": 96,
-            "5": 74,
+            "5": 73,
             "6": 10
           }
         },
         "deadEndOptionRate": 0.371,
-        "avgStopDistinctRoutes": 1.979,
-        "avgTransfers": 2.165,
-        "avgMinutes": 40.761,
+        "avgStopDistinctRoutes": 1.98,
+        "avgTransfers": 2.164,
+        "avgMinutes": 40.751,
         "difficulty": {
           "easy": 0,
-          "medium": 90,
-          "hard": 910
+          "medium": 91,
+          "hard": 909
         },
         "uniqueSignatures": 985,
         "uniqueSignatureRate": 0.985,
-        "uniquePairs": 921,
+        "uniquePairs": 922,
         "startStopsUsed": 130,
         "destinationStopsUsed": 125
       },
@@ -384,22 +387,23 @@
         "objectiveMatches": 1000,
         "ruleMatters": null,
         "rejections": {
-          "no_tradeoff": 2073,
-          "rule_does_not_matter": 4590,
+          "no_tradeoff": 2069,
+          "rule_does_not_matter": 4601,
           "no_route": 485,
+          "story_mismatch": 12,
           "too_few_choices": 1
         },
-        "avgAttempts": 8.149,
+        "avgAttempts": 8.168,
         "choicePoints": {
           "min": 2,
-          "mean": 4.691,
+          "mean": 4.697,
           "distribution": {
             "2": 46,
-            "3": 134,
-            "4": 291,
+            "3": 133,
+            "4": 290,
             "5": 278,
-            "6": 154,
-            "7": 71,
+            "6": 155,
+            "7": 72,
             "8": 16,
             "9": 6,
             "10": 4
@@ -407,24 +411,24 @@
         },
         "viableChoicePoints": {
           "min": 1,
-          "mean": 3.06,
+          "mean": 3.066,
           "distribution": {
-            "1": 74,
-            "2": 226,
-            "3": 408,
+            "1": 73,
+            "2": 227,
+            "3": 406,
             "4": 180,
-            "5": 82,
-            "6": 30
+            "5": 83,
+            "6": 31
           }
         },
         "deadEndOptionRate": 0.292,
-        "avgStopDistinctRoutes": 1.698,
-        "avgTransfers": 2.151,
-        "avgMinutes": 27.721,
+        "avgStopDistinctRoutes": 1.695,
+        "avgTransfers": 2.153,
+        "avgMinutes": 27.751,
         "difficulty": {
           "easy": 20,
-          "medium": 219,
-          "hard": 761
+          "medium": 218,
+          "hard": 762
         },
         "uniqueSignatures": 809,
         "uniqueSignatureRate": 0.809,
@@ -441,21 +445,22 @@
         "objectiveMatches": 1000,
         "ruleMatters": null,
         "rejections": {
-          "rule_does_not_matter": 4922,
-          "no_tradeoff": 2209,
+          "rule_does_not_matter": 4929,
+          "no_tradeoff": 2208,
+          "story_mismatch": 6,
           "no_route": 431,
           "too_few_choices": 2
         },
-        "avgAttempts": 8.564,
+        "avgAttempts": 8.576,
         "choicePoints": {
           "min": 2,
-          "mean": 4.627,
+          "mean": 4.635,
           "distribution": {
             "2": 49,
-            "3": 151,
+            "3": 148,
             "4": 302,
-            "5": 254,
-            "6": 148,
+            "5": 255,
+            "6": 150,
             "7": 69,
             "8": 18,
             "9": 7,
@@ -464,11 +469,11 @@
         },
         "viableChoicePoints": {
           "min": 1,
-          "mean": 3.004,
+          "mean": 3.01,
           "distribution": {
-            "1": 73,
+            "1": 70,
             "2": 245,
-            "3": 411,
+            "3": 414,
             "4": 172,
             "5": 74,
             "6": 25
@@ -476,16 +481,16 @@
         },
         "deadEndOptionRate": 0.291,
         "avgStopDistinctRoutes": 1.736,
-        "avgTransfers": 2.101,
-        "avgMinutes": 27.698,
+        "avgTransfers": 2.105,
+        "avgMinutes": 27.713,
         "difficulty": {
           "easy": 15,
-          "medium": 260,
-          "hard": 725
+          "medium": 257,
+          "hard": 728
         },
-        "uniqueSignatures": 830,
-        "uniqueSignatureRate": 0.83,
-        "uniquePairs": 830,
+        "uniqueSignatures": 828,
+        "uniqueSignatureRate": 0.828,
+        "uniquePairs": 828,
         "startStopsUsed": 133,
         "destinationStopsUsed": 123
       },
@@ -498,10 +503,11 @@
         "objectiveMatches": 998,
         "ruleMatters": 998,
         "rejections": {
-          "unsolvable_with_rule": 1657,
+          "unsolvable_with_rule": 1652,
           "rule_does_not_matter": 16145,
-          "single_way_through": 979,
+          "single_way_through": 968,
           "no_route": 810,
+          "story_mismatch": 16,
           "detour_too_long": 26,
           "too_few_choices": 2
         },
@@ -555,28 +561,28 @@
         "objectiveMatches": 1000,
         "ruleMatters": 1000,
         "rejections": {
-          "unsolvable_with_rule": 8727,
+          "unsolvable_with_rule": 8713,
           "detour_too_long": 476,
           "no_route": 219,
           "rule_does_not_matter": 982,
           "single_way_through": 13,
-          "story_mismatch": 49,
+          "story_mismatch": 71,
           "too_few_choices": 2
         },
-        "avgAttempts": 5.699,
+        "avgAttempts": 5.703,
         "choicePoints": {
           "min": 2,
-          "mean": 6.433,
+          "mean": 6.44,
           "distribution": {
             "2": 4,
-            "3": 42,
+            "3": 41,
             "4": 118,
             "5": 150,
             "6": 211,
             "7": 207,
             "8": 140,
             "9": 80,
-            "10": 21,
+            "10": 22,
             "11": 18,
             "12": 4,
             "13": 4,
@@ -585,21 +591,21 @@
         },
         "viableChoicePoints": {
           "min": 1,
-          "mean": 2.822,
+          "mean": 2.825,
           "distribution": {
             "1": 118,
-            "2": 323,
+            "2": 322,
             "3": 276,
             "4": 204,
-            "5": 64,
+            "5": 65,
             "6": 11,
             "7": 4
           }
         },
-        "deadEndOptionRate": 0.404,
-        "avgStopDistinctRoutes": 1.525,
-        "avgTransfers": 2.608,
-        "avgMinutes": 49.63,
+        "deadEndOptionRate": 0.403,
+        "avgStopDistinctRoutes": 1.526,
+        "avgTransfers": 2.611,
+        "avgMinutes": 49.646,
         "difficulty": {
           "easy": 2,
           "medium": 13,

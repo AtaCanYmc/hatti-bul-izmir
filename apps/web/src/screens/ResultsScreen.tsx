@@ -19,11 +19,13 @@ interface Props {
   screen: Extract<Screen, { name: "results" }>;
   challenge: Challenge;
   journey: StoryJourney | null;
+  /** The story without its person (playtest control, D-032). */
+  plain: boolean;
   nextLevel: CampaignLevel | undefined;
   actions: GameActions;
 }
 
-export function ResultsScreen({ world, screen, challenge, journey, nextLevel, actions }: Props) {
+export function ResultsScreen({ world, screen, challenge, journey, plain, nextLevel, actions }: Props) {
   const { task, outcome, shareStatus } = screen;
   const { score, mastery, masteryReason, tradeoffNote } = outcome;
   const isDaily = task.kind === "daily";
@@ -44,7 +46,7 @@ export function ResultsScreen({ world, screen, challenge, journey, nextLevel, ac
         Sonuç
       </h2>
       {journey ? (
-        <StoryArrival world={world} journey={journey} validation={score.validation} />
+        <StoryArrival world={world} journey={journey} plain={plain} validation={score.validation} />
       ) : (
         <section
           className={`station-sign arrival-sign ${score.valid ? "" : "is-invalid"}`}
@@ -145,7 +147,7 @@ export function ResultsScreen({ world, screen, challenge, journey, nextLevel, ac
         {journey && (
           <>
             <button type="button" className="btn-ink" onClick={actions.startStory}>
-              Yeni hikâye
+              {plain ? "Yeni görev" : "Yeni hikâye"}
             </button>
             <button type="button" className="btn-outline" onClick={actions.retryStory}>
               Tekrar oyna
