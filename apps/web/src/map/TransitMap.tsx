@@ -32,7 +32,7 @@ interface TransitMapProps {
   screen: ScreenMode;
   startStopId: string;
   destinationStopId: string;
-  /** A stop the task asks to visit, until the route has been there (story journeys). */
+  /** A stop the task requires, until the route has been there. */
   visitStopId: string | null;
   currentStopId: string;
   selectedEdgeIds: readonly string[];

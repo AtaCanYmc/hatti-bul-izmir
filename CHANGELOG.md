@@ -38,6 +38,7 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ### Fixed
 
+- Tasks that require a stop now say so before the first move: the briefing ticket names it ("Zorunlu durak"), planning shows whether it has been passed, and the map rings it until then. Before, eight campaign levels and about a quarter of the dailies mentioned it only when the route was refused.
 - Data credibility (M14 Phase 5, from the AI playtest; D-019, dataset `2026.12.22-izmir-m14`):
   - İZBAN rides had no time for most station pairs and counted as about one second each, so "Aliağa · 19 durak" showed ~7 dk. Those pairs now use a time estimated from the official station distances; Halkapınar–Aliağa is about 66 minutes (F06).
   - Alsancak is a short branch off Halkapınar. The main line runs Hilal–Halkapınar directly (F06).

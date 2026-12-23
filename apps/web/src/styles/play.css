@@ -49,7 +49,7 @@
   gap: var(--space-2);
 }
 
-.is-closed-rule strong {
+.is-stop-rule strong {
   color: var(--terra);
 }
 
@@ -221,6 +221,20 @@
 
 .next-row.is-closed .mode-tag {
   opacity: 0.45;
+}
+
+/* Where the task's rule stands: a stop to pass, or the story's one line. */
+.rule-progress {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.rule-progress.is-done {
+  color: var(--olive);
+}
+
+.rule-progress.is-missed {
+  color: var(--terra);
 }
 
 /* Itinerary: the player's route straightened, as the strip map over a train door. */

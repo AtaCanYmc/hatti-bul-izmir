@@ -12,11 +12,12 @@ interface Props {
   startName: string;
   destName: string;
   closedLabels: readonly string[];
+  requiredLabels: readonly string[];
   actions: GameActions;
 }
 
 
-export function BriefingScreen({ task, puzzle, kicker, startName, destName, closedLabels, actions }: Props) {
+export function BriefingScreen({ task, puzzle, kicker, startName, destName, closedLabels, requiredLabels, actions }: Props) {
   const { challenge } = puzzle;
   const maxTransfers = challenge.constraints.maxTransfers;
   return (
@@ -64,8 +65,14 @@ export function BriefingScreen({ task, puzzle, kicker, startName, destName, clos
             <span>Zorluk</span>
             <strong>{DIFFICULTY_TR[puzzle.difficulty]}</strong>
           </div>
+          {requiredLabels.length > 0 && (
+            <div className="rule-row is-stop-rule">
+              <span>Zorunlu durak</span>
+              <strong>{requiredLabels.join(", ")}</strong>
+            </div>
+          )}
           {closedLabels.length > 0 && (
-            <div className="rule-row is-closed-rule">
+            <div className="rule-row is-stop-rule">
               <span>Kapalı durak</span>
               <strong>{closedLabels.join(", ")}</strong>
             </div>

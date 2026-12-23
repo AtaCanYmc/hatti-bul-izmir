@@ -14,7 +14,6 @@ import {
   drawStory,
   isStoryModeOn,
   passRides,
-  pendingVisitStopId,
   readStoryLink,
   rememberJourney,
   resolveStory,
@@ -23,6 +22,7 @@ import {
   storyTaskFor,
 } from "../apps/web/src/game/story.js";
 import type { GameState, Outcome } from "../apps/web/src/game/types.js";
+import { pendingVisitStopId } from "../apps/web/src/game/visit.js";
 import { createWorld } from "../apps/web/src/game/world.js";
 import { stopFeatures } from "../apps/web/src/map/geojson.js";
 
@@ -117,17 +117,17 @@ describe("story tasks in the web game", () => {
 describe("the story's rule during and after the trip", () => {
   it("a stop to visit is open, then done; reaching the end without it is missed", () => {
     const { journey } = ofFamily("visit-stop");
-    const via = pendingVisitStopId(journey, [journey.trip.start.id])!;
+    const via = pendingVisitStopId(journey.puzzle.challenge, [journey.trip.start.id])!;
     const at = (routeStopIds: string[], atDestination = false) => storyProgress(journey, { routeStopIds, atDestination, transfers: 0 });
     expect(at([])).toMatchObject({ tone: "open", text: expect.stringMatching(/^önce .+ uğra$/) });
     expect(at([via])).toMatchObject({ tone: "done", text: expect.stringMatching(/ uğradın$/) });
     expect(at(["x"], true)).toMatchObject({ tone: "missed", text: expect.stringMatching(/ uğramadın$/) });
-    expect(pendingVisitStopId(journey, [via])).toBeNull();
+    expect(pendingVisitStopId(journey.puzzle.challenge, [via])).toBeNull();
   });
 
   it("the map rings the stop to visit even when its mode is filtered out", () => {
     const { journey } = ofFamily("visit-stop");
-    const visitStopId = pendingVisitStopId(journey, [])!;
+    const visitStopId = pendingVisitStopId(journey.puzzle.challenge, [])!;
     const features = stopFeatures(world.graph, {
       screen: "planning",
       startStopId: journey.trip.start.id,
@@ -170,7 +170,7 @@ describe("the story's rule during and after the trip", () => {
   it("the pass splits the lines at the visited stop and repeats none in a row", () => {
     const { journey } = ofFamily("visit-stop");
     const { edges } = journey.puzzle.paretoFront[0]!;
-    const via = pendingVisitStopId(journey, [])!;
+    const via = pendingVisitStopId(journey.puzzle.challenge, [])!;
     const { toVisit, toEnd } = passRides(edges, via);
     expect(toVisit.length).toBeGreaterThan(0);
     for (const part of [toVisit, toEnd]) part.forEach((r, i) => expect(r.routeId).not.toBe(part[i - 1]?.routeId));

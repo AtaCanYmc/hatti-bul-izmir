@@ -20,7 +20,7 @@ const world = createWorld(snapshot);
 
 // The app's own task resolution, so the tests play exactly what each mode shows (n is 1-based).
 export const challenges = {
-  daily: () => buildDailyPuzzle(graph, DAILY_KEY)!.challenge,
+  daily: (dateKey = DAILY_KEY) => buildDailyPuzzle(graph, dateKey)!.challenge,
   free: (n = 1) => resolvePuzzle(world, { kind: "generated", mode: "free_journey", seedIndex: n - 1, difficulty: undefined })!.challenge,
   disruption: () => resolvePuzzle(world, { kind: "generated", mode: "scenario", seedIndex: 0, difficulty: undefined })!.challenge,
   intro: () => buildIntroPuzzle(graph)!.challenge,
