@@ -72,6 +72,7 @@ describe("story catalog", () => {
     ["a clock time", (c) => (mut(c.situations[0]).brief = "{name} {time} saat 9.30 gibi {dest:dat} gidiyor."), "clock time"],
     ["a hint at the answer", (c) => (mut(c.reasons[0]).text = "En hızlı yol sahilden."), "hints at the best route"],
     ["a transport mode the rule does not mention", (c) => (mut(c.situations[0]).brief = "{name} {time} vapurla {dest:dat} gidiyor."), "transport mode"],
+    ["minutes where an untimed route has no other sentence", (c) => (mut(c.situations[0]).arrived = "{name} {minutes} dakikada vardı."), "slot {minutes}"],
     ["a named institution", (c) => (mut(c.situations[0]).arrived = "{name} hastaneye vardı."), "institution"],
     ["two sentences where one fits", (c) => (mut(c.situations[0]).arrived = "{name} vardı. Mutlu oldu."), "exactly one sentence"],
     ["a name running into a stop", (c) => (mut(c.situations[0]).arrived = "{name} {dest:dat} vardı."), "needs a comma"],
@@ -286,6 +287,27 @@ describe("stories and the rules they explain", () => {
       expect(storyOutcome(plan, short)).toBe("invalid-route");
       expect(writeOutcome(plan, persona, trip, short)).toContain("bu rotayla");
     }
+  });
+
+  it("tells minutes only when every step of the route has a time", () => {
+    // The walk between these two has no timing data and costs one game point.
+    const start = at("izban:34");
+    const destination = at("tram:3");
+    const walk = graph.outgoing.get(start.id)!.find((e) => e.kind === "transfer" && e.to === destination.id)!;
+    expect(walk.cost.unit).toBe("game_points");
+    const untimed = validatePlayerRoute(graph, [walk.id], { startStopId: start.id, targetStopId: destination.id });
+    expect(untimed.valid).toBe(true);
+    let told = 0;
+    for (let i = 0; i < 3000; i++) {
+      const { persona } = generateCharacter(`time-${i}`);
+      const plan = planStory(`time-${i}`, persona);
+      if (plan.family !== "faster" || plan.situationId === "seaside") continue;
+      const trip: StoryTrip = { start, destination, objective: { family: "faster" } };
+      expect(writeOutcome(plan, persona, trip, untimed)).not.toMatch(/dakika/);
+      const timed = { ...untimed, edges: [], totalCost: 600 };
+      if (/ 10 dakika/.test(writeOutcome(plan, persona, trip, timed))) told++;
+    }
+    expect(told).toBeGreaterThan(0);
   });
 
   it("refuses a trip that does not match the story", () => {

@@ -20,7 +20,7 @@ const FAMILY_SLOTS: Record<ObjectiveFamilyId, readonly string[]> = {
   "visit-stop": ["via:abl", "via:dat", "via:loc", "viaStop"],
 };
 const BRIEF_SLOTS = ["name", "time", "dest:abl", "dest:dat", "dest:loc"];
-const OUTCOME_SLOTS = ["name", "dest:abl", "dest:dat", "dest:loc", "minutes", "transfers"];
+const OUTCOME_SLOTS = ["name", "dest:abl", "dest:dat", "dest:loc", "transfers"];
 
 /** Where each persona travel context may lead. */
 const CONTEXT_DESTINATIONS: Record<string, readonly DestinationContext[]> = {
@@ -165,7 +165,8 @@ export function validateStoryCatalog(cat: StoryCatalog, personas: PersonaCatalog
     if (own.length > 0 && !modesAllowed && !own.some((slot) => r.text.includes(`{${slot}}`))) {
       issues.push({ path: `${path}.text`, message: "does not state the rule's value" });
     }
-    checkText(issues, `${path}.done`, r.done, [...OUTCOME_SLOTS, ...own], { modesAllowed });
+    // Only here: a route with no timing data gets the situation's sentence instead.
+    checkText(issues, `${path}.done`, r.done, [...OUTCOME_SLOTS, "minutes", ...own], { modesAllowed });
     if (r.broken !== null) checkText(issues, `${path}.broken`, r.broken, [...OUTCOME_SLOTS, ...own], { modesAllowed });
   }
 
