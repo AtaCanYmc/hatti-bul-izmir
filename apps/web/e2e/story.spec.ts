@@ -150,6 +150,43 @@ test.describe("İzmir'in Bir Günü", () => {
     await expect(page.locator(".story-progress")).toHaveText(`${nameOf(journey)} · ${journey.copy.ruleLabel}`);
   });
 
+  test("a playtest link opens one journey, told with or without its person", async ({ page }, testInfo) => {
+    const { first, journey } = firstOf("visit-stop");
+    const { challenge } = journey.puzzle;
+    const link = `./?hikaye&yolculuk=${seedOf(first)}`;
+    const trip = page.locator(".pass-line");
+    // Leaving while a font still loads aborts it, which Firefox logs as an error.
+    const fontsLoaded = () => page.evaluate(() => document.fonts.ready.then(() => undefined));
+    // Straight to the brief: `openApp` waits for the home screen.
+    await page.goto(link);
+    await expect(page.locator(".pass-text")).toHaveText(journey.copy.brief);
+    const storyTrip = await trip.innerText();
+
+    await fontsLoaded();
+    await page.goto(`${link}&sade`);
+    const pass = page.getByRole("article", { name: "Görev bileti" });
+    expect(await trip.innerText()).toBe(storyTrip);
+    await expect(pass.locator("svg.portrait")).toHaveCount(0);
+    await expect(page.locator("#root")).not.toContainText(nameOf(journey));
+    await press(page, testInfo, begin(page));
+    await playEdges(page, testInfo, challenge, 1);
+    const route = await page.locator(".route-track li").allInnerTexts();
+    await fontsLoaded();
+    await page.reload();
+    await expect(page.locator(".route-track li")).toHaveText(route);
+    await press(page, testInfo, page.getByRole("button", { name: "Geri al" }));
+    await playEdges(page, testInfo, challenge);
+    await expect(page.locator("#root")).not.toContainText(nameOf(journey));
+    await press(page, testInfo, finish(page));
+    await expect(pass).toContainText("Vardın.");
+    await expect(page.locator(".pass-stamp")).toHaveText("VARDI");
+    await expect(page.locator("#root")).not.toContainText(nameOf(journey));
+    await press(page, testInfo, page.getByRole("button", { name: "Yeni görev" }));
+    await expect(begin(page)).toBeVisible();
+    await expect(pass.locator("svg.portrait")).toHaveCount(0);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${testInfo.project.name}-plain.png` });
+  });
+
   test("a finished story counts once in the journal, whatever is clicked or reloaded", async ({ page, browserName, isMobile }) => {
     test.skip(browserName !== "chromium" || isMobile, "progress logic runs once");
     const { first, journey } = firstOf("closed-stop");

@@ -41,6 +41,7 @@ export type {
 export {
   buildJourney,
   journeyKeys,
+  KEYS_PER_JOURNEY,
   nextJourney,
   placePhrase,
   STORY_CATALOG,

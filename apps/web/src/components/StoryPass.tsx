@@ -9,6 +9,8 @@ import { ModeTag } from "./ModeTag.js";
 
 interface PassProps {
   journey: StoryJourney;
+  /** Leaves the person out: no portrait, no name (playtest control, D-032). */
+  plain: boolean;
   tone: "brief" | "arrived" | "failed";
   /** Right end of the band: the time of day, or what went wrong. */
   bandNote: string;
@@ -20,19 +22,22 @@ interface PassProps {
 }
 
 /** The travel pass (D-025): who is travelling and why, then the trip as stops on a line. */
-export function StoryPass({ journey, tone, bandNote, expression, heading, text, children }: PassProps) {
-  const name = journey.character.persona.displayName;
+export function StoryPass({ journey, plain, tone, bandNote, expression, heading, text, children }: PassProps) {
+  const name = plain ? "Görev" : journey.character.persona.displayName;
+  const title = plain ? "Görev bileti" : "Yolcu kartı";
   return (
-    <article className={`story-pass is-${tone}`} aria-label="Yolcu kartı">
+    <article className={`story-pass is-${tone}`} aria-label={title}>
       <p className="pass-band">
-        <span>Yolcu kartı</span>
+        <span>{title}</span>
         <span>{bandNote}</span>
       </p>
-      <div className="pass-id">
+      <div className={`pass-id ${plain ? "is-plain" : ""}`}>
         {/* The name is beside it, so the portrait is decorative. */}
-        <span className="pass-photo">
-          <Portrait appearance={journey.character.appearance} expression={expression} size={88} />
-        </span>
+        {!plain && (
+          <span className="pass-photo">
+            <Portrait appearance={journey.character.appearance} expression={expression} size={88} />
+          </span>
+        )}
         <div>
           {heading ? (
             <h2 className="pass-name" tabIndex={-1} data-view-focus>

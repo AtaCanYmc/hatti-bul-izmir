@@ -349,6 +349,22 @@ This file records accepted project decisions. Update it when a decision is mater
 - **Alternatives:** Store the whole journey in the session (an old story could then finish against a new network and be scored by rules it was not built for); keep old catalogs to rebuild old stories (cost without a player who needs it: sessions last one tab); a per-story history or best score (no story is meant to be collected yet).
 - **Consequences:** Any change to a catalog, the wording, the dataset or the scoring ends unfinished stories in open tabs once, with a notice. `tests/fixtures/stories/replay.json` pins one story; a change that alters it must bump the version of the part that changed and record it again.
 
+## D-032 — Story repetition, and how the mode is validated
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Context:** STORY-07 asks whether stories make a journey more engaging than the same journey without one. Only people can answer that. Before asking them, the generated content was measured the way players meet it.
+- **Findings:** In sessions of six stories, 15% of the later stories reused a name and 20% reused the same reason sentence, although the premise and the stops never repeated. One trip in 1,500 started and ended at two stops with the same name. Families, settings and times of day are mixed: no setting is above 15% of stories. Three trips in four are hard, and each soft preference is only 6–7% of stories.
+- **Decision:**
+  - A new story also avoids the names and reasons of the last six. `journeyKeys` gives four keys per journey, so the recent list holds 24. This replaces the 12 of D-031; old lists are still read.
+  - A trip never starts and ends at stops with the same spoken name. Journey generator 1.1.0.
+  - No situation, reason or sentence was removed or added, and the difficulty mix is unchanged. Nothing measured says which would be better; the playtest asks.
+  - The comparison is within each tester: four journeys, two as a story and two plain, rotated over four groups. `?hikaye&yolculuk=<seed>` opens one journey and `&sade` tells it without the person. Both work only within the preview and use the same trip, rule and score.
+  - `make story-corpus` writes the balanced corpus and session links. A test fails when they no longer match the build.
+  - The protocol fixes in advance what counts as continue, revise or hold. AI playtests may find defects, never show enjoyment.
+- **Alternatives:** The same puzzle twice per tester (the second time is solved from memory); Free Journey as the control (other trips and rules, so the story is not the only difference); rebalancing difficulty now (a guess).
+- **Consequences:** Unfinished stories from journey generator 1.0.0 are dropped once, with the notice from D-031. STORY-07 stays open until the sessions are held and their result is recorded. STORY-08 does not start before that.
+
 ## How to add a decision
 
 Use this format:

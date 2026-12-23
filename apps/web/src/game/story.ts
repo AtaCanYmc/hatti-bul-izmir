@@ -1,6 +1,7 @@
 import {
   buildJourney,
   hashSeed,
+  KEYS_PER_JOURNEY,
   journeyKeys,
   nextJourney,
   placePhrase,
@@ -22,8 +23,8 @@ export function isStoryModeOn(search: string): boolean {
   return STORY_MODE_PUBLIC || /[?&]hikaye(?:[=&]|$)/.test(search);
 }
 
-/** A new story avoids the premise and stops of the last six journeys; each adds two keys. */
-export const RECENT_STORY_KEYS = 12;
+/** A new story avoids the name, premise, reason and stops of the last six journeys. */
+export const RECENT_STORY_KEYS = 6 * KEYS_PER_JOURNEY;
 
 export function rememberJourney(recentKeys: readonly string[], journey: StoryJourney): string[] {
   return [...recentKeys, ...journeyKeys(journey)].slice(-RECENT_STORY_KEYS);
@@ -64,6 +65,30 @@ export function drawStory(world: World, seed: string, recentKeys: readonly strin
   if (!journey) return null;
   journeys(world).set(journey.plan.seed, journey);
   return { task: { kind: "story", seed: journey.plan.seed, identity: storyIdentity(journey) }, journey };
+}
+
+/** A seed as this game writes them; anything else in a save or an address is ignored. */
+export const STORY_SEED = /^[\w~-]{1,64}$/;
+
+/** What a playtest address asks for: one given journey, told with or without its person (D-032). */
+export interface StoryLink {
+  seed: string | null;
+  /** The same trip and rule without the person: the control condition. */
+  plain: boolean;
+}
+
+/** `?hikaye&yolculuk=<seed>&sade`. Nothing without `hikaye`. */
+export function readStoryLink(search: string): StoryLink {
+  if (!isStoryModeOn(search)) return { seed: null, plain: false };
+  const params = new URLSearchParams(search);
+  const seed = params.get("yolculuk");
+  return { seed: seed && STORY_SEED.test(seed) ? seed : null, plain: params.has("sade") };
+}
+
+/** The task for a known seed, or null when it gives no trip. */
+export function storyTaskFor(world: World, seed: string): StoryTask | null {
+  const journey = resolveStory(world, seed);
+  return journey && { kind: "story", seed, identity: storyIdentity(journey) };
 }
 
 /** Whether this build still makes the same journey from a saved task. */

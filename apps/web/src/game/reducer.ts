@@ -3,10 +3,10 @@ import type { Attempt, GameAction, GameState, Screen, Task } from "./types.js";
 
 export const EMPTY_ATTEMPT: Attempt = { moves: [], hintsUsed: 0, undoCount: 0, hintText: null, confirmReset: false };
 
-/** A fresh game on the home screen, or back in a route restored after a reload. */
+/** A fresh game on the home screen, back in a route restored after a reload, or on a linked story's brief. */
 export function createInitialState(
   todayKey: string,
-  resume: Extract<Screen, { name: "planning" }> | null = null,
+  resume: Extract<Screen, { name: "planning" | "briefing" }> | null = null,
   storyLost = false,
 ): GameState {
   return {

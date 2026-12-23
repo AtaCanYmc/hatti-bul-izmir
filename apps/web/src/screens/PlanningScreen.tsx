@@ -17,8 +17,8 @@ interface Props {
   startName: string;
   destName: string;
   closedLabels: readonly string[];
-  /** The story behind the trip and where its rule stands; null in the other modes. */
-  story: { name: string; progress: StoryProgress } | null;
+  /** The story behind the trip and where its rule stands; null in the other modes. No name in the plain condition. */
+  story: { name: string | null; progress: StoryProgress } | null;
   tutorialDismissed: boolean;
   hoveredStopId: string | null;
   onHoverStop: (stopId: string | null) => void;
@@ -98,7 +98,12 @@ export function PlanningScreen({
         </div>
         {story && (
           <p className={`story-progress is-${story.progress.tone}`}>
-            <strong>{story.name}</strong> · {story.progress.text}
+            {story.name && (
+              <>
+                <strong>{story.name}</strong> ·{" "}
+              </>
+            )}
+            {story.progress.text}
           </p>
         )}
         {!story && closedLabels.length > 0 && <p className="ticket-note">Kapalı: {closedLabels.join(", ")}</p>}

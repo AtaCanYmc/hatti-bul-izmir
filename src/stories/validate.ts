@@ -192,6 +192,8 @@ export function validateStory(plan: StoryPlan, persona: Persona, trip: StoryTrip
 
   const { start, destination, objective } = trip;
   if (start.id === destination.id) add("trip", "starts where it ends");
+  // Two stops can share a name; "from Karşıyaka to Karşıyaka" gives the player no trip to picture.
+  else if (spokenName(start.name) === spokenName(destination.name)) add("trip", "starts and ends at the same name");
   if (situation.destinationModes.length > 0 && !situation.destinationModes.includes(destination.mode)) {
     add("destination", "is not the kind of stop the story describes");
   }

@@ -1,0 +1,178 @@
+{
+  "versions": {
+    "characterGeneratorVersion": "1.0.0",
+    "personaCatalogVersion": "1.0.0",
+    "appearanceCatalogVersion": "1.0.0",
+    "storyGeneratorVersion": "1.0.0",
+    "storyCatalogVersion": "1.1.0",
+    "journeyGeneratorVersion": "1.1.0",
+    "datasetVersion": "2026.12.22-izmir-m14",
+    "challengeGeneratorVersion": "3.0.0",
+    "rulesetVersion": "1.0.0",
+    "scoringVersion": "2.0.0"
+  },
+  "pool": {
+    "prefix": "story-07",
+    "seeds": 1500,
+    "mix": {
+      "family": {
+        "closed-stop": 430,
+        "faster": 100,
+        "fewer-transfers": 92,
+        "transfer-limit": 418,
+        "visit-stop": 459
+      },
+      "archetype": {
+        "appointment": 205,
+        "celebration": 144,
+        "class-day": 35,
+        "errand": 203,
+        "family-visit": 153,
+        "friend-meetup": 158,
+        "heading-home": 209,
+        "hobby": 24,
+        "outing": 200,
+        "workday": 168
+      },
+      "timeBand": {
+        "afternoon": 487,
+        "evening": 333,
+        "midday": 363,
+        "morning": 316
+      },
+      "ageBand": {
+        "18-24": 196,
+        "25-34": 469,
+        "35-49": 409,
+        "50-64": 307,
+        "65+": 118
+      },
+      "difficulty": {
+        "easy": 51,
+        "hard": 1130,
+        "medium": 318
+      },
+      "mode": {
+        "bus": 593,
+        "ferry": 427,
+        "metro": 982,
+        "rail": 596,
+        "tram": 1295
+      }
+    }
+  },
+  "corpus": {
+    "mix": {
+      "family": {
+        "closed-stop": 8,
+        "faster": 8,
+        "fewer-transfers": 7,
+        "transfer-limit": 9,
+        "visit-stop": 8
+      },
+      "archetype": {
+        "appointment": 4,
+        "celebration": 4,
+        "class-day": 4,
+        "errand": 4,
+        "family-visit": 4,
+        "friend-meetup": 4,
+        "heading-home": 4,
+        "hobby": 4,
+        "outing": 4,
+        "workday": 4
+      },
+      "timeBand": {
+        "afternoon": 10,
+        "evening": 10,
+        "midday": 10,
+        "morning": 10
+      },
+      "ageBand": {
+        "18-24": 8,
+        "25-34": 8,
+        "35-49": 8,
+        "50-64": 8,
+        "65+": 8
+      },
+      "difficulty": {
+        "easy": 11,
+        "hard": 16,
+        "medium": 13
+      },
+      "mode": {
+        "bus": 14,
+        "ferry": 12,
+        "metro": 14,
+        "rail": 15,
+        "tram": 16
+      }
+    },
+    "seeds": [
+      "story-07-0",
+      "story-07-11",
+      "story-07-208",
+      "story-07-1001",
+      "story-07-65",
+      "story-07-133",
+      "story-07-19",
+      "story-07-1337",
+      "story-07-460",
+      "story-07-1424",
+      "story-07-887",
+      "story-07-641",
+      "story-07-198",
+      "story-07-177",
+      "story-07-362",
+      "story-07-299",
+      "story-07-154",
+      "story-07-1156",
+      "story-07-625",
+      "story-07-617",
+      "story-07-688",
+      "story-07-507",
+      "story-07-296",
+      "story-07-585",
+      "story-07-975",
+      "story-07-1192",
+      "story-07-10",
+      "story-07-26",
+      "story-07-1097",
+      "story-07-1007",
+      "story-07-96",
+      "story-07-43",
+      "story-07-144",
+      "story-07-894",
+      "story-07-832",
+      "story-07-303",
+      "story-07-676",
+      "story-07-83",
+      "story-07-508",
+      "story-07-411"
+    ]
+  },
+  "study": [
+    "story-07-2",
+    "story-07-399",
+    "story-07-130",
+    "story-07-10"
+  ],
+  "repetition": {
+    "sessions": 150,
+    "length": 6,
+    "previous": {
+      "name": 0,
+      "situation": 0.051,
+      "reason": 0,
+      "family": 0.208,
+      "destination": 0.009
+    },
+    "session": {
+      "name": 0,
+      "situation": 0.16,
+      "reason": 0,
+      "family": 0.481,
+      "destination": 0.033
+    }
+  }
+}
