@@ -1,11 +1,14 @@
 export { checkChallengeSolvability, generateSeededChallenge } from "./generator.js";
 export { createSeededRng, hashSeed, seededShuffle } from "./prng.js";
 export {
+  assemblePuzzle,
   benchmarkPuzzleGeneration,
   buildPinnedPuzzle,
   countChoicePoints,
+  findBoundedReachableTargets,
   generatePuzzle,
   MIN_CHOICE_POINTS,
+  routeMoves,
 } from "./puzzleEngine.js";
 export { PLANNING_BONUS_CODE, routeScore, scorePlayerRoute, type PlayContext } from "./scoring.js";
 export { findConstrainedSolutions, solveChallenge } from "./solver.js";

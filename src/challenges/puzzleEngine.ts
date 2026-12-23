@@ -1,5 +1,5 @@
 import type { GraphEdge, TransportGraph } from "../graph/index.js";
-import { listMoveOptions } from "../routing/index.js";
+import { listMoveOptions, type MoveOption } from "../routing/index.js";
 import type { TransitMode } from "../transit-schema/index.js";
 import { createSeededRng, seededShuffle } from "./prng.js";
 import { findConstrainedSolutions, type ConstrainedSolution } from "./solver.js";
@@ -110,22 +110,31 @@ export interface BenchmarkReport {
 /** Generated puzzles (generator 3.0.0+) give at least this many real choices along the best route (D-020). */
 export const MIN_CHOICE_POINTS = 2;
 
+type RouteTask = Pick<PuzzleDefinition, "startStopId" | "destinationStopId" | "constraints">;
+
+export interface RouteMove {
+  /** Index in the route of the move's first edge. */
+  at: number;
+  /** The open options the game offers there. */
+  open: MoveOption[];
+}
+
 /**
- * Counts the moves along a route where the game offers at least two open options. Rides follow
- * the game's own rules: a stretch of one line runs to the next stop with a choice, and the
- * destination, waypoints and closed stops always stop it.
+ * Splits a route into the moves a player makes. Rides follow the game's own rules: a stretch of one
+ * line runs to the next stop with a choice, and the destination, waypoints and closed stops always
+ * stop it.
  */
-export function countChoicePoints(graph: TransportGraph, def: Pick<PuzzleDefinition, "startStopId" | "destinationStopId" | "constraints">, route: readonly GraphEdge[]): number {
+export function routeMoves(graph: TransportGraph, def: RouteTask, route: readonly GraphEdge[]): RouteMove[] {
   const rules = {
     haltStopIds: new Set([def.destinationStopId, ...(def.constraints.requiredStopIds ?? [])]),
     closedStopIds: new Set(def.constraints.forbiddenStopIds ?? []),
   };
   const visited = new Set([def.startStopId]);
-  let choices = 0;
+  const moves: RouteMove[] = [];
   for (let i = 0; i < route.length; ) {
     const step = route[i]!;
     const options = listMoveOptions(graph, step.from, { ...rules, visitedStopIds: visited });
-    if (options.filter((o) => !o.closed).length >= 2) choices += 1;
+    moves.push({ at: i, open: options.filter((o) => !o.closed) });
     const taken = options.find((o) => {
       const e = o.edges[0]!;
       return e.kind === step.kind && e.to === step.to && (e.kind === "transfer" || (step.kind === "route" && e.routeId === step.routeId));
@@ -135,7 +144,12 @@ export function countChoicePoints(graph: TransportGraph, def: Pick<PuzzleDefinit
     for (let k = 0; k < length; k++) visited.add(route[i + k]!.to);
     i += length;
   }
-  return choices;
+  return moves;
+}
+
+/** Counts the moves along a route where the game offers at least two open options. */
+export function countChoicePoints(graph: TransportGraph, def: RouteTask, route: readonly GraphEdge[]): number {
+  return routeMoves(graph, def, route).filter((m) => m.open.length >= 2).length;
 }
 
 function evaluateQuality(
@@ -222,7 +236,8 @@ function findHubAdjacentStops(graph: TransportGraph, maxHops = 5): Set<string> {
   return new Set(dist.keys());
 }
 
-function findBoundedReachableTargets(
+/** Stops between `minEdges` and `maxEdges` steps away, sorted by id. */
+export function findBoundedReachableTargets(
   graph: TransportGraph,
   startStopId: string,
   minEdges: number,

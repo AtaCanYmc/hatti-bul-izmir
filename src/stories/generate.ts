@@ -1,5 +1,5 @@
 import { createSeededRng } from "../challenges/prng.js";
-import { generateCharacter, PERSONA_CATALOG, type Character, type Persona } from "../characters/index.js";
+import { PERSONA_CATALOG, type Persona } from "../characters/index.js";
 import { STORY_CATALOG } from "./catalog.js";
 import {
   STORY_GENERATOR_VERSION,
@@ -38,8 +38,6 @@ export function reasonFits(r: Reason, s: Situation, persona: Persona): boolean {
   return (
     (r.archetypeIds.length === 0 || r.archetypeIds.includes(s.archetypeId)) &&
     !r.excludesSituationIds.includes(s.id) &&
-    // A pier as destination and a rule that bans the ferry would contradict each other.
-    (r.modes.length === 0 || s.destinationModes.length === 0 || r.modes.some((m) => s.destinationModes.includes(m))) &&
     needsOne(r.interestIds, persona.interestIds) &&
     !r.excludesInterestIds.some((id) => persona.interestIds.includes(id)) &&
     !r.excludesPreferenceIds.includes(persona.routePreferenceId)
@@ -74,28 +72,4 @@ export function planStory(seed: string, persona: Persona, cat: StoryCatalog = ST
 /** What makes two stories feel the same, whoever they are about: the situation and the rule. */
 export function premiseKey(plan: StoryPlan): string {
   return `${plan.situationId}|${plan.family}`;
-}
-
-export interface StoryPremise {
-  character: Character;
-  plan: StoryPlan;
-}
-
-/**
- * A traveller and premise that do not repeat a recent one. Tries `seed`, then `seed~1`, `seed~2` …, at
- * most `maxTries` in all, and keeps the first try if every one repeats. The seed inside the returned
- * plan alone reproduces the story; the recent list is not part of its identity.
- */
-export function freshPremise(seed: string, recentKeys: readonly string[], maxTries = 8): StoryPremise {
-  const at = (s: string): StoryPremise => {
-    const character = generateCharacter(s);
-    return { character, plan: planStory(s, character.persona) };
-  };
-  const first = at(seed);
-  let candidate = first;
-  for (let i = 1; recentKeys.includes(premiseKey(candidate.plan)); i++) {
-    if (i >= maxTries) return first;
-    candidate = at(`${seed}~${i}`);
-  }
-  return candidate;
 }

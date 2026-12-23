@@ -1,18 +1,17 @@
 import { PERSONA_CATALOG, type Persona, type PersonaCatalog } from "../characters/index.js";
 import { STORY_CATALOG } from "./catalog.js";
 import { familyFits, reasonFits, situationFits } from "./generate.js";
-import { placePhrase } from "./turkish.js";
+import { spokenName } from "./turkish.js";
 import type { DestinationContext, ObjectiveFamilyId, OriginContext, StoryCatalog, StoryIssue, StoryPlan, StoryTrip } from "./types.js";
 
 /** Longest template, slots included. Finished briefs are measured again in `writeStory`. */
 const MAX_TEMPLATE = 110;
 const FAMILY_IDS: readonly ObjectiveFamilyId[] = [
-  "allowed-modes", "closed-stop", "faster", "fewer-transfers", "transfer-limit", "visit-stop",
+  "closed-stop", "faster", "fewer-transfers", "transfer-limit", "visit-stop",
 ];
 
 /** Slots that only one kind of rule can fill. */
 const FAMILY_SLOTS: Record<ObjectiveFamilyId, readonly string[]> = {
-  "allowed-modes": ["modes"],
   "closed-stop": ["closed", "closed:abl"],
   faster: [],
   "fewer-transfers": [],
@@ -55,7 +54,7 @@ function checkText(
   path: string,
   text: string,
   slots: readonly string[],
-  opts: { sentence?: boolean; modesAllowed?: boolean } = {},
+  opts: { sentence?: boolean } = {},
 ): void {
   const add = (message: string): void => {
     issues.push({ path, message });
@@ -75,7 +74,7 @@ function checkText(
   }
   const lower = plain.toLocaleLowerCase("tr");
   for (const [re, why] of FORBIDDEN) if (re.test(lower)) add(why);
-  if (!opts.modesAllowed && MODE_WORDS.test(lower)) add("names a transport mode outside a mode rule");
+  if (MODE_WORDS.test(lower)) add("names a transport mode, which no rule is about");
 }
 
 function checkIds(issues: StoryIssue[], path: string, entries: readonly { id: string }[]): Set<string> {
@@ -141,13 +140,12 @@ export function validateStoryCatalog(cat: StoryCatalog, personas: PersonaCatalog
     if (!hard && !preferences.has(f.id)) issues.push({ path, message: "soft rule without a persona preference" });
     if (!hard && !f.ruleLabel.includes("(zorunlu değil)")) issues.push({ path, message: "a preference must say it is not required" });
     const own = FAMILY_SLOTS[f.id] ?? [];
-    const modesAllowed = f.id === "allowed-modes";
-    checkText(issues, `${path}.ruleLabel`, f.ruleLabel, own, { sentence: false, modesAllowed });
+    checkText(issues, `${path}.ruleLabel`, f.ruleLabel, own, { sentence: false });
     if (own.length > 0 && !own.some((slot) => f.ruleLabel.includes(`{${slot}}`))) {
       issues.push({ path: `${path}.ruleLabel`, message: "does not state the rule's value" });
     }
-    checkText(issues, `${path}.fallbackReason`, f.fallbackReason, [...BRIEF_SLOTS, ...own], { modesAllowed });
-    if (f.broken !== null) checkText(issues, `${path}.broken`, f.broken, [...OUTCOME_SLOTS, ...own], { modesAllowed });
+    checkText(issues, `${path}.fallbackReason`, f.fallbackReason, [...BRIEF_SLOTS, ...own]);
+    if (f.broken !== null) checkText(issues, `${path}.broken`, f.broken, [...OUTCOME_SLOTS, ...own]);
     if (cat.reasons.filter((r) => r.family === f.id).length < 2) issues.push({ path, message: "needs at least two reasons" });
   }
 
@@ -158,16 +156,14 @@ export function validateStoryCatalog(cat: StoryCatalog, personas: PersonaCatalog
     refs(path, r.excludesSituationIds, situations);
     refs(path, [...r.interestIds, ...r.excludesInterestIds], interests);
     refs(path, r.excludesPreferenceIds, preferences);
-    const modesAllowed = r.family === "allowed-modes";
-    if (modesAllowed !== r.modes.length > 0) issues.push({ path, message: "exactly the allowed-modes reasons list modes" });
     const own = FAMILY_SLOTS[r.family] ?? [];
-    checkText(issues, `${path}.text`, r.text, [...BRIEF_SLOTS, ...own], { modesAllowed });
-    if (own.length > 0 && !modesAllowed && !own.some((slot) => r.text.includes(`{${slot}}`))) {
+    checkText(issues, `${path}.text`, r.text, [...BRIEF_SLOTS, ...own]);
+    if (own.length > 0 && !own.some((slot) => r.text.includes(`{${slot}}`))) {
       issues.push({ path: `${path}.text`, message: "does not state the rule's value" });
     }
     // Only here: a route with no timing data gets the situation's sentence instead.
-    checkText(issues, `${path}.done`, r.done, [...OUTCOME_SLOTS, "minutes", ...own], { modesAllowed });
-    if (r.broken !== null) checkText(issues, `${path}.broken`, r.broken, [...OUTCOME_SLOTS, ...own], { modesAllowed });
+    checkText(issues, `${path}.done`, r.done, [...OUTCOME_SLOTS, "minutes", ...own]);
+    if (r.broken !== null) checkText(issues, `${path}.broken`, r.broken, [...OUTCOME_SLOTS, ...own]);
   }
 
   checkText(issues, "fallbackBrief", cat.fallbackBrief, BRIEF_SLOTS);
@@ -204,9 +200,6 @@ export function validateStory(plan: StoryPlan, persona: Persona, trip: StoryTrip
     return issues;
   }
   switch (objective.family) {
-    case "allowed-modes":
-      if ([...objective.modes].sort().join() !== [...reason.modes].sort().join()) add("objective", "allows other modes than the story says");
-      break;
     case "transfer-limit":
       if (!Number.isInteger(objective.maxTransfers) || objective.maxTransfers < 1 || objective.maxTransfers > 9) {
         add("objective", "transfer limit must be 1 to 9");
@@ -215,9 +208,9 @@ export function validateStory(plan: StoryPlan, persona: Persona, trip: StoryTrip
     case "closed-stop":
     case "visit-stop":
       if (objective.stop.id === start.id || objective.stop.id === destination.id) add("objective", "is about the start or the destination");
-      // "Göztepe'ye gidiyor. Önce Göztepe'ye uğrayacak": two stops, one name in the sentence.
-      else if (objective.family === "visit-stop" && placePhrase(objective.stop, "dat") === placePhrase(destination, "dat")) {
-        add("objective", "reads like the destination");
+      // "Göztepe'ye gidiyor. Önce Göztepe'ye uğrayacak", or a closed stop that sounds like the one to reach.
+      else if ([start, destination].some((s) => spokenName(s.name) === spokenName(objective.stop.name))) {
+        add("objective", "reads like the start or the destination");
       }
       break;
     case "faster":

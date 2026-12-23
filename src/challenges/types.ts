@@ -13,7 +13,7 @@ export const CHALLENGE_GENERATOR_VERSION = "3.0.0" as const;
  */
 export const SCORING_VERSION = "2.0.0" as const;
 
-export type ChallengeMode = "daily" | "free_journey" | "scenario";
+export type ChallengeMode = "daily" | "free_journey" | "scenario" | "story";
 
 export interface ChallengeBaseline {
   totalCost: number;

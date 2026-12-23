@@ -282,7 +282,7 @@ This file records accepted project decisions. Update it when a decision is mater
 
 ## D-028 — Story catalog: structured premises and checked Turkish templates
 
-- **Status:** Accepted, pending the maintainer's Turkish proofreading (STORY-03 exit)
+- **Status:** Accepted, pending the maintainer's Turkish proofreading (STORY-03 exit); the allowed-modes family and `freshPremise` are superseded by D-029
 - **Date:** 2026-12-23
 - **Context:** STORY-03 needs short İzmir stories that explain a puzzle rule in natural Turkish, are reproducible from a seed, and never claim something the game does not check (D-025, spec "Copy rules").
 - **Decision:**
@@ -296,6 +296,27 @@ This file records accepted project decisions. Update it when a decision is mater
   - `freshPremise` steps past recently seen situation and rule pairs in at most eight tries; the chosen seed alone reproduces the story.
 - **Alternatives:** Free text from a language model (rejected: unchecked claims, not reproducible, a runtime service); a suffix on every stop name (misreads people and institutions); showing soft preferences for anyone (contradicts the person).
 - **Consequences:** The premises for 200 seeds are pinned; changing the catalog's choices means bumping its version. Soft preferences make up about 11% of stories, because half the personas have none. Bus stops can share a name and mode in both directions, so STORY-04 must not build a rule on one the player cannot tell apart. No game code uses the module yet.
+
+## D-029 — Story journeys: solver-checked trips, and no allowed-modes stories
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Context:** STORY-04 has to give each story a real trip on the network, where the rule it tells is the rule the game checks, and the player has something to decide.
+- **Decision:**
+  - `buildJourney(graph, seed)` in `src/stories/journey.ts` draws the traveller and premise from the seed, then tries up to 120 start and destination pairs from its own random stream. `objectiveConstraints` turns the objective into engine constraints; soft preferences add none. The existing solver (`assemblePuzzle`), validator and move model do the rest. No rule was added.
+  - A trip is accepted only if the hard rule matters (the fastest route breaks it), the route with the rule is at most 2.5 times as long as the fastest one, there are at least two choice points, and at least one of them has two options that can still finish. For a soft preference there must be a slower route with fewer transfers.
+  - A rule never names a stop that shares its name and mode with another, or that sounds like the start or destination.
+  - When no trip fits, the journey is null with the rejection reasons. The rule is never swapped. `nextJourney` then moves to another seed, which is another person and story, and also skips a recent premise or a recent pair of stops. It replaces `freshPremise`.
+  - **The allowed-modes family is removed** (story catalog 1.1.0). An exhaustive check of every stop pair, for each of the three mode sets in the catalog, found none where the banned mode is on the fastest route and the trip is still possible without it. In a sample of one in seven of the remaining pairs, a banned mode was never on a non-dominated route among the solver's best four either. The story would state a rule that changes nothing.
+  - `ChallengeMode` gains `"story"`. A journey records the version of everything it is built from, including the new `journeyGeneratorVersion`.
+- **Alternatives:** Keeping allowed modes and accepting a rule that never matters (dishonest); falling back to a plain trip as `generatePuzzle` does (a silent mismatch); accepting any two open options as a choice (in 482 of 993 transfer-limit trips, no choice point had two options that could finish).
+- **Consequences:**
+  - The [benchmark](roadmaps/story-04-benchmark.md) covers 1,000 fixed and 1,000 unseen seeds per family: every journey is valid, matches its rule and has a real choice. Two transfer-limit premises in each 1,000 find no trip.
+  - In the mix players get, 95 to 96% of 1,000 journeys are distinct. Per family it is about 98% for closed stops and visits, 79 to 83% for the soft preferences and 69% for transfer limits, because few stop pairs have such a tradeoff. That is a limit of this network.
+  - Most journeys are rated hard: a closed stop or a visit weighs heavily in the existing heuristic. The label is left as it is until people have played them.
+  - Trips are longer than other modes: about 28 to 50 minutes on average. Playtests should check this.
+  - Generation time is measured on a desktop only. A phone measurement is still needed before the budget is accepted.
+  - Existing puzzles, pins and fingerprints are unchanged. No game screen uses journeys yet.
 
 ## How to add a decision
 

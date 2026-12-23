@@ -9,6 +9,7 @@ export const MODE_LABELS: Record<ChallengeMode, string> = {
   daily: "Günün Görevi",
   free_journey: "Serbest Yolculuk",
   scenario: "Kesinti Görevi",
+  story: "İzmir'in Bir Günü",
 };
 
 export const DIFFICULTY_TR: Record<DifficultyTier, string> = {

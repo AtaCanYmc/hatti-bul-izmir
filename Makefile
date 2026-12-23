@@ -1,4 +1,4 @@
-.PHONY: help install install-web typecheck lint test test-watch build dataset-build benchmark character-sample story-sample web-dev web-build web-typecheck e2e check clean
+.PHONY: help install install-web typecheck lint test test-watch build dataset-build benchmark character-sample story-sample story-benchmark web-dev web-build web-typecheck e2e check clean
 
 help:
 	@echo "HATTI BUL: Izmir — Make targets"
@@ -12,6 +12,7 @@ help:
 	@echo "  make dataset-build Regenerate versioned Izmir 5-mode dataset bundle"
 	@echo "  make character-sample Report validity and variety of 1,000 story characters"
 	@echo "  make story-sample  Refresh the story report and Turkish proofreading sheet"
+	@echo "  make story-benchmark Measure 2,000 story journeys per rule family"
 	@echo "  make web-dev       Start apps/web Vite dev server"
 	@echo "  make web-typecheck Run apps/web TypeScript typecheck"
 	@echo "  make web-build     Build apps/web production bundle"
@@ -51,6 +52,9 @@ character-sample: build
 
 story-sample: build
 	node dist/stories/sampleCli.js docs/roadmaps/story-03-story-sample.json docs/roadmaps/story-03-proofreading.md
+
+story-benchmark: build
+	node dist/stories/journeyBenchmarkCli.js docs/roadmaps/story-04-benchmark.json docs/roadmaps/story-04-benchmark.md
 
 web-dev:
 	cd apps/web && npm run dev
