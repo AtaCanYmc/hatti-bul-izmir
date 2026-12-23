@@ -78,13 +78,11 @@ test.describe("İzmir'in Bir Günü (STORY-05)", () => {
     await expect(pass.getByRole("listitem").nth(1)).toContainText(new RegExp(`^${stopName(via)}.+, uğramak zorunlu$`));
     // Hidden from assistive tech: the name is written beside it.
     await expect(pass.locator("svg.portrait")).toHaveAttribute("aria-hidden", "true");
-    await expect(page.locator(".map-stop-label.is-visit")).toHaveText(stopName(via));
 
     await press(page, testInfo, begin(page));
     await expect(page.locator(".story-progress")).toContainText(/önce .+ uğra$/);
     await playEdges(page, testInfo, challenge);
     await expect(page.locator(".story-progress")).toContainText(/ uğradın$/);
-    await expect(page.locator(".map-stop-label.is-visit")).toHaveCount(0);
     await press(page, testInfo, finish(page));
     await expect(page.locator(".pass-stamp")).toHaveText(/BULUŞTU|VARDI/);
     await expect(page.locator(".mastery-stamps")).toBeVisible();
@@ -98,6 +96,20 @@ test.describe("İzmir'in Bir Günü (STORY-05)", () => {
     await press(page, testInfo, page.getByRole("button", { name: "Yeni hikâye" }));
     await expect(begin(page)).toBeVisible();
     await expect(pass).not.toContainText(journey.copy.brief);
+  });
+
+  test("the map labels the stop to visit until the route has been there", async ({ page, browserName }, testInfo) => {
+    test.skip(browserName === "firefox", "CI's headless Firefox has no WebGL, so no map to label");
+    const { first, journey } = firstOf("visit-stop");
+    const { challenge } = journey.puzzle;
+    const label = page.locator(".map-stop-label.is-visit");
+    await openStories(page, first);
+    await press(page, testInfo, storyRow(page));
+    await expect(label).toHaveText(stopName(challenge.constraints.requiredStopIds![0]!));
+    await press(page, testInfo, begin(page));
+    await expect(label).toHaveCount(1);
+    await playEdges(page, testInfo, challenge);
+    await expect(label).toHaveCount(0);
   });
 
   test("skipping the stop fails: no stamp, the rule is named", async ({ page }, testInfo) => {
