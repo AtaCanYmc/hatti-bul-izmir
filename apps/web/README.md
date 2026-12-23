@@ -1,28 +1,25 @@
-# HATTI BUL: İzmir Web Client (`apps/web`)
+# Web istemcisi (`apps/web`)
 
-[← Kök Depoya Dön](../../README.md)
+[← Depo ana sayfası](../../README.md)
 
-React, Vite, TypeScript ve MapLibre GL JS ile geliştirilen masaüstü öncelikli KÖRFEZ oyun arayüzü.
+HATTI BUL: İzmir'in oyun arayüzü: React, Vite, TypeScript ve MapLibre GL. Masaüstünde ve telefonda aynı duyarlı yerleşimi kullanır.
 
-## Kapsam
+- Veriyi `src/data/izmirBundle.json` dosyasından okur; canlı API çağırmaz.
+- Rota, bulmaca ve puan mantığı kökteki `src/` içindedir ve yalnız `src/domain.ts` üzerinden alınır.
+- Renk ve ölçüler [`design/tokens.css`](../../design/tokens.css) dosyasından gelir. Oyun arayüzü [Peron](../../docs/VISUAL_DESIGN_SYSTEM.md#game-ui-peron) yönünü izler.
 
-- `src/data/izmirBundle.json` çevrimdışı veri paketini yükler; oyun döngüsünde canlı API çağrısı yapmaz.
-- Yönlendirme, graf ve puanlama mantığını doğrudan kök `src/` paketlerinden içe aktarır.
-- Tüm renk, tipografi, boşluk ve köşe kırılım değerlerini [`design/tokens.css`](../../design/tokens.css) dosyasından alır.
+Klasör yapısı ve katman kuralları: [Technical Architecture](../../docs/TECHNICAL_ARCHITECTURE.md#4-code-structure).
 
 ## Komutlar
 
-```bash
-npm ci
-npm run dev
-npm run typecheck
-npm run build
-```
-
-## Klavye Kısayolları
-
-| Tuş | İşlev |
+| Komut | İş |
 | :--- | :--- |
-| `1`..`9` | Sıradaki durak listesinden ilgili bağlantıyı seçer. |
-| `Ctrl+Z` / `Cmd+Z` | Son seçilen adımı geri alır. |
-| `Esc` | Oyun sırasında duraklatma menüsünü açar veya kapatır. |
+| `npm ci` | Bağımlılıkları kurar |
+| `npm run dev` | Geliştirme sunucusu, `http://localhost:5173/` |
+| `npm run typecheck` | Tip denetimi |
+| `npm run build` | Üretim paketi |
+| `npm run preview` | Üretim paketini yerelde sunar |
+| `npm run e2e:install` | Test tarayıcılarını kurar (bir kez) |
+| `npm run e2e` | Tarayıcı testleri; önce `npm run build` gerekir |
+| `npm run media` | Belge görsellerini gerçek oyundan yeniler (ffmpeg gerekir) |
+| `npm run smoke:prod` | Canlı siteyi denetler |

@@ -1,50 +1,34 @@
 # Open Questions
 
-This document prevents unresolved assumptions from becoming accidental implementation facts. Close questions with evidence and update `DECISIONS.md` where the answer changes architecture or product scope.
+Questions without an accepted answer, so that an assumption does not quietly become a fact. When one is answered, link the evidence, update the document it affects, and record a decision if scope or architecture changes. Then move it to the second table.
 
-## Product and game design
+## Open
 
-- [ ] Does dark water with light land read correctly to first-time players?
-- [ ] Is "HATTI BUL" free to use as a trademark and store name?
-- [ ] Should Daily Challenge be the default home action or should players choose a mode first?
-- [ ] How long should a typical first task take?
-- [ ] Should a player be allowed to use the same route line multiple times in one journey?
-- [ ] What exactly counts as a transfer: service change, line change, mode change, or any boarding change?
-- [ ] Should loops/revisiting a stop be forbidden, penalized or allowed in some scenarios?
-- [ ] How many challenge constraints can be shown before the task becomes cognitively heavy?
+| Question | What would answer it |
+|---|---|
+| Is "HATTI BUL" free to use as a trademark and store name? | A trademark search, before any store page |
+| How long does a first task take, and is it clear? | The [beta sessions](BETA_TESTING_PROTOCOL.md) |
+| Do the difficulty labels match what players feel? | The beta sessions |
+| Do story journeys make the game more engaging? | The [story playtest](playtests/STORY_PLAYTEST_PROTOCOL.md) (D-032) |
+| How does the game run on real phones? | Device testing; so far only emulation |
+| When can İZBAN estimates be replaced? | Importing the full timetable from the open data API (D-019) |
+| How long should old dataset versions be kept? | A policy, before the next dataset release |
+| What player interest would justify looking at Steam? | Roadmap M7 |
 
-## Data quality
+## Answered
 
-- [ ] Which transport modes have complete enough source data to activate first?
-- [ ] Do all sources expose stable IDs and ordered direction-specific route patterns?
-- [ ] Which sources contain usable schedules versus only distances/station order?
-- [ ] How are ferry routes and direction/operating day represented?
-- [ ] Which intermodal transfers are source-backed, and which need manual review?
-- [ ] What is each data source's license, attribution and redistribution policy?
-- [ ] How should stale or missing source data affect an existing public challenge?
-- [ ] What is the safest way to match shared interchange facilities across different source systems?
-
-## Technical
-
-- [ ] What exact MapLibre style/tile provider will be used, and under what terms?
-- [ ] Is a monorepo tool needed at the initial scale, or should the first implementation stay simpler?
-- [ ] Is a Python pipeline necessary, or can TypeScript/Open Data CS handle the first normalized dataset?
-- [ ] Which browser test runner best fits the first UI scaffold?
-- [ ] Should generated data bundles be committed to Git or published as build artifacts?
-- [ ] How long should old dataset versions be retained?
-
-## Platform and release
-
-- [ ] What player feedback threshold justifies Steam evaluation?
-- [ ] Is touch-first mobile interaction a separate product design or a responsive adaptation?
-- [ ] Does the game benefit from audio, controller support or native packaging?
-
-## Rules for closing questions
-
-When resolving an item:
-
-1. Link evidence (source docs, fixture, prototype result or playtest).
-2. Record the answer and any caveat.
-3. Update the relevant document.
-4. Add a decision record if the answer materially changes scope or architecture.
-5. Remove the open checkbox only after the change is reflected in the repository.
+| Question | Answer |
+|---|---|
+| What counts as a transfer? | A change of route between two rides ([Routing Engine](ROUTING_ENGINE.md#2-transfers)) |
+| May a route pass the same stop twice? | The rules allow it at −15 points, but the game does not offer stops already on the route ([Challenges and Scoring](CHALLENGES_AND_SCORING.md#4-score)) |
+| Which modes come first? | All five are active ([Transport Data](TRANSPORT_DATA.md#2-what-is-in-the-game)) |
+| Which transfers are trusted? | Only reviewed ones in the registry (D-006) |
+| What happens to published puzzles when data changes? | They are pinned (D-019) |
+| How are data licenses handled? | [License Audit](LICENSE_AUDIT.md) |
+| Which map tiles are used? | None. The map is drawn from local data; the coast is from OpenStreetMap (D-023) |
+| Python or TypeScript for the pipeline? | TypeScript. Python is used only for the coastline and the soundtrack |
+| Is the data bundle committed? | Yes, with its sources |
+| Which browser test runner? | Playwright (D-013) |
+| Does the game have sound? | Effects and the "Vapur" loop, with one mute button (D-024) |
+| Is mobile a separate design? | No, one responsive layout ([UI Design Guidelines](UI_DESIGN_GUIDELINES.md#5-phones-and-small-windows)) |
+| Dark or light water? | Pale water and warm land (D-022) |

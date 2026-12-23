@@ -227,7 +227,7 @@ function logicalArchitecture() {
     arrow(slug, "M 640,288 H 720"),
     arrow(slug, "M 640,144 H 752 Q 760,144 760,152 V 256"),
     node({ x: 80, y: 96, w: 240, h: 64, tag: "SRC", name: "Official / open sources", sub: "İzmir open data portal", kind: "external" }),
-    node({ x: 80, y: 184, w: 240, h: 64, tag: "ADP", name: "Open Data CS adapters", sub: "source SDK · 5 modes", kind: "backend" }),
+    node({ x: 80, y: 184, w: 240, h: 64, tag: "ADP", name: "Source adapters", sub: "src/adapters · 5 modes", kind: "backend" }),
     node({ x: 80, y: 272, w: 240, h: 64, tag: "VAL", name: "Validate + normalize", sub: "schema · coordinates · IDs", kind: "backend" }),
     node({ x: 80, y: 360, w: 240, h: 64, tag: "GRF", name: "Graph construction", sub: "directed route edges", kind: "backend" }),
     node({ x: 80, y: 448, w: 240, h: 64, tag: "DATA", name: "Versioned İzmir dataset", sub: "SHA-256 · datasetVersion", kind: "focal" }),
@@ -245,49 +245,14 @@ function logicalArchitecture() {
     slug,
     title: "Logical architecture of HATTI BUL: İzmir",
     eyebrow: "Architecture · HATTI BUL: İzmir",
-    desc: "Official open transport sources pass through Open Data CS adapters, validation and graph construction into a versioned dataset, which feeds the graph routing and challenge scoring engines before the React and MapLibre client.",
-    body,
-  };
-}
-
-function uiLayout() {
-  const slug = "ui-layout";
-  const body = [
-    `<rect x="40" y="80" width="880" height="440" fill="${c.paper}"/>`,
-    `<rect x="280" y="80" width="640" height="440" fill="${c.land}"/>`,
-    `<rect x="280" y="80" width="56" height="440" fill="${c.sea}"/>`,
-    `<rect x="336" y="80" width="16" height="440" fill="${c.seaShallow}"/>`,
-    `<rect x="40" y="80" width="880" height="440" fill="none" stroke="${c.ink}" stroke-width="1.5"/>`,
-    `<line x1="280" y1="80" x2="280" y2="520" stroke="${c.ink}" stroke-width="1.5"/>`,
-    `<text x="40" y="68" fill="${c.soft}" font-size="7" font-family="${font.mono}" letter-spacing="0.14em">PANEL · 372 PX</text>`,
-    `<text x="280" y="68" fill="${c.soft}" font-size="7" font-family="${font.mono}" letter-spacing="0.14em">MAP · FLEX</text>`,
-    `<text x="308" y="304" fill="${c.paper}" font-size="7" font-family="${font.mono}" text-anchor="middle" letter-spacing="0.14em">GULF</text>`,
-    `<text x="636" y="304" fill="${c.muted}" font-size="14" font-style="italic" font-family="${font.serif}" text-anchor="middle">map canvas</text>`,
-    node({ x: 56, y: 96, w: 208, h: 96, tag: "UI", name: "Brand + task", sub: "rules · progress 1/3", kind: "backend" }),
-    node({ x: 56, y: 208, w: 208, h: 112, tag: "UI", name: "Rotan", sub: "route so far · scrolls", kind: "backend" }),
-    node({ x: 56, y: 336, w: 208, h: 96, tag: "NEXT", name: "Sıradaki durak", sub: "numbered 1–9 · mode tag", kind: "focal" }),
-    node({ x: 56, y: 448, w: 208, h: 64, tag: "ACT", name: "Geri al · Rotayı bitir", sub: "finish stays focusable", kind: "backend" }),
-    node({ x: 680, y: 96, w: 224, h: 64, tag: "MAP", name: "Mode filters", sub: "5 modes · tags + names", kind: "mapcontrol" }),
-    node({ x: 680, y: 440, w: 224, h: 64, tag: "MAP", name: "Credits", sub: "sources · dataset date", kind: "mapcontrol" }),
-    legend([
-      { label: "PANEL SECTION", fill: c.paper, stroke: c.ink, strokeOpacity: 1 },
-      { label: "FOCAL CONTROL", fill: c.accent, fillOpacity: 0.08, stroke: c.accent, strokeOpacity: 1 },
-      { label: "MAP SURFACE", fill: c.land, stroke: c.ink, strokeOpacity: 0.2 },
-      { label: "FLOATING CONTROL", fill: c.paper, stroke: c.ink, strokeOpacity: 1 },
-    ]),
-  ].join("\n");
-  return {
-    slug,
-    title: "Planning screen layout",
-    eyebrow: "Interface · HATTI BUL: İzmir",
-    desc: "Planning screen wireframe with a fixed 372-pixel left panel holding the task, route, next stops and actions, and a flexible map on the right with floating mode filters and credits.",
+    desc: "Official open transport sources pass through one adapter per mode, validation and graph construction into a versioned dataset, which feeds the graph routing and challenge scoring engines before the React and MapLibre client.",
     body,
   };
 }
 
 export function buildDiagrams() {
   fs.mkdirSync(OUT, { recursive: true });
-  for (const diagram of [pipeline(), logicalArchitecture(), uiLayout()]) {
+  for (const diagram of [pipeline(), logicalArchitecture()]) {
     const html = htmlDoc(diagram);
     const svg = svgDoc(diagram);
     fs.writeFileSync(path.join(HERE, `${diagram.slug}.html`), html);

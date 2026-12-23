@@ -1,119 +1,57 @@
-# UX and Visual Design
+# UX and Screen Flow
 
-## 1. Visual direction
+What each screen is for and the rules every interaction follows. How it looks is in [UI_DESIGN_GUIDELINES.md](UI_DESIGN_GUIDELINES.md); the values are in [VISUAL_DESIGN_SYSTEM.md](VISUAL_DESIGN_SYSTEM.md).
 
-The identity and its rules are specified in [BRAND_IDENTITY.md](BRAND_IDENTITY.md), [VISUAL_DESIGN_SYSTEM.md](VISUAL_DESIGN_SYSTEM.md) and [UI_DESIGN_GUIDELINES.md](UI_DESIGN_GUIDELINES.md).
+## 1. Direction
 
-Recommended direction: **real İzmir geography with a clean schematic transit overlay**.
+Real İzmir geography with a clean transit layer on top. The coast and districts keep the city recognisable, and the network is drawn clearly enough to read as a puzzle.
 
-The base map preserves the coastline, districts and geographic shape that make İzmir recognizable. Transit lines are simplified and emphasized so the player can read the network as a puzzle. The design should not attempt to reproduce a full navigation product UI.
+## 2. Flow
 
-## 2. Visual hierarchy
+Home → Briefing → Planning → Results, then replay, the next task or home.
 
-1. Start and destination.
-2. Active player route.
-3. Available transport connections and transfer points.
-4. Current challenge constraints.
-5. Secondary geographic labels and context.
+| Screen | The player should learn |
+|---|---|
+| Home | What there is to play, and today's task |
+| Briefing | Start, destination, target time, transfer limit, closed stops, how mastery is earned |
+| Planning | Where they are, every way onward and what it costs |
+| Results | Whether the route is valid, why it scored what it did, and how it compares with the best route |
 
-The player's route should be visually distinct from the underlying network. The map must remain understandable when several transport modes overlap.
+Four dialogs open over these: Seferberlik (campaign), Yolculuk Günlüğü (journal), the pause menu, and Hakkında ve Veri (sources and limits).
 
-## 3. Color and mode differentiation
+**Known gap:** some tasks require passing a stop on the way. The briefing and planning screens do not name it, except in story mode; the player learns of it only when the route is refused.
 
-Use a consistent palette for transport modes, but never rely on color alone. Add line labels, mode icons, patterns or text in the legend. Check contrast and color-vision accessibility.
+## 3. Interaction rules
 
-Do not hard-code colors in domain packages. Keep map presentation tokens in the UI layer.
+- A move is chosen on the map, in the list or with a number key. All three are equal.
+- Only real choices are asked for; forced stretches are ridden in one move.
+- The cost of a move is visible before it is made.
+- Undo is always available. A refused route can be edited and submitted again.
+- Nothing essential depends on hover.
+- The browser's Back button opens the pause menu during a route instead of leaving it.
+- A reload in the same tab restores an unfinished route.
 
-## 4. Main screens
+## 4. First-time player
 
-### 4.1 Home / mode selection
+A new player is offered a short intro tour: one real puzzle with a metro ride, a transfer and a tram. It explains the marks, is optional and can be replayed. It does not count in the journal (D-018).
 
-- Primary action: Continue / Play.
-- Daily Challenge card.
-- Free Journey card.
-- Scenario Missions entry, if scenarios exist.
-- Small data-status/about link.
+## 5. Accessibility
 
-Avoid a complicated account/profile screen in MVP.
+- WCAG 2.1 AA, checked with axe on every pull request.
+- Every mode has a letter and a line pattern as well as a colour.
+- The route is always available as text.
+- `prefers-reduced-motion` turns off animation.
+- One button turns all sound off.
+- Without WebGL the map is replaced by a notice and the game stays playable from the panel.
 
-### 4.2 Challenge briefing
+## 6. Devices
 
-Show:
+The layout is tested at six sizes from 360×640 to 1920×1080, with touch emulation for Pixel 7 and iPhone 13. Emulation is not a real phone: record device testing in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
-- start stop and destination;
-- clear objective;
-- hard and optional constraints;
-- selected transport modes;
-- start button.
+## 7. Copy
 
-Do not reveal the optimal solution before the player asks for a hint or completes the task.
-
-### 4.3 Gameplay
-
-Desktop layout proposal:
-
-- Main map canvas occupies the majority of the screen.
-- Left or right side panel shows task and constraints.
-- Compact toolbar controls map layers and reset/undo.
-- Bottom or side route strip shows chosen stop sequence.
-- Result/submit action remains visible.
-
-The panel should collapse at smaller widths. Map interactions must have an accessible non-map alternative where practical.
-
-### 4.4 Results
-
-Show:
-
-- Completed / failed status.
-- Player route on map.
-- Mode and line sequence.
-- Transfer count.
-- Cost/time estimate with confidence label.
-- Score breakdown.
-- One clear next action: retry, compare or next challenge.
-
-### 4.5 Data / about details
-
-Provide a compact page explaining source providers, source date, dataset version, limitations and non-affiliation disclaimer.
-
-## 5. Interaction rules
-
-- Clicking a stop opens a compact stop panel or selects it as the next route step when valid.
-- Valid next stops should be visually indicated; invalid choices should not look identical to valid ones.
-- Undo should be obvious and reversible.
-- Reset should ask for confirmation only if a meaningful route has already been built.
-- Hover can preview a line/stop, but all essential information must be available on click/tap.
-- Do not make the only way to inspect a route depend on hover.
-
-## 6. Tutorial
-
-A short guided first task should teach:
-
-1. What the start and destination markers mean.
-2. How to select the next connected stop.
-3. How transfers are counted.
-4. How to submit and understand the score.
-
-The tutorial should be skippable and should not block repeat play.
-
-## 7. Accessibility
-
-- Keyboard focus visible.
-- Controls have text labels or accessible names.
-- Text contrast meets a reasonable accessibility target.
-- Color is supplemented with labels/icons.
-- Motion can be reduced.
-- Map labels do not rely on tiny text.
-- Important route information is also represented in a textual route list.
-
-## 8. Responsive strategy
-
-The initial target is desktop, but the layout should not break on tablet/mobile browsers. Do not claim a polished mobile-game experience until touch target sizes, gestures, route selection and map performance have been tested on actual devices.
-
-## 9. UX copy principles
-
-- Say “estimated” when values are estimated.
-- Say “game cost” when a value is a balancing parameter.
-- Avoid “live”, “real-time”, “official” or “fastest” unless the claim is supported.
-- Explain why a route is invalid in human-readable language.
-- Do not imply institutional affiliation.
+- Natural Turkish, no developer terms.
+- Times are estimates and carry "~".
+- Do not say "live", "real-time", "official" or "fastest".
+- Say why a route is invalid, and which stop or rule caused it.
+- Never suggest a link to a public institution.

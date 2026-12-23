@@ -1,144 +1,66 @@
-# Game Design Document
+# Game Design
 
-## 1. Design pillars
+## 1. Pillars
 
-1. **Understandable puzzle:** the player should understand the objective and constraints before planning a route.
-2. **Real-world network:** stops, line sequences and verified transfers come from real İzmir data.
-3. **Meaningful choices:** different routes should trade off time, transfers, mode requirements and route simplicity.
-4. **Discoverable city:** the map should encourage exploration without overwhelming the player.
-5. **Short replayable sessions:** one challenge should be understandable and completable in a few minutes.
+1. **Understandable:** the goal and the rules are clear before the first move.
+2. **Real network:** stops, line order and transfers come from İzmir's data.
+3. **Meaningful choices:** routes trade time against transfers.
+4. **A city to discover:** the map invites exploring without overwhelming.
+5. **Short sessions:** one task takes a few minutes.
 
-## 2. Player fantasy
+**Player fantasy:** "I know İzmir's network well enough to find a clever way across the city." The player is a route strategist, not an operator.
 
-“I know İzmir's transport network well enough to find a clever way across the city.” The player is a route strategist, not a transport operator or passenger simulator.
+## 2. Core loop
 
-## 3. Core loop
+1. Read the task: start, destination and rules.
+2. Look at the ways onward from where you are.
+3. Choose a junction, a transfer or an undo.
+4. Finish at the destination.
+5. See the score, the best route and why they differ.
+6. Replay, or take the next task.
 
-1. Receive a task.
-2. Inspect start, destination and constraints.
-3. Explore available modes, lines and stops.
-4. Build a sequence of valid movements.
-5. Submit or validate the route.
-6. See a clear explanation of validity, cost and score.
-7. Compare alternatives or start another task.
+## 3. Building a route
 
-## 4. Route-building interaction
+The player always stands at a stop and picks the next one from real connections (D-010). The game never asks for a line to be drawn by hand.
 
-The preferred initial interaction is **select stops in sequence on the map**:
+A move runs to the next place where there is a choice: a junction, a transfer, a stop the task needs, or the end of the line (D-016). Stops already passed leave the list. This turns a 14-stop trip into about five decisions.
 
-- The start stop is highlighted and cannot be removed.
-- The player selects a directly connected next stop, or selects a valid line segment that expands to its next stop.
-- Only valid next steps are enabled in the primary interaction.
-- The current route is drawn over the real map with a more legible transit overlay.
-- The player can undo the previous step, reset the route or submit it.
-- Invalid attempts, if allowed in an optional free-draw mode later, must be explained rather than silently corrected.
+## 4. Modes
 
-Do not require players to manually trace geometry. The route must be a sequence of graph connections, not merely a drawn polyline.
+| Mode | What it is |
+|---|---|
+| **Tanıtım turu** | One short puzzle that teaches the controls. Optional |
+| **Günün Görevi** | One puzzle per day, the same for everyone, by the İzmir date. Builds a streak |
+| **Seferberlik** | 30 fixed levels in five chapters: Konak (first lines and transfers), Karşıyaka (combining modes), Bornova (a stop on the way), Balçova (closed stops) and Körfez |
+| **Serbest Yolculuk** | Unlimited puzzles with a chosen difficulty |
+| **Kesinti Görevleri** | Unlimited puzzles with a fictional closed stop; Karışık or Zor |
 
-## 5. Game modes
+A sixth mode, **İzmir'in Bir Günü**, gives a trip a fictional traveller and a reason. It is a hidden preview until its playtest is held (D-033). See its [spec](roadmaps/IZMIR_BIR_GUN_SPEC.md).
 
-### 5.1 Daily Challenge
+## 5. Difficulty
 
-- One shared challenge per calendar day, initially using the configured project timezone (`Europe/Istanbul`).
-- Challenge generated from a fixed `datasetVersion`, ruleset version and seed.
-- A challenge must have at least one valid solution.
-- The game should show the challenge date and dataset version in diagnostics/details, not as distracting front-page metadata.
-- First version can store completion locally; online leaderboard is out of MVP scope.
+Labels come from the puzzle itself: transfers, modes, decision points, a required stop or a closed stop. Every newly generated task has at least two real choices (D-020). The thresholds are a heuristic; the human beta has yet to calibrate them.
 
-### 5.2 Free Journey
+## 6. Reward
 
-- Player requests a random trip.
-- Start and destination are selected from the same reachable component under the chosen mode set.
-- Optional controls may include preferred transport modes, maximum transfers or difficulty.
-- The mode is forgiving and designed for experimentation.
+- **Score:** completion, time, transfers and planning, up to 170.
+- **Mastery:** three tiers. Any route that nothing beats on both time and transfers earns the top one.
+- **Progress:** campaign unlocks, a daily streak, 12 achievements and a journal.
+- **Hints:** three steps, at the price of the top mastery tier.
 
-### 5.3 Scenario Missions
+Rules and values are in [Challenges and Scoring](CHALLENGES_AND_SCORING.md). There are no lives, timers, purchases or grind.
 
-Curated tasks introduce a specific idea or constraint:
+## 7. Feedback
 
-- Use at least two transport modes.
-- Avoid a specified mode.
-- Use a particular line or station.
-- Reach the target within a cost/time budget.
-- Keep transfers under a limit.
-- Visit a required intermediate stop.
+- Before a move: its line, its time and whether it costs a transfer.
+- After a refused move: the reason.
+- At the end: each score row, the mastery reason and the best route on the map.
+- A failed route stays on screen to be fixed.
 
-Only ship a scenario when the current dataset contains a verified solution.
+## 8. Honesty
 
-### 5.4 Exploration Progression
+Times are estimates and never a promise about real travel. Closures are fiction. The game says "en iyi rota" within its own data, never "the fastest way".
 
-Potential later system:
+## 9. Out of scope
 
-- Discover line families and districts.
-- Award badges for reaching different regions or using different modes.
-- Unlock explanatory facts about transport infrastructure.
-
-Do not add artificial progression grinds before the core puzzle loop is proven.
-
-## 6. Difficulty model
-
-Difficulty should be based on actual puzzle properties rather than arbitrary labels. Candidate dimensions:
-
-- Minimum number of edges in the best route.
-- Number of meaningful route alternatives.
-- Number of required transfers.
-- Number of available transport modes.
-- Number of constraints.
-- Distance between start and destination.
-- Ambiguity or density of interchange options.
-
-Suggested labels: Easy, Normal, Hard. Exact thresholds should be calibrated after generating and manually reviewing a sample challenge set.
-
-## 7. Hybrid simulation layer
-
-The initial simulation is intentionally abstract:
-
-- Each route segment may have a known or estimated cost.
-- Transfers may have a separately configured cost.
-- Service availability may be represented as a simple rule if reliable schedule data exists.
-- The player does not control vehicle dispatch, passenger loading or fleet management.
-
-Use a cost-confidence field. A source-backed duration, a calculated estimate and a game balancing cost are different things and must not be conflated.
-
-## 8. Game states
-
-Recommended high-level states:
-
-- `loading`: loading the selected dataset and challenge.
-- `ready`: task shown; no route has been started.
-- `planning`: route is being built.
-- `validating`: route submission is being checked.
-- `completed`: route satisfies all hard constraints.
-- `failed`: route is invalid or hard constraints fail.
-- `review`: result and alternatives shown.
-
-A failed attempt should not erase the route. The player should be able to inspect the reason, edit and resubmit.
-
-## 9. Feedback and learning
-
-After a move, communicate only relevant information:
-
-- Selected stop and line.
-- Whether the next move is valid.
-- Current transfer count.
-- Current task constraints.
-- Any known cost accumulated so far.
-
-After completion, show:
-
-- The final stop sequence.
-- Transport modes used.
-- Transfer count and cost breakdown.
-- Which challenge conditions were satisfied.
-- Whether a better solution exists under the current scoring rules.
-
-Do not label a route “fastest” unless the input data and algorithm genuinely support that claim. Use “lowest game cost” or “best known route under this dataset” when appropriate.
-
-## 10. Out of scope for the initial design
-
-- Timetable-perfect navigation.
-- Ticketing, fares and card balance.
-- Real passenger crowding.
-- Fleet/line management.
-- Multiplayer and user-generated public challenges.
-- Real-time disruption simulation.
+Timetable navigation, fares, crowding, fleet management, multiplayer, public user content and live disruptions.

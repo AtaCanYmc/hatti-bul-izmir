@@ -1,149 +1,63 @@
 # Routing Engine
 
-## 1. Purpose
+The engine in [`src/routing/`](../src/routing) and [`src/graph/`](../src/graph) answers three questions:
 
-The routing engine answers two different questions:
+1. **Validity:** is this exact sequence of moves possible, and does it obey the task?
+2. **Best routes:** what is the best this network allows under the same rules?
+3. **Options:** what can the player do next?
 
-1. **Feasibility:** Is this exact sequence of movements valid in the active transport graph?
-2. **Optimization:** What are the best known routes under a defined cost and constraint set?
+A player's route is checked against graph edges, never against the line drawn on the map.
 
-These must be separate operations. A player's route is validated against real graph edges, not against a route line drawn on the map.
+## 1. The graph
 
-## 2. Graph model
+A directed graph that may hold several edges between the same two stops. Types and cost bases are described in the [Domain Model](DOMAIN_MODEL.md#3-the-graph).
 
-Represent the playable network as a directed, weighted, multi-edge graph:
+- A route edge joins neighbouring stops of one pattern, in that pattern's direction. The reverse exists only if the source has a reverse pattern.
+- A transfer edge comes from the reviewed registry. Being close is not enough.
 
-- Node: stop/platform-level location.
-- Route edge: movement between consecutive stops on one route pattern.
-- Transfer edge: a verified passenger transfer between stops/platforms.
-- Multiple edges may connect the same pair of nodes through different routes or modes.
-- Direction is explicit.
+`make dataset-build` validates the graph and records its size, isolated stops and connected parts in the bundle. The current one has 307 stops, 422 route edges and 32 transfer edges. 12 stops have no edges because the sources give no usable connection for them.
 
-Do not collapse everything into one undirected stop graph. A ferry route, rail direction and bus route pattern may have different service semantics.
+## 2. Transfers
 
-## 3. Edge types
+`countTransfers` counts a change of route between two rides. Staying on the same route adds nothing, and the walk itself is not counted separately.
 
-```ts
-export type GraphEdge = RouteEdge | TransferEdge;
+## 3. Functions
 
-export interface RouteEdge {
-  id: string;
-  kind: "route";
-  from: string;
-  to: string;
-  routeId: string;
-  routePatternId: string;
-  mode: TransportMode;
-  sequenceIndex: number;
-  cost: EdgeCost;
-}
+| Function | Use |
+|---|---|
+| `findReachableStops` | Which stops can be reached (breadth-first search) |
+| Shortest path | Cheapest route for one cost (Dijkstra) |
+| `validatePlayerRoute` | Checks a submitted route and recomputes its cost and transfers |
+| `listMoveOptions`, `extendRide` | The player's next moves, with forced stretches ridden to the next choice (D-016) |
+| `findConstrainedSolutions` (`src/challenges/solver.ts`) | Best routes under the task's rules, as a Pareto front of cost against transfers |
 
-export interface TransferEdge {
-  id: string;
-  kind: "transfer";
-  from: string;
-  to: string;
-  transferType: string;
-  cost: EdgeCost;
-}
+## 4. Validation
 
-export interface EdgeCost {
-  value: number;
-  unit: "minutes" | "game_points" | "edge_cost";
-  basis: "source" | "estimate" | "game_balance";
-}
-```
+`validatePlayerRoute` takes edge IDs and the task's constraints. It checks that:
 
-The final types should align with `DOMAIN_MODEL.md`; this illustrative code focuses on graph needs.
+- the start, destination and every edge exist;
+- the route starts and ends in the right places and is connected;
+- modes, closed stops, required stops and the transfer limit are respected;
+- no unverified transfer is used.
 
-## 4. Direction and route patterns
+It returns every error found, each with a code, so the interface can explain it. Costs and scores passed in from outside are never trusted.
 
-A route pattern contains an ordered stop sequence for one direction/service pattern. Build directed edges between adjacent entries. Do not infer a reverse pattern merely because the same stops exist. If the source supplies a separate reverse direction, build that pattern independently.
+## 5. Costs
 
-## 5. Transfers
+Every ride has a cost in seconds with its basis. A transfer carries a game value, not a measured walking time, because no source publishes one. The interface shows times as "~" estimates and never presents a transfer's game value as minutes.
 
-A transfer is an explicit movement and may have its own cost. Possible classes:
+There is no waiting time and no timetable: the game has no clock.
 
-- Same station / same interchange.
-- Platform change.
-- Walking connection between distinct stops.
-- Terminal or pier connection.
+## 6. Determinism
 
-A transfer can be directional if the physical or operational path is directional. Proximity is only useful for identifying candidates.
+- Edges and options have a stable order.
+- Equal costs are decided by fixed rules.
+- Routing uses no randomness and no clock.
 
-Transfer count should normally increase when a player changes route/service. Whether changing transport mode within the same station counts as a transfer is a game rule and must be explicit. The initial recommendation is to count a change of route/service as a transfer, with a same-route continuation not counting.
+## 7. Tests
 
-## 6. Algorithms
+The suites cover one-way segments, parallel services, disconnected parts, unknown IDs, rejected transfers, equal-cost ties, every constraint and repeated runs. All 30 campaign levels are solved both by the solver and through the list the player sees.
 
-### MVP
+## 8. Not built
 
-- BFS/connected-component analysis for reachability and challenge candidate selection where costs do not matter.
-- Dijkstra for a single non-negative cost (for example, game cost or defensible static time estimate).
-- Exact route-sequence validation for player submissions.
-
-### Later
-
-- K-shortest loopless path algorithm for alternative routes.
-- Multi-criteria or Pareto route search when time, transfers and mode requirements compete.
-- Time-dependent shortest path when reliable departure/arrival schedules and service calendars are modeled.
-
-Do not implement a complex multi-criteria algorithm until a concrete game mechanic requires it.
-
-## 7. Cost model
-
-A route objective can combine:
-
-- in-vehicle cost;
-- transfer cost;
-- waiting cost if schedule data supports it;
-- walking cost if verified transfer distances exist;
-- game-specific penalties or bonuses.
-
-Never add costs with incompatible units without converting them through an explicit objective function. Keep the raw components available for result explanations.
-
-For MVP, a simple objective may use edge count or a normalized game cost. The UI must call it “game cost” unless the inputs support a real-world time claim.
-
-## 8. Player route validation
-
-Input: ordered list of selected node/edge IDs and selected challenge constraints.
-
-Validation steps:
-
-1. First node equals challenge start.
-2. Last node equals challenge destination.
-3. Every adjacent pair resolves to a valid directed edge.
-4. Each edge belongs to an active route/transfer in the selected dataset.
-5. Unverified edges are rejected unless task rules explicitly permit them.
-6. Transport-mode restrictions are checked.
-7. Transfer count is calculated using the documented transfer policy.
-8. Required waypoint and forbidden-node rules are checked.
-9. Cost is accumulated using the edge's declared basis.
-10. Return structured validation output with errors and metrics.
-
-Do not trust client-provided costs or scores. Recompute from the canonical dataset and game rules.
-
-## 9. Deterministic behavior
-
-- Stable ordering of adjacency lists.
-- Stable tie-breaking for equal costs (for example, edge ID lexical order after primary objective).
-- Fixed numeric precision/rounding rules.
-- Seeded challenge generation.
-- No randomness in route validation or scoring.
-
-## 10. Performance
-
-Initial İzmir dataset scale should be manageable in browser memory, but measure actual counts before optimizing. Use adjacency indexes for routing. Avoid scanning all edges for every player click. Precompute connected components and optional shortest-path baselines during dataset generation when appropriate.
-
-## 11. Required tests
-
-- Disconnected graph.
-- One-way segment and invalid reverse move.
-- Multiple services connecting the same stops.
-- Transfer between different modes.
-- Transfer candidate rejected when not verified.
-- Route loop and repeated nodes.
-- Start equals destination.
-- Missing stop/edge IDs.
-- Equal-cost path tie behavior.
-- Challenge constraints over otherwise valid route.
-- Deterministic output across repeated runs.
+Timetable-dependent routing and K-shortest paths. Neither has a game rule that needs it.

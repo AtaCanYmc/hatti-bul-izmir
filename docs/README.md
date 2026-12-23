@@ -16,20 +16,20 @@ HATTI BUL: İzmir'in tüm belgeleri, okuyucuya göre gruplanmış. Oyuncu belgel
 | :--- | :--- |
 | [Proje Özeti](../PROJECT_BRIEF.md) | Vizyon, hedefler, temel varsayımlar |
 | [MVP Scope](MVP_SCOPE.md) | First-release boundaries and acceptance criteria |
-| [Game Design](GAME_DESIGN.md) | Core loop, modes, progression |
+| [Game Design](GAME_DESIGN.md) | Core loop, modes, difficulty, reward |
 | [Challenges and Scoring](CHALLENGES_AND_SCORING.md) | Seeded generation, constraints, score breakdown, mastery |
 | [Roadmap](ROADMAP.md) | Milestones and status |
-| [İzmir'in Bir Günü](roadmaps/IZMIR_BIR_GUN.md) · [spec](roadmaps/IZMIR_BIR_GUN_SPEC.md) · [baseline](roadmaps/IZMIR_BIR_GUN_BASELINE.md) | Story-journey mode, STORY-00 to STORY-08; direction accepted (D-025); built up to the game screens, which are hidden behind `?hikaye` until approved (D-030); progress and saves settled (D-031); human playtest prepared, not run (D-032); [release prepared](roadmaps/story-08-release.md), not opened (D-033) ([journey benchmark](roadmaps/story-04-benchmark.md)) |
-| [Open Questions](OPEN_QUESTIONS.md) | Undecided product and data questions |
+| [İzmir'in Bir Günü](roadmaps/IZMIR_BIR_GUN.md) · [spec](roadmaps/IZMIR_BIR_GUN_SPEC.md) · [baseline](roadmaps/IZMIR_BIR_GUN_BASELINE.md) | Story-journey mode. Built and hidden behind `?hikaye` until its playtest is held (D-033): [release plan](roadmaps/story-08-release.md), [benchmark](roadmaps/story-04-benchmark.md) |
+| [Open Questions](OPEN_QUESTIONS.md) | What is still undecided, and what has been answered |
 
 ## Mühendislik
 
 | Belge | İçerik |
 | :--- | :--- |
-| [Technical Architecture](TECHNICAL_ARCHITECTURE.md) | Layers, dependency direction, versioning |
+| [Technical Architecture](TECHNICAL_ARCHITECTURE.md) | Code structure, boundaries, data pipeline, versions |
 | [Domain Model](DOMAIN_MODEL.md) | Stops, routes, patterns, transfers, challenges |
 | [Routing Engine](ROUTING_ENGINE.md) | Graph model, algorithms, player route validation |
-| [Transport Data](TRANSPORT_DATA.md) | Sources, normalization, cost confidence |
+| [Transport Data](TRANSPORT_DATA.md) | Sources, what is in the game, limits, how to refresh |
 | [Testing Strategy](TESTING_STRATEGY.md) | Test layers, E2E coverage, CI gates |
 | [Decisions](DECISIONS.md) | Accepted architecture and product decisions (D-001 …) |
 | [AI Development Workflow](AI_DEVELOPMENT_WORKFLOW.md) | How coding agents work in this repository |
@@ -40,9 +40,9 @@ HATTI BUL: İzmir'in tüm belgeleri, okuyucuya göre gruplanmış. Oyuncu belgel
 | Belge | İçerik |
 | :--- | :--- |
 | [Brand Identity](BRAND_IDENTITY.md) | Name, voice, logo usage |
-| [Visual Design System](VISUAL_DESIGN_SYSTEM.md) | KÖRFEZ palette (Aegean Petrol), type, map rules |
-| [UI Design Guidelines](UI_DESIGN_GUIDELINES.md) | Screen layout, stop states, keyboard |
-| [UX and Visual Design](UX_UI_DESIGN.md) | Interaction principles and screen flows |
+| [Visual Design System](VISUAL_DESIGN_SYSTEM.md) | Peron game UI: colour, type, components; Körfez brand palette |
+| [UI Design Guidelines](UI_DESIGN_GUIDELINES.md) | Screen composition, phones, keyboard, review checklist |
+| [UX and Screen Flow](UX_UI_DESIGN.md) | What each screen is for, interaction rules |
 
 ## Yayın ve topluluk
 

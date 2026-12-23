@@ -18,8 +18,14 @@ Hayır. Süreler, açık veriden türetilmiş tahmini oyun maliyetidir; canlı s
 **Günün Görevi ne zaman değişir?**
 Europe/Istanbul saatiyle gece yarısı; açık sekmede sayfayı yenilemeden güncellenir. Aynı gün herkes aynı görevi oynar.
 
-**Neden bazı satırlar "· 6 durak" diyor?**
+**Neden bazı satırlar "6 durak" diyor?**
 O hat üzerinde başka seçeneğin olmayan durakları tek hamlede geçersin. Rotan ve puanın yine durak durak hesaplanır.
+
+**Zorluğu nereden seçerim?**
+Serbest Yolculuk ve Kesinti Görevleri'nde, görev kartının altından. Günün Görevi herkes için aynı olduğundan, Seferberlik'in aşamaları da sabit olduğundan zorluk seçilmez.
+
+**Geri almak puan düşürür mü?**
+Yalnız planlama puanını: hiç geri almazsan +20, bir kez geri alırsan +10. Ustalık değişmez.
 
 **İlerlemem kayboldu.**
 İlerleme yalnızca tarayıcının yerel depolamasında tutulur. Tarayıcı verisini temizlemek, gizli pencere veya başka cihaz kullanmak ilerlemeyi göstermez. Bulut senkronizasyonu yok.

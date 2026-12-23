@@ -1,246 +1,80 @@
 # Domain Model
 
-This document describes the internal canonical model. It is a conceptual contract, not a claim that upstream sources expose these exact objects.
+The game's own data model, independent of what any source sends. The types live in code; this page explains what they mean and which rules hold. If a field differs, the code wins:
+
+- [`src/transit-schema/types.ts`](../src/transit-schema/types.ts): the network snapshot
+- [`src/graph/types.ts`](../src/graph/types.ts): the playable graph
+- [`src/challenges/types.ts`](../src/challenges/types.ts): tasks and scores
+- [`src/bundle/types.ts`](../src/bundle/types.ts): the shipped data bundle
 
 ## 1. Modeling rules
 
-- `Stop`, `Station`, `Platform`, `Route` and `RoutePattern` are distinct concepts.
-- Source IDs and internal IDs are distinct.
-- Display names are not identifiers.
-- A geographic point is not automatically connected to another point.
-- Route movement and transfer movement are separate edge types.
-- Source provenance must survive normalization.
+- A stop, a route, a direction of a route (pattern) and a transfer are different things.
+- Every record has a stable, prefixed ID (`metro:12`, `izban:1`, `eshot:10005`). A visible name is never an ID.
+- Two stops that are close together are not connected. Only a pattern or a registered transfer connects stops.
+- Riding and transferring are separate edge types.
+- Every record says where it came from (`provenanceId`) and how it was obtained (`origin`).
 
-## 2. Core entities
+`origin` is one of `official`, `inferred`, `estimated` or `manual_curated`. Estimated values are never stored as official ones.
 
-### TransportMode
+## 2. The network snapshot
 
-```ts
-export type TransportMode =
-  | "bus"
-  | "metro"
-  | "tram"
-  | "izban"
-  | "ferry"
-  | "bisim";
-```
+`TransitSnapshot` holds everything the pipeline produced for one `datasetVersion`.
 
-Only modes present in the selected dataset manifest should be selectable.
+| Type | What it is | Notes |
+|---|---|---|
+| `TransitStop` | One boarding point of one mode | Name, coordinates, `isActive`. Konak is several stops, joined by transfers |
+| `TransitRoute` | A named line of one mode | Operator, short and long name |
+| `RoutePattern` | One direction of a route, as an ordered stop list | `directionId` 0 or 1, headsign, optional geometry |
+| `PatternStop` | A stop's place in a pattern | Distance and travel time from the previous stop, each with its own origin |
+| `TransitTransfer` | A reviewed walk or platform change | Verification status, confidence, notes. Never created from proximity |
+| `ServiceCalendar`, `TransitTrip`, `ServiceFrequency` | Timetable records from the sources | Used while building the data. The game has no clock and does not read them |
+| `SourceProvenance` | One source file | Publisher, URL, license, retrieval date, SHA-256 |
+| `QuarantinedRecord` | A record that failed validation | Kept with its reason, out of the graph |
+| `AdapterDataQualityReport` | What one adapter read, rejected and assumed | One per mode |
 
-### Coordinate
+Modes are `bus`, `metro`, `tram`, `rail` (İZBAN) and `ferry`.
 
-```ts
-export interface Coordinate {
-  longitude: number;
-  latitude: number;
-}
-```
+## 3. The graph
 
-Use longitude first in GeoJSON conversion and clearly named fields internally to prevent coordinate-order mistakes.
+`buildTransportGraph` turns a snapshot into a directed graph with several possible edges between the same two stops.
 
-### Stop
+- **Node:** an active stop.
+- **`RouteEdge`:** a ride between neighbouring stops of one pattern. It exists only in the direction the pattern gives.
+- **`TransferEdge`:** a verified transfer. A two-way transfer becomes two edges.
+- **`EdgeCost`:** a value, a unit and a `basis`.
 
-```ts
-export interface Stop {
-  id: string;
-  sourceIds: SourceEntityId[];
-  name: string;
-  normalizedName?: string;
-  coordinate: Coordinate;
-  stationId?: string;
-  district?: string;
-  transportModes: TransportMode[];
-  accessibility?: AccessibilityInfo;
-  provenance: Provenance;
-  status: "active" | "inactive" | "unverified";
-}
-```
+| `basis` | Meaning |
+|---|---|
+| `source_timetable` | Derived from the source's timetable |
+| `source_distance_estimate` | Estimated from the source's distances, as for most İZBAN rides (D-019) |
+| `observed_estimate` | Estimated from documented observations |
+| `game_balance` | A deliberate game value |
+| `unknown` | No defensible value |
 
-### Station
+Transfers whose status is `unverified_manual` stay out of the graph unless a caller asks for them. The game never does.
 
-A physical interchange or station grouping. Multiple stops/platforms may belong to one station only when the relationship is supported by data or reviewed manually.
+## 4. Tasks and results
 
-```ts
-export interface Station {
-  id: string;
-  name: string;
-  stopIds: string[];
-  coordinate?: Coordinate;
-  provenance: Provenance;
-}
-```
+- **`Challenge`:** start, destination, constraints, seed, and the versions it was made with. See [Challenges and Scoring](CHALLENGES_AND_SCORING.md).
+- **`GeneratedPuzzle`:** a challenge plus its template, difficulty, quality figures and the best routes for mastery.
+- **`RouteValidationResult`:** whether a route is valid, why not, and its recomputed cost, transfers and modes.
+- **`ScoreResult`:** the total, each scoring row and the versions used.
 
-### Platform
+Characters and stories for İzmir'in Bir Günü have their own types in `src/characters/` and `src/stories/`; see its [spec](roadmaps/IZMIR_BIR_GUN_SPEC.md).
 
-Optional in the first dataset if the source distinguishes platforms or direction-specific boarding points.
+## 5. The shipped bundle
 
-```ts
-export interface Platform {
-  id: string;
-  stationId: string;
-  stopId?: string;
-  name?: string;
-  direction?: string;
-}
-```
+The app loads one JSON file with the snapshot, both validation reports and a manifest: schema versions, `datasetVersion`, sources, counts and the snapshot's SHA-256. A bundle whose snapshot or graph fails validation is not shipped.
 
-### Route
+## 6. Matching records across sources
 
-```ts
-export interface TransportRoute {
-  id: string;
-  sourceIds: SourceEntityId[];
-  name: string;
-  shortName?: string;
-  mode: TransportMode;
-  operator?: string;
-  routePatternIds: string[];
-  provenance: Provenance;
-}
-```
+Distance and similar names suggest a match but do not prove one. A connection between two operators' stops needs an entry in [`data/transfers/izmir-transfers.json`](../data/transfers/izmir-transfers.json) with its evidence. There are no silent merges.
 
-### RoutePattern
+## 7. Versions
 
-A direction- and service-specific ordered sequence of stops.
+A change to required fields or their meaning needs a new schema version. New data with the same shape needs only a new `datasetVersion`. [Technical Architecture, section 6](TECHNICAL_ARCHITECTURE.md#6-versions) lists every version and when to raise it.
 
-```ts
-export interface RoutePattern {
-  id: string;
-  routeId: string;
-  directionId?: string;
-  directionLabel?: string;
-  stopIds: string[];
-  serviceCalendarId?: string;
-  provenance: Provenance;
-}
-```
+## 8. Not modelled
 
-### Connection
-
-A directed movement between adjacent stops in a route pattern.
-
-```ts
-export interface Connection {
-  id: string;
-  fromStopId: string;
-  toStopId: string;
-  routeId: string;
-  routePatternId: string;
-  mode: TransportMode;
-  sequenceIndex: number;
-  cost?: CostEstimate;
-  provenance: Provenance;
-  status: "verified" | "estimated" | "unverified";
-}
-```
-
-### TransferLink
-
-A validated movement between two stops/platforms where the passenger changes route or mode.
-
-```ts
-export interface TransferLink {
-  id: string;
-  fromStopId: string;
-  toStopId: string;
-  transferType: "same_station" | "walk" | "platform_change" | "terminal_connection";
-  walkingDistanceMeters?: number;
-  transferCost?: CostEstimate;
-  accessibility?: AccessibilityInfo;
-  verification: "source_verified" | "manually_reviewed" | "estimated_candidate";
-  provenance: Provenance;
-}
-```
-
-`estimated_candidate` transfers are not active in the puzzle graph unless a task explicitly allows uncertain connections.
-
-## 3. Supporting types
-
-```ts
-export interface SourceEntityId {
-  sourceId: string;
-  entityType: string;
-  value: string;
-}
-
-export interface Provenance {
-  sourceId: string;
-  sourceUrl?: string;
-  retrievedAt: string;
-  sourceRecordId?: string;
-  transformVersion: string;
-  licenseName?: string;
-  notes?: string;
-}
-
-export interface CostEstimate {
-  value: number;
-  unit: "minutes" | "meters" | "game_points" | "edge_cost";
-  basis:
-    | "source_timetable"
-    | "source_distance_estimate"
-    | "observed_estimate"
-    | "game_balance";
-  confidence: "high" | "medium" | "low";
-  label?: string;
-}
-
-export interface AccessibilityInfo {
-  wheelchairAccessible?: boolean | "unknown";
-  stepFree?: boolean | "unknown";
-  notes?: string;
-}
-```
-
-## 4. Dataset manifest
-
-```ts
-export interface TransportDatasetManifest {
-  cityId: "izmir";
-  datasetVersion: string;
-  schemaVersion: string;
-  generatedAt: string;
-  sourceSnapshots: Array<{
-    sourceId: string;
-    retrievedAt: string;
-    status: "valid" | "partial" | "stale" | "failed";
-  }>;
-  activeModes: TransportMode[];
-  counts: {
-    stops: number;
-    stations: number;
-    routes: number;
-    routePatterns: number;
-    connections: number;
-    transfers: number;
-  };
-  validationSummary: {
-    errors: number;
-    warnings: number;
-  };
-}
-```
-
-## 5. ID strategy
-
-Use stable internal IDs derived from a stable source identifier whenever possible, with namespace and entity type included. If no stable source ID exists, generate a deterministic ID from a canonical key but record the rule and collision handling. Never use a stop's visible name alone.
-
-## 6. Cross-source matching
-
-Cross-source matching may be needed for a bus stop near a metro station or for multiple source records describing the same physical interchange. Matching should use a reviewable evidence set:
-
-- source identifiers and official interchange references;
-- coordinate distance as a candidate signal, not proof;
-- name similarity as a candidate signal, not proof;
-- known platform/station relations;
-- manual review result.
-
-Store match confidence and evidence. Do not silently merge entities based only on a distance threshold.
-
-## 7. Versioning and migrations
-
-Changes to required fields or entity semantics require a `schemaVersion` change and a documented migration. A data refresh that does not change schema increments `datasetVersion` but not necessarily `schemaVersion`.
-
-## 8. Data not modeled in MVP
-
-Fare products, passenger counts, realtime vehicle states, disruptions and accessibility detail are not required for initial gameplay. Keep extension points but do not add speculative fields that have no source or use case.
+Fares, crowding, live vehicles, real disruptions and detailed accessibility data. The closed stops in Kesinti tasks are fiction and belong to the task, not to the network.

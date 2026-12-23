@@ -27,10 +27,11 @@ Sağ üstteki filtrelerle türleri gizleyip açabilirsin; rotandaki ve sıradaki
 
 ## 3. Kurallar
 
-- Her hamle bir karardır. Hat üzerinde başka seçeneğin olmayan duraklar tek hamlede geçilir; satırdaki "· 6 durak" bu yolculuğun uzunluğudur. Rotan yine durak durak kaydedilir ve puanlanır.
-- Hat değiştirmek **aktarma** sayılır; panel bunu "aktarma" etiketiyle önceden gösterir. **A** satırları aynı istasyonda yürüyerek başka bir türe geçer; etiketin yanında gideceğin tür (Metro, Tramvay, Vapur…) yazar.
+- Her hamle bir karardır. Hat üzerinde başka seçeneğin olmayan duraklar tek hamlede geçilir; satırdaki "6 durak" bu yolculuğun uzunluğudur. Rotan yine durak durak kaydedilir ve puanlanır.
+- Hat değiştirmek **aktarma** sayılır; panel bunu "aktarma" etiketiyle önceden gösterir. Yürüyen insan işaretli satırlar yakındaki başka bir durağa yürüyüştür; altında gideceğin tür yazar ("Yürüyerek, vapur durağına"). Yürüyüşün kendisi değil, ardından başka bir hatta binmen aktarma sayılır.
 - Rotanda zaten olan duraklar listede görünmez. Çıkmaza girersen **Geri al** ile bir önceki kavşağa dön.
-- Görevin aktarma sınırını aşan rota geçersizdir.
+- Biletteki halkalar aktarma hakkındır; her aktarmada biri delinir. Sınırı aşan rota geçersizdir.
+- Bazı görevler bir ara durağa uğramanı ister; uğramadan bitirirsen rota geçersiz olur ve sonuç ekranı hangi durağı atladığını söyler.
 - Kesinti görevlerinde kapalı duraklar görev kartında ve listede üstü çizili gösterilir; seçilemezler. Kapanmalar oyun içi kurgudur, gerçek bir kesinti bildirmez.
 - Süreler tahmini oyun maliyetidir, canlı sefer saati değildir.
 
@@ -39,10 +40,12 @@ Sağ üstteki filtrelerle türleri gizleyip açabilirsin; rotandaki ve sıradaki
 | Kalem | Puan |
 | :--- | :--- |
 | Geçerli tamamlama | +100 |
-| Süre (en iyi rotaya yakınlık) | en fazla +30 |
-| Aktarma | en fazla +20 |
+| Süre: en iyi rota kadar hızlıysan +30, en fazla %25 yavaşsan +15 | en fazla +30 |
+| Aktarma: en iyi rota kadar azsa +20, bir fazlaysa +10 | en fazla +20 |
 | Planlama: hiç geri almadan +20, bir kez geri alırsan +10 | en fazla +20 |
 | Aynı durağa geri dönme (döngü) | −15 |
+
+En yüksek puan 170'tir. Geçersiz rota 0 puan alır.
 
 Geri alma ve rota sıfırlama yalnız planlama puanını etkiler; ustalık yalnız rotana bakar.
 
@@ -60,12 +63,16 @@ Ustalık üç kademedir: **Tamamlandı (1/3)**, **Verimli (2/3)**, **Ustalık (3
 - **Seferberlik:** 5 bölüm × 6 aşama. Her aşama bir öncekini tamamlayınca açılır.
 - **Günün Görevi:** Europe/Istanbul saatiyle gece yarısı yenilenir (sayfayı yenilemeye gerek yok); o gün herkes aynı görevi oynar ve zorluk seçilmez. Sonucu durak adı içermeyen bir kartla paylaşabilirsin: puan, ustalık elmasları ve kullandığın türlerin renk kareleri.
 - **Serbest Yolculuk:** Zorluk seç, **Yeni Görev** ile sınırsız ve tekrarsız oyna.
-- **Kesinti Görevleri:** Simüle kapanmaların etrafından yedek koridor bul.
+- **Kesinti Görevleri:** Kurgu kapanmaların etrafından yedek yol bul. Kapalı durak görevi zorlaştırdığı için yalnız **Karışık** ve **Zor** seçilebilir.
 
 ## 7. İlerleme
 
-İlerleme, başarımlar ve günlük seri yalnızca bu tarayıcının yerel depolamasında saklanır. Tarayıcı verilerini silmek veya gizli pencere kullanmak ilerlemeyi sıfırlar. Hesap veya sunucu yoktur.
+İlerleme, başarımlar ve günlük seri yalnızca bu tarayıcının yerel depolamasında saklanır. **Yolculuk Günlüğü** tanıtım turu dışında bütün modlarda bitirdiğin geçerli rotaları sayar.
+
+Bir rotanın ortasında sayfayı yenilersen aynı sekmede kaldığın yerden sürdürürsün. Tarayıcının geri tuşu oyundan çıkmaz, duraklatma menüsünü açar.
+
+Tarayıcı verilerini silmek veya gizli pencere kullanmak ilerlemeyi sıfırlar. Hesap veya sunucu yoktur.
 
 ## 8. Mobil
 
-Telefonda harita üstte sabit kalır, panel altında kayar. Duraklara haritadan veya paneldeki satırlardan dokunabilirsin; iki parmakla yakınlaştırma çalışır.
+Telefonda harita üstte sabit kalır, panel altında kayar. Tür filtreleri **Hatlar** düğmesinin arkasındadır. Duraklara haritadan veya paneldeki satırlardan dokunabilirsin; iki parmakla yakınlaştırma çalışır.

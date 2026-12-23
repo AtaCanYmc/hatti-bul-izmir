@@ -1,141 +1,115 @@
 # Technical Architecture
 
-## 1. Architectural goals
+How HATTI BUL: İzmir is built today. Decisions and their reasons are in [DECISIONS.md](DECISIONS.md).
 
-- Keep game rules independent from UI and map rendering.
-- Keep source-specific Open Data CS responses outside the domain model.
-- Make gameplay deterministic and available offline after the data package is loaded.
-- Make data refresh reproducible and auditable.
-- Avoid backend and account complexity until product validation requires them.
-- Make the future addition of another city possible without designing a multi-city product prematurely.
+## 1. Goals
 
-## 2. Recommended initial stack
+- Game rules know nothing about the interface or the map.
+- Source formats stop at the adapters; the game sees one model.
+- The same data, versions and seed always give the same task and score.
+- The game runs from static files: no backend, no account, no live API.
+- A data refresh can be repeated and checked.
 
-| Layer | Initial recommendation | Notes |
-|---|---|---|
-| Language | TypeScript | Shared type system across web, graph and game logic. |
-| Web UI | React + Vite | Conventional component ecosystem and fast local iteration. |
-| Map renderer | MapLibre GL JS | Vector map layers, GeoJSON and styling flexibility. |
-| Styling | CSS modules or utility CSS | Choose one approach and keep design tokens centralized. |
-| Domain | Plain TypeScript packages | No React or MapLibre imports. |
-| Data acquisition | Open Data CS SDK adapters | Verify current package API/version at implementation time. |
-| Data build | Node/TypeScript scripts; Python optional | Use Python only where its SDK or data tooling provides a concrete advantage. |
-| Runtime dataset | Versioned JSON/GeoJSON assets | Build-time generated, validated and immutable per version. |
-| Tests | Vitest + UI/browser test tool selected during scaffold | Deterministic fixtures; no real API calls in unit tests. |
+## 2. Stack
 
-This is a starting recommendation, not a requirement to add every tool on day one. Validate package compatibility and current maintenance status before dependency selection.
+| Layer | Technology |
+|---|---|
+| Language | TypeScript, strict |
+| Domain (`src/`) | Plain TypeScript with no runtime dependency |
+| Interface (`apps/web/`) | React 19, Vite 6 |
+| Map | MapLibre GL 5, drawn from local GeoJSON with no tile server |
+| Styling | Plain CSS split by responsibility, tokens from `design/tokens.css` |
+| Data | One versioned JSON bundle, built offline and committed |
+| Tests | Vitest, Playwright, axe-core |
+| Delivery | GitHub Actions and GitHub Pages; draft releases from tags |
 
-## 3. Logical architecture
+## 3. Overview
 
-![Logical architecture: open transport sources pass through adapters, validation and graph construction into a versioned dataset, then feed graph routing and challenge scoring before the React and MapLibre client.](diagrams/logical-architecture.svg)
+![Logical architecture: open transport sources pass through one adapter per mode, validation and graph construction into a versioned dataset, then feed graph routing and challenge scoring before the React and MapLibre client.](diagrams/logical-architecture.svg)
 
-The diagram source is [`design/diagrams/logical-architecture.html`](../design/diagrams/logical-architecture.html).
+The diagram is generated from [`design/diagrams/build.mjs`](../design/diagrams/build.mjs).
 
-## 4. Suggested repository structure
+## 4. Code structure
+
+### Domain
 
 ```text
-izmir-transit-puzzle/
-├── apps/
-│   └── web/
-│       ├── src/app/
-│       ├── src/features/game/
-│       ├── src/features/map/
-│       ├── src/features/challenges/
-│       └── src/shared/
-├── packages/
-│   ├── transport-domain/
-│   ├── transport-data/
-│   ├── transport-graph/
-│   ├── routing-engine/
-│   ├── game-engine/
-│   └── challenge-engine/
-├── data/
-│   ├── source-manifests/
-│   ├── fixtures/
-│   └── generated/              # generated; usually not hand-edited
-├── scripts/
-│   ├── inspect-sources/
-│   ├── build-dataset/
-│   └── validate-dataset/
-├── docs/
-├── tests/
-└── package.json
+src/
+├── transit-schema/   # the network model and its validator
+├── adapters/         # one per source: ESHOT, İZBAN, Metro, Tramvay, Vapur
+├── transfers/        # reviewed transfer registry
+├── snapshot/         # joins the modes into one snapshot
+├── graph/            # directed graph and its validation report
+├── bundle/           # the shipped data bundle
+├── pipeline/         # command that builds the bundle
+├── routing/          # reachability, Dijkstra, route validation, move options
+├── challenges/       # generator, constrained solver, scoring, benchmark
+├── campaign/         # campaign, daily, intro, mastery, hints, achievements, saved progress
+├── characters/       # seeded fictional travellers (D-026)
+└── stories/          # story catalog, Turkish templates, journeys (D-028, D-029)
 ```
 
-The structure is illustrative. Start with fewer packages if the codebase is initially small, but preserve the dependency direction below.
+Dependencies point one way: schema, then graph, then routing, then challenges, then campaign and stories. Node is used only for reading sources, building the bundle and the command-line tools; the web app imports none of that code.
 
-## 5. Dependency direction
-
-Allowed direction:
-
-- `transport-domain`: no project-specific dependencies.
-- `transport-graph`: depends on `transport-domain`.
-- `routing-engine`: depends on `transport-domain` and graph contracts.
-- `game-engine`: depends on domain, graph and routing abstractions.
-- `transport-data`: depends on source SDKs and maps them into domain/data-builder contracts.
-- `apps/web`: composes all runtime packages and renders UI.
-
-Forbidden direction:
-
-- Domain packages importing React, MapLibre or Open Data CS SDK types.
-- Game engine importing browser APIs or making network calls.
-- Map components implementing route validity or scoring rules.
-- Raw API responses being used as persisted game entities.
-
-### Web app structure (as built, D-017)
+### Web app (D-017)
 
 ```text
 apps/web/src/
-├── App.tsx            # composition root: state, derived puzzle data, effects, screens
-├── domain.ts          # the only import path into /src
-├── game/              # pure: types, reducer, selectors, puzzle resolution, outcome
-├── hooks/             # side effects: progress, completion, replay, daily date, keyboard, sound + clipboard controller
-├── persistence/       # localStorage access behind an injectable KeyValueStore
-├── screens/           # Home, Briefing, Planning, Results (render only)
-├── dialogs/           # Dialog shell (focus trap, Escape) + Journal, Campaign, Pause, About
-├── components/        # ModeTag, MapFilters, PanelHeader
-├── map/               # MapLibre: style, lifecycle, pure GeoJSON builders, camera, label layer
-├── ui/                # Turkish copy helpers, clipboard
-└── styles/            # CSS by responsibility; index.css fixes the cascade order
+├── App.tsx        # composition root: state, derived puzzle, effects, screens
+├── domain.ts      # the only import path into /src
+├── game/          # pure: types, reducer, selectors, session, puzzle, story, outcome
+├── hooks/         # side effects: progress, completion, replay, daily date, keyboard, session
+├── persistence/   # localStorage behind an injectable store
+├── audio/         # sound effects and the soundtrack loop (D-024)
+├── screens/       # Home, Briefing, StoryBriefing, Planning, Results
+├── dialogs/       # Dialog shell with Journal, Campaign, Pause and About
+├── components/    # mode bullets, filters, panel header, ticket punches, story pass
+├── portrait/      # layered SVG portraits (D-027)
+├── map/           # MapLibre lifecycle, style, GeoJSON, camera, labels
+├── data/          # the bundle and the OpenStreetMap land shape (D-023)
+├── ui/            # Turkish copy, sharing
+└── styles/        # CSS by responsibility; index.css fixes the order
 ```
 
-ESLint enforces these boundaries in CI (`make lint`): `/src` has no React, MapLibre, app or browser imports; web code imports domain code only via `domain.ts`; MapLibre only under `map/`; `game/`, `ui/copy.ts` and the pure map modules use no React, MapLibre or browser globals. React Hooks rules apply to all web code.
+### Enforced boundaries
 
-## 6. Data pipeline
+ESLint checks these in CI (`make lint`):
 
-1. Read a source manifest describing endpoint, source institution, license and expected fields.
-2. Retrieve source data through an adapter.
-3. Preserve the raw snapshot separately from normalized output where terms allow.
-4. Validate schema and required fields.
-5. Normalize names, IDs, coordinates, modes, line identifiers and route order.
-6. Resolve duplicates and cross-source entity matches using explicit rules.
-7. Build directed route edges and reviewed transfers.
-8. Run graph integrity checks.
-9. Generate a dataset manifest with version, source timestamps and transformation version.
-10. Publish the generated data package for the game client.
+- `src/` imports no React, MapLibre, app or browser code.
+- The web app imports domain code only through `domain.ts`.
+- MapLibre is used only under `map/`.
+- `game/`, `ui/copy.ts` and the pure map modules use no React, MapLibre or browser globals.
 
-Do not make runtime requests to all upstream services every time a user starts a game.
+The map never decides whether a move is valid. It draws what the selectors return.
 
-## 7. Runtime data loading
+### State
 
-The game client loads one dataset manifest and associated assets. It must:
+The screen is one discriminated union: home, briefing, planning or results, each with only the data it needs. Every change is an action on a pure reducer. A puzzle is never stored; it is rebuilt from its task. Saving, sound and the clipboard run in hooks, once per completion.
 
-- Verify schema version compatibility.
-- Show a useful error if the bundle is missing or incompatible.
-- Avoid silently switching data versions during an active challenge.
-- Keep the selected dataset version attached to the game session.
-- Support a local fixture dataset in development and tests.
+## 5. Data pipeline
 
-## 8. Data and game versioning
+`make dataset-build` reads the source files committed under `data/sources/izmir/`. It makes no network request.
 
-Use separate version identifiers:
+1. Each adapter parses its source and maps it to the shared model.
+2. Records that fail validation are quarantined with a reason.
+3. Missing İZBAN times are estimated from official distances and marked as estimates (D-019).
+4. The modes are joined and the reviewed transfers added.
+5. The snapshot and the graph are validated.
+6. The bundle is written with its versions, counts, sources and SHA-256.
 
-- `datasetVersion`: normalized transport network snapshot.
-- `dataSchemaVersion`: shape of the normalized dataset.
-- `rulesetVersion`: route and scoring rules.
-- `challengeVersion`: challenge definition/generator contract.
+The app loads that file at start. A new `datasetVersion` can change puzzles, so published ones are pinned first (D-019).
 
-A game result should record all four identifiers plus the challenge seed. This allows old challenge results to be interpreted after data changes.
+## 6. Versions
+
+| Version | Covers |
+|---|---|
+| `datasetVersion` | The network snapshot |
+| `dataSchemaVersion`, `bundleSchemaVersion` | The shape of the data and of the bundle |
+| `RULESET_VERSION` | Route rules; part of puzzle generation |
+| `CHALLENGE_GENERATOR_VERSION` | How puzzles are generated |
+| `SCORING_VERSION` | Score rows and values (D-021) |
+| `CAMPAIGN_VERSION` | The campaign's levels |
+| `STORAGE_SCHEMA_VERSION` | Saved progress |
 
 Story characters (`src/characters/`, D-026) carry three more, apart from the game's: `characterGeneratorVersion` (how characters are drawn), `personaCatalogVersion` and `appearanceCatalogVersion` (what they are drawn from). Changing one never changes a puzzle, and changing a puzzle never changes a character.
 
@@ -157,31 +131,32 @@ After any of the first five changes, or a new dataset, also run `make story-corp
 
 Portrait drawing (SVG paths for an existing part) needs no bump: it changes how a part looks, not which part a person has.
 
-## 9. Determinism
+## 7. Determinism
 
-- Use a seeded pseudo-random number generator for challenge selection.
-- Do not use current live data in seeded challenge generation.
-- Define stable sort and tie-break rules for equivalent paths.
-- Avoid iteration order assumptions from unordered collections.
-- Keep wall-clock time outside pure scoring functions.
+- Random choices use a seeded generator (`src/challenges/prng.ts`), never `Math.random`.
+- Equal routes and equal costs are ordered by fixed rules.
+- The clock only chooses today's daily date. Generation and scoring never read it.
+- Tests pin fingerprints of the campaign, the pinned dailies and a story, so an accidental change fails.
 
-## 10. Backend decision
+## 8. Saved data
 
-No backend is needed for the first local single-player MVP. Add a backend only for a validated need such as shared leaderboards, cloud saves or public user-created scenarios. When that happens, document authentication, abuse prevention, storage, retention and operational cost before implementation.
+Everything stays in the browser.
 
-## 11. Desktop distribution path
+| Where | What |
+|---|---|
+| `localStorage` | Progress, achievements, whether the intro is done, and recent stories |
+| `sessionStorage` | An unfinished route, so a reload in the same tab restores it |
 
-Keep the core packages browser-compatible and independent from the web shell. If a Steam build becomes worthwhile, first test whether the web app can be packaged in a desktop shell without changing domain/game logic. Re-evaluate native engine migration only if animation, performance, controller support or platform requirements justify it.
+Saved data is checked before use. Damaged or missing storage leaves the game playable, without saving.
 
-## 12. Observability and diagnostics
+## 9. Backend
 
-The MVP should include developer-facing diagnostics for:
+There is none, and none is planned. Shared leaderboards or cloud saves would need an accepted decision first, covering authentication, abuse, retention and cost.
 
-- Loaded dataset version.
-- Dataset generation timestamp.
-- Active transport modes.
-- Stop/edge/transfer counts.
-- Validation warnings.
-- Challenge seed and ruleset version.
+## 10. Desktop packaging
 
-Do not expose private tokens or unnecessary raw source payloads in production UI.
+Not in scope. The domain has no browser dependency, so a desktop shell could be tried later without changing the rules.
+
+## 11. Diagnostics
+
+"Hakkında ve Veri" shows the dataset version and every source with its date and license. The map credit shows the dataset version, and the game panel shows the task's date or number, so a bug report can name the exact task.
