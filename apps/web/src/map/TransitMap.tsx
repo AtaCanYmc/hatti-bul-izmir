@@ -8,6 +8,7 @@ import {
   HOME_MAX_ZOOM,
   LABEL_GAP,
   overlayBottom,
+  overlayHeightFromBottom,
   TASK_MAX_ZOOM,
   taskBounds,
   type LabelExtent,
@@ -248,7 +249,7 @@ export function TransitMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content
   }, [map, graph, screen, startStopId, destinationStopId, visitStopId, currentStopId, nextKey, hoveredStopId]);
 
-  // Camera framing on screen transitions, container resizes and legend resizes.
+  // Camera framing on screen transitions, container resizes and overlay resizes.
   useEffect(() => {
     if (!map) return;
     const frame = (animate: boolean) => {
@@ -260,6 +261,7 @@ export function TransitMap({
         window.innerWidth,
         overlayBottom(container.parentElement, ".map-filters"),
         labelExtent(container),
+        overlayHeightFromBottom(container.parentElement, ".map-credits"),
       );
       if (screen === "home") {
         map.fitBounds(HOME_BOUNDS, { padding, maxZoom: HOME_MAX_ZOOM, duration });
@@ -273,15 +275,17 @@ export function TransitMap({
     map.on("resize", onResize);
     // On phones the opened legend covers the top of the map; the padding already counts its height,
     // so reframe when it changes, or a stop under the legend keeps its label under a button.
-    const legend = map.getContainer().parentElement?.querySelector(".map-filters");
-    let legendHeight = legend?.getBoundingClientRect().height ?? 0;
+    // The credit line counts too: it can wrap once the web font arrives.
+    const overlays = [...(map.getContainer().parentElement?.querySelectorAll(".map-filters, .map-credits") ?? [])];
+    const measure = () => overlays.reduce((sum, el) => sum + el.getBoundingClientRect().height, 0);
+    let overlayHeight = measure();
     const observer = new ResizeObserver(() => {
-      const height = legend?.getBoundingClientRect().height ?? 0;
-      if (Math.abs(height - legendHeight) < 1) return;
-      legendHeight = height;
+      const height = measure();
+      if (Math.abs(height - overlayHeight) < 1) return;
+      overlayHeight = height;
       frame(true);
     });
-    if (legend) observer.observe(legend);
+    for (const el of overlays) observer.observe(el);
     return () => {
       map.off("resize", onResize);
       observer.disconnect();

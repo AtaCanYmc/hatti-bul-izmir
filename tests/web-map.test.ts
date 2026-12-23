@@ -3,7 +3,7 @@ import { buildIzmirMultiModalBundle } from "../src/pipeline/index.js";
 import { resolvePuzzle } from "../apps/web/src/game/puzzle.js";
 import { selectRoute } from "../apps/web/src/game/selectors.js";
 import { createWorld } from "../apps/web/src/game/world.js";
-import { cameraPadding, HOME_BOUNDS, taskBounds } from "../apps/web/src/map/camera.js";
+import { cameraPadding, HOME_BOUNDS, STOP_CLEARANCE, taskBounds } from "../apps/web/src/map/camera.js";
 import {
   hubLinks,
   interchangeStopIds,
@@ -271,5 +271,13 @@ describe("mobile map (M14 phase 3)", () => {
     const withLabels = cameraPadding({ width: 390, height: 360 }, 390, 50, { halfWidth: 90, height: 24 });
     expect(withLabels.top).toBeGreaterThan(plain.top);
     expect(withLabels.left - plain.left).toBeLessThanOrEqual(48);
+  });
+
+  it("camera padding clears a wrapped credit line on phones and leaves desktop alone", () => {
+    const labels = { halfWidth: 0, height: 0 };
+    const phone = (credits: number) => cameraPadding({ width: 390, height: 360 }, 390, 50, labels, credits).bottom;
+    expect(phone(0)).toBe(32);
+    expect(phone(46)).toBeGreaterThanOrEqual(46 + STOP_CLEARANCE);
+    expect(cameraPadding({ width: 1440, height: 900 }, 1440, 0, labels, 30).bottom).toBe(72);
   });
 });
