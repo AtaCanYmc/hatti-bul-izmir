@@ -6,6 +6,10 @@ Versions follow [Semantic Versioning](https://semver.org/) with pre-release tags
 
 ## [Unreleased]
 
+### Added
+
+- Licence notices of the bundled open-source packages ship with the game as `THIRD_PARTY_LICENSES.txt`, linked from "Hakkında ve Veri". The build generates the file and fails if a runtime package has no licence text.
+
 ## [0.9.0-beta.2] - 2026-12-24
 
 **Türkçe:** Oyunun görünümü yenilendi: durak tabelaları, bilet ve basılı bir İzmir haritası. Artık her yeni görevde en az iki gerçek seçim var, geri almadan bitirmek ek puan getiriyor ve kısa bir tanıtım turu oyunu öğretiyor. Özgün bir müzik eklendi. İZBAN süreleri düzeltildi, telefonda harita ve dokunma iyileştirildi. İlerlemen korunur; dokuz Seferberlik aşamasının bulmacası değiştiği için yalnız o aşamaların puanı ve ustalığı sıfırlanır.

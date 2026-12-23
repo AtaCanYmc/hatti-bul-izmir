@@ -11,7 +11,7 @@ Audit for the public beta: first done for `0.9.0-beta.1` (2026-12-21), kept curr
 | MapLibre GL JS | BSD-3-Clause | `node_modules/maplibre-gl/LICENSE.txt`; credited in "Hakkında ve Veri" |
 | Dev-only tooling (Vite, TypeScript, Vitest, Playwright, axe-core) | MIT / Apache-2.0 / MPL-2.0 (axe-core) | Not shipped in the production bundle |
 
-All runtime licenses are permissive and compatible with MIT distribution. The minified bundle keeps React's `@license` headers but not the BSD/ISC notices of MapLibre and its dependencies (open item 4).
+All runtime licenses are permissive and compatible with MIT distribution. Every production build writes `THIRD_PARTY_LICENSES.txt` with the full licence text of each runtime package in `apps/web/package-lock.json`, linked from "Hakkında ve Veri"; a package without a licence text fails the build (`apps/web/third-party-licenses.ts`).
 
 ## Data
 
@@ -51,4 +51,4 @@ The portal license page (checked 2026-12-21) states that all portal material is 
 1. **Coastline provenance:** resolved by D-023. The coastline is OpenStreetMap data (ODbL), attributed on the map and in "Hakkında ve Veri". `izmirLand.json` is a derivative database and stays under ODbL 1.0 wherever it is redistributed, not under the repository's MIT licence; the game that displays it is a Produced Work.
 2. **Google Fonts:** decide whether to self-host the font (removes the third-party request, needed for strict KVKK/GDPR readings) before a wider launch.
 3. **HTTPS:** GitHub Pages `https_enforced` is off for `atacanymc.com.tr`; enabling it is a repository setting.
-4. **Third-party notices:** BSD-2/3-Clause and ISC require reproducing the copyright notice with binary distributions. Ship a generated `THIRD_PARTY_LICENSES.txt` in the Pages build (or link it from "Hakkında ve Veri") before the stable release.
+4. **Third-party notices:** resolved. The build ships `THIRD_PARTY_LICENSES.txt` (see "Code"). The `v0.9.0-beta.2` release zip predates it.

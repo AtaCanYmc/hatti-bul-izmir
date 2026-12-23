@@ -62,7 +62,10 @@ export function AboutDialog({ world, storyMode, onClose }: { world: World; story
       </p>
       <p className="muted-note">
         Sürüm {__APP_VERSION__} · Veri paketi: {world.graph.datasetVersion} · Süreler tahmini oyun maliyetidir; canlı
-        sefer veya navigasyon verisi değildir. Harita oluşturucu: MapLibre GL JS (BSD-3-Clause).
+        sefer veya navigasyon verisi değildir. Harita oluşturucu: MapLibre GL JS (BSD-3-Clause).{" "}
+        <a href="THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener noreferrer">
+          Açık kaynak lisansları
+        </a>
       </p>
       <button type="button" className="btn-ink" onClick={onClose}>
         Kapat

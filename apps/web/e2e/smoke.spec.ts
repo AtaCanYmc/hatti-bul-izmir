@@ -27,7 +27,7 @@ test.describe("deployment smoke", () => {
     const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
     expect.soft(JSON.parse(jsonLd ?? "{}").name).toBe("HATTI BUL: İzmir");
 
-    for (const asset of ["favicon.svg", "apple-touch-icon.png", "og-image.png", "sitemap.xml", "manifest.webmanifest"]) {
+    for (const asset of ["favicon.svg", "apple-touch-icon.png", "og-image.png", "sitemap.xml", "manifest.webmanifest", "THIRD_PARTY_LICENSES.txt"]) {
       const res = await request.get(new URL(asset, baseURL).href);
       expect.soft(res.status(), asset).toBe(200);
     }
